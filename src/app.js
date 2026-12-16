@@ -29,7 +29,7 @@ async function loadCorpus() {
   state.avgdl = total / state.corpus.length;
   const N = state.corpus.length;
   Object.keys(df).forEach((t) => { state.idf[t] = Math.log(1 + (N - df[t] + 0.5) / (df[t] + 0.5)); });
-  $('#status').textContent = `${site.length} passages from this site + ${base.length} general topics`;
+  $('#status').textContent = `${site.length} passages + ${base.length} general topics`;
 }
 
 const SYN = {
@@ -125,19 +125,32 @@ function search(q, k = 5) {
 }
 
 /* ---------- encryption session ---------- */
+const ATTEST_CACHE = 'cl_attest';
+function cachedAttest() {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(ATTEST_CACHE) || 'null');
+    if (v && v.exp > Date.now() && v.a && v.a.verified && (v.a.signing_public_key || v.a.signing_key)) return v.a;
+  } catch {}
+  return null;
+}
+function saveAttest(a) {
+  try { sessionStorage.setItem(ATTEST_CACHE, JSON.stringify({ a, exp: Date.now() + 10 * 60 * 1000 })); } catch {}
+}
 async function startSession() {
   state.keys = newSessionKeys();
-  let a = null;
-  for (let attempt = 0; attempt < 3 && !a; attempt++) {
+  let a = cachedAttest();
+  const delays = [0, 2000, 6000];
+  for (let attempt = 0; !a && attempt < delays.length; attempt++) {
+    if (delays[attempt]) await new Promise((res) => setTimeout(res, delays[attempt]));
     const nonce = [...crypto.getRandomValues(new Uint8Array(32))].map((x) => x.toString(16).padStart(2, '0')).join('');
     try {
       const r = await fetch(`/api/attest?nonce=${nonce}`, { cache: 'no-store' });
+      if (r.status === 429) continue; // Venice rate limit — back off and try the next slot
       const j = await r.json();
-      if (j && j.verified && (j.request_nonce || j.nonce) === nonce && (j.signing_public_key || j.signing_key)) { a = j; break; }
+      if (j && j.verified && (j.request_nonce || j.nonce) === nonce && (j.signing_public_key || j.signing_key)) { a = j; saveAttest(a); break; }
     } catch {}
-    if (attempt < 2) await new Promise((res) => setTimeout(res, 700));
   }
-  if (!a) throw new Error('enclave verification failed — ask again to retry');
+  if (!a) throw new Error('secure enclave check is busy — try again');
   state.attest = a;
   state.modelPub = a.signing_public_key || a.signing_key;
   const fp = state.keys.publicKeyHex.slice(2, 10).toUpperCase();
@@ -303,16 +316,16 @@ function nukeSession() {
 function mountExit() {
   const bar = el('div');
   bar.id = 'exit-bar';
-  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;justify-content:flex-end;align-items:center;padding:7px 12px;background:rgba(246,243,238,.94);border-bottom:1px solid rgba(18,33,31,.08)';
+  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;justify-content:flex-end;align-items:center;padding:7px 12px;padding-top:calc(7px + env(safe-area-inset-top,0px));background:rgba(246,243,238,.94);border-bottom:1px solid rgba(18,33,31,.08)';
   const b = el('button', '', 'Exit site');
   b.id = 'exit-site'; b.type = 'button';
   b.title = 'Quick exit (Esc): clears this session and leaves the site';
   b.setAttribute('aria-label', 'Quick exit. Clears this session and leaves the site.');
-  b.style.cssText = 'background:#b3261e;color:#fff;border:0;border-radius:8px;padding:9px 13px;font:600 13.5px/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2);min-height:40px';
+  b.style.cssText = 'background:#b3261e;color:#fff;border:0;border-radius:8px;padding:9px 13px;font:600 13.5px/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2);min-height:44px';
   b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); nukeSession(); });
   bar.appendChild(b);
   document.body.appendChild(bar);
-  document.body.style.paddingTop = '56px';
+  document.body.style.paddingTop = 'calc(56px + env(safe-area-inset-top,0px))';
 }
 mountExit();
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') nukeSession(); });
@@ -324,10 +337,13 @@ window.addEventListener('pageshow', (e) => {
 $('#composer').addEventListener('submit', (e) => { e.preventDefault(); ask($('#input').value); });
 $('#lang').addEventListener('click', () => {
   state.lang = state.lang === 'en' ? 'es' : 'en';
-  $('#lang').textContent = state.lang === 'en' ? 'ES' : 'EN';
+  $('#lang').textContent = state.lang === 'es' ? 'English' : 'Español';
+  $('#lang').setAttribute('aria-label', state.lang === 'es' ? 'Switch to English' : 'Switch to Spanish');
   $('#langnote').textContent = state.lang === 'es' ? 'Respondiendo en español' : 'Answering in English';
 });
 document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => ask(c.textContent)));
+const proof = $('#proof');
+if (proof && window.matchMedia('(max-width: 940px)').matches) proof.open = false;
 
 loadCorpus();
 beginSession().catch((e) => { $('#attstate').textContent = e.message; $('#attstate').className = 'bad'; });

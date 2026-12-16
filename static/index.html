@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Susan B. Anthony Project — private site assistant (demo)</title>
 <style>
 :root{
@@ -15,7 +15,13 @@ html,body{margin:0;height:100%}
 body{background:var(--sand);color:var(--body);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--teal)}
 .shell{display:grid;grid-template-columns:1fr 430px;min-height:100%}
-@media (max-width:940px){.shell{grid-template-columns:1fr}}
+.topline{font:600 10.5px/1.5 ui-sans-serif,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#6a7a77;padding:14px 26px 8px}
+.demoline{display:none;font-size:12px;color:var(--muted);padding:14px 16px 0;margin:0}
+.proof>summary{display:none;align-items:center;min-height:44px;cursor:pointer;font:600 11.5px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);list-style:none;padding:0 2px}
+.proof>summary::-webkit-details-marker{display:none}
+.proof>summary::after{content:"▸";margin-left:auto;font-size:14px}
+.proof[open]>summary::after{content:"▾"}
+.proof>h2{margin-top:12px}
 
 /* ---- mock of the org site ---- */
 .site{background:var(--paper);border-right:1px solid var(--line);padding:0 0 40px}
@@ -46,10 +52,10 @@ a{color:var(--teal)}
 .head .t{font-weight:640;font-size:14px;color:var(--ink)}
 .head .t small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
 .lock{margin-left:auto;font-size:11px;color:var(--teal-d);background:#e7f0ee;border-radius:99px;padding:3px 8px;white-space:nowrap}
-#lang{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;font:600 11.5px/1 inherit;color:var(--teal-d);cursor:pointer;order:2}
+#lang{margin-left:auto;min-width:44px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:0 12px;font:600 13px/1 inherit;color:var(--teal-d);cursor:pointer;order:2}
 #langnote{order:3;font-size:11px;color:var(--muted)}
 #thread{height:330px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;background:#fcfcfb}
-.msg{max-width:88%;font-size:14px;border-radius:11px;padding:9px 11px}
+.msg{max-width:88%;font-size:15px;border-radius:11px;padding:9px 11px}
 .msg.me{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:3px}
 .msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:3px}
 .dots{display:inline-flex;gap:4px}
@@ -57,12 +63,12 @@ a{color:var(--teal)}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes p{0%,60%,100%{opacity:.35}30%{opacity:1}}
 .chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
-.chip{border:1px solid #d7dfdd;background:#fbfbfa;border-radius:99px;padding:5px 10px;font-size:12px;color:#40514e;cursor:pointer}
+.chip{border:1px solid #d7dfdd;background:#fbfbfa;border-radius:99px;padding:10px 14px;min-height:44px;font-size:13px;color:#40514e;cursor:pointer}
 .chip:hover{border-color:var(--teal);color:var(--teal-d)}
 form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
-#input{flex:1;border:1px solid var(--line);border-radius:9px;padding:10px 11px;font:inherit;font-size:14px;color:var(--ink)}
+#input{flex:1;border:1px solid var(--line);border-radius:9px;padding:10px 11px;font:inherit;font-size:16px;color:var(--ink);min-height:44px}
 #input:focus{outline:2px solid #cfe0dd;border-color:var(--teal)}
-#send{border:0;background:var(--teal);color:#fff;border-radius:9px;padding:0 15px;font-weight:650;font-size:14px;cursor:pointer}
+#send{border:0;background:var(--teal);color:#fff;border-radius:9px;padding:0 15px;font-weight:650;font-size:14px;cursor:pointer;min-height:44px}
 #send:disabled{opacity:.55}
 
 .kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;padding:12px 13px;font-size:12px}
@@ -75,13 +81,33 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);bac
 .src:hover{color:var(--teal-d)}
 .muted{color:var(--muted);font-size:12px}
 .foot{font-size:11px;color:var(--muted);padding:0 4px 8px;line-height:1.5}
+
+/* ---- phone / tablet single-column (must come after base rules) ---- */
+@media (max-width:940px){
+  .shell{grid-template-columns:1fr}
+  .side{order:-1;padding:12px 16px 18px}
+  .site{border-right:0;border-top:1px solid var(--line);padding-bottom:28px}
+  #thread{height:min(46dvh,360px);min-height:230px}
+  .proof>summary{display:flex}
+  .site .bar{flex-wrap:wrap;padding:12px 16px;gap:8px}
+  .site .org{min-width:0}
+  .site .call{margin-left:0;width:100%;text-align:center}
+  .hero{padding:28px 16px 22px}
+  .hero h1{font-size:26px}
+  .cards{padding:8px 16px}
+  .arrow{margin:20px 16px 0}
+  .caveat{padding:18px 16px 0}
+  .demoline{display:block}
+  .topline{padding:12px 16px 8px}
+}
 </style>
 </head>
 <body>
+<header class="topline">Cipherline · live prototype on SBAP's public pages · nothing stored</header>
 <div class="shell">
 
   <main class="site">
-    <div style="font:600 11px/1.5 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#5f716e;padding:14px 26px 12px">Cipherline · live prototype on SBAP's public site text · nothing stored</div>
+    <p class="demoline">Below: the mock organization page this assistant answers from.</p>
     <div class="bar">
       <div class="mark">SBA</div>
       <div class="org">Susan B. Anthony Project<small>Northwest Connecticut</small></div>
@@ -109,37 +135,43 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);bac
       <div class="head">
         <span class="dot"></span>
         <span class="t">Ask this site<small id="langnote">Answering in English</small></span>
-        <span class="lock">E2EE</span>
-        <button id="lang" type="button" title="Switch language">ES</button>
+        <span class="lock" title="End-to-end encrypted">Encrypted</span>
+        <button id="lang" type="button" title="Switch language" aria-label="Switch to Spanish">Español</button>
       </div>
-      <div id="thread"></div>
+      <div id="thread" role="log" aria-live="polite">
+        <div class="msg bot" id="greeting">Hi — ask about shelter, hours, or what to bring. Nothing you type is saved.</div>
+      </div>
       <div class="chips">
         <button class="chip" type="button">What happens when I call the hotline?</button>
         <button class="chip" type="button">Do I need to bring ID to shelter?</button>
         <button class="chip" type="button">How do I check if my car is tracked?</button>
       </div>
       <form id="composer">
-        <input id="input" placeholder="Ask about hours, shelter, court, safety…" autocomplete="off">
+        <input id="input" placeholder="Ask a question…" autocomplete="off" aria-label="Ask a question">
         <button id="send" type="submit">Ask</button>
       </form>
     </div>
 
-    <h2>Session</h2>
-    <div class="panel">
-      <dl class="kv">
-        <dt>Key</dt><dd id="keyfp">…</dd>
-        <dt>Enclave</dt><dd><span id="attstate">checking</span></dd>
-        <dt>Signer</dt><dd id="attaddr">…</dd>
-        <dt>Model</dt><dd>e2ee-glm-5-3-flash</dd>
-        <dt>Ciphertext</dt><dd id="cipherbytes">0 KB</dd>
-      </dl>
-      <p class="note">Key generated in this tab, held in memory, never sent to a server. Enclave attestation verified against a fresh nonce before the first question.</p>
-    </div>
+    <details id="proof" class="proof" open>
+      <summary>Session &amp; sources</summary>
 
-    <h2>Retrieved from</h2>
-    <div class="panel"><div id="sources"><span class="muted">nothing asked yet</span></div></div>
+      <h2>Session</h2>
+      <div class="panel">
+        <dl class="kv">
+          <dt>Key</dt><dd id="keyfp">…</dd>
+          <dt>Enclave</dt><dd><span id="attstate">checking</span></dd>
+          <dt>Signer</dt><dd id="attaddr">…</dd>
+          <dt>Model</dt><dd>e2ee-glm-5-3-flash</dd>
+          <dt>Ciphertext</dt><dd id="cipherbytes">0 KB</dd>
+        </dl>
+        <p class="note">Key generated in this tab, held in memory, never sent to a server. Enclave attestation verified against a fresh nonce before the first question.</p>
+      </div>
 
-    <p class="foot">What is <em>not</em> encrypted: the passage lookup runs in your browser over a downloaded copy of the site, so the question never leaves the tab in clear. Tool calls and search would be the exception — this demo uses neither. Channel: secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM.</p>
+      <h2>Retrieved from</h2>
+      <div class="panel"><div id="sources"><span class="muted">nothing asked yet</span></div></div>
+
+      <p class="foot">What is <em>not</em> encrypted: the passage lookup runs in your browser over a downloaded copy of the site, so the question never leaves the tab in clear. Tool calls and search would be the exception — this demo uses neither. Channel: secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM.</p>
+    </details>
   </aside>
 </div>
 <script type="module" src="/app.js"></script>
