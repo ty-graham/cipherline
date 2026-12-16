@@ -11,8 +11,13 @@ const STOP = new Set('a an and are as at be by for from has have how in is it it
 const tok = (s) => s.toLowerCase().match(/[a-z0-9][a-z0-9'-]{1,}/g)?.filter((t) => !STOP.has(t)) || [];
 
 async function loadCorpus() {
-  const r = await fetch('/corpus.json');
-  state.corpus = await r.json();
+  const [site, base] = await Promise.all([
+    fetch('/corpus.json').then((r) => r.json()),
+    fetch('/base.json').then((r) => r.json()).catch(() => []),
+  ]);
+  site.forEach((c) => { c.scope = 'site'; });
+  base.forEach((c) => { c.scope = 'base'; });
+  state.corpus = [...site, ...base];
   const df = {};
   let total = 0;
   state.corpus.forEach((c) => {
@@ -23,7 +28,7 @@ async function loadCorpus() {
   state.avgdl = total / state.corpus.length;
   const N = state.corpus.length;
   Object.keys(df).forEach((t) => { state.idf[t] = Math.log(1 + (N - df[t] + 0.5) / (df[t] + 0.5)); });
-  $('#status').textContent = `${state.corpus.length} passages indexed locally`;
+  $('#status').textContent = `${site.length} passages from this site + ${base.length} general topics`;
 }
 
 const SYN = {
@@ -46,6 +51,17 @@ const SYN = {
   spanish: ['español', 'linea', 'interpret'],
   hours: ['open', '24', 'office', 'available'],
   tonight: ['24', 'shelter', 'hotline'],
+  lawyer: ['legal', 'attorney', 'aid', 'court'],
+  custody: ['children', 'kids', 'visitation'],
+  immigration: ['visa', 'vawa', 'papers', 'deport', 'status'],
+  pet: ['pets', 'dog', 'cat', 'animal'],
+  pets: ['pet', 'dog', 'cat', 'animal'],
+  teen: ['teens', 'dating', 'youth', 'school'],
+  teens: ['teen', 'dating', 'youth', 'school'],
+  stalking: ['stalker', 'following', 'tracked', 'gps'],
+  free: ['cost', 'pay', 'charge', 'fees'],
+  confidential: ['privacy', 'private', 'anonymous'],
+  track: ['tracked', 'tracking', 'gps', 'location', 'stalkerware'],
 };
 
 function search(q, k = 5) {
@@ -66,6 +82,7 @@ function search(q, k = 5) {
       s += state.idf[t] * (tf[t] * (k1 + 1)) / (tf[t] + k1 * (1 - b + b * c.toks.length / state.avgdl));
     });
     Object.keys(qset).forEach((t) => { if (titleToks.has(t)) s += 1.6; });
+    if (c.scope === 'site') s *= 1.18;
     c.matched = matched;
     return { c, s };
   });
@@ -93,7 +110,13 @@ async function startSession() {
 /* ---------- ask ---------- */
 const SYSTEM = (lang) => `You are the website assistant for Susan B. Anthony Project, a domestic and sexual violence agency in northwest Connecticut.
 
-Answer ONLY from the CONTEXT passages. Rules:
+The CONTEXT contains two kinds of passages:
+- "(This site — ...)" passages come from the organization's own pages.
+- "(General — ...)" passages are general US domestic-violence information, true across organizations.
+
+Rules:
+- For anything about this organization — hours, address, phone, services, cost, eligibility, who is served, shelter details — answer from THIS SITE passages first.
+- Use GENERAL passages for definitions, options and what to expect anywhere in the US. When you answer from general information, make clear it is general (for example "In general…" or "In most places…") and say the local advocates can confirm the details. Never use general information to override this site on a local fact.
 - If the context does not contain the answer, say you do not have that on this site and give the 24-hour crisis line ${HOTLINE}. Never guess about eligibility, hours, or procedure.
 - Be short: 1-3 sentences, plain language, no preamble, no markdown headings.
 - ${
@@ -125,11 +148,14 @@ async function ask(q) {
   body.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
 
   if (!hits.length) {
-    body.textContent = `That one isn't covered on the site yet. Call the 24-hour line at ${HOTLINE} and an advocate will answer.`;
+    body.textContent = `That one isn't covered here yet. Call the 24-hour line at ${HOTLINE} and an advocate will answer.`;
     state.busy = false; $('#send').disabled = false; return;
   }
 
-  const context = hits.map((h, i) => `[${i + 1}] (${h.c.t}) ${h.c.x}`).join('\n\n');
+  const context = hits.map((h, i) => {
+    const tag = h.c.scope === 'base' ? `General — ${h.c.s}` : 'This site';
+    return `[${i + 1}] (${tag} — ${h.c.t}) ${h.c.x}`;
+  }).join('\n\n');
   const messages = [
     { role: 'system', content: SYSTEM(state.lang) },
     { role: 'user', content: `CONTEXT:\n${context}\n\nQUESTION: ${q}` },
@@ -180,7 +206,8 @@ function renderSources(hits) {
   box.innerHTML = '';
   if (!hits.length) { box.append(el('span', 'muted', 'no passage scored above threshold')); return; }
   hits.forEach((h, i) => {
-    const a = el('a', 'src', `${i + 1}. ${h.c.t.replace(/ [—|-] .*$/, '').slice(0, 46)}`);
+    const label = h.c.scope === 'base' ? `${h.c.t} — ${h.c.s}` : h.c.t.replace(/ [—|-] .*$/, '');
+    const a = el('a', 'src', `${i + 1}. ${label.slice(0, 56)}`);
     a.href = h.c.u; a.target = '_blank'; a.rel = 'noopener';
     box.append(a);
   });

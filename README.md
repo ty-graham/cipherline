@@ -4,7 +4,7 @@
 
 This is the self-hosted, open-source tier of Cipherline. You run it, and you bring your own Venice API key. The project holds no data for you: no conversations, no analytics, no account. There is no support, no SLA, no warranty, and no liability — you accept those by running it. The hosted and verified version, with signed Answer Cards, managed hosting, onboarding and funder-facing usage reports, is what Cipherline charges for.
 
-What this is: a browser widget and a small Node relay that answers visitor questions from your own website text. Retrieval happens in the visitor's browser over a bundled corpus, and each message is encrypted in the browser to the key of a Venice.ai attested enclave before it leaves the page. The relay only ever forwards ciphertext.
+What this is: a browser widget and a small Node relay (or Cloudflare Worker) that answers visitor questions from your own website text, plus a small built-in general domestic-violence knowledge base (`static/base.json`) so answers still work where your site is thin. Every answer says whether it came from this site or from the general guides, and links its source. Retrieval happens in the visitor's browser over a bundled corpus, and each message is encrypted in the browser to the key of a Venice.ai attested enclave before it leaves the page. The relay only ever forwards ciphertext.
 
 What this is not:
 
@@ -24,6 +24,7 @@ src/e2ee.js         browser crypto: ephemeral ECDH + HKDF + AES-GCM
 static/index.html   demo page and widget markup
 static/app.js       prebuilt browser bundle
 static/corpus.json  demo corpus (crawl of sbaproject.org public text)
+static/base.json    built-in general DV/crisis knowledge base (29 topics, sourced)
 data/raw.json       crawled pages: [{ url, title, text }]
 data/pages.json     page index written by build.js
 LICENSE             Apache-2.0
@@ -75,6 +76,8 @@ Replace `data/raw.json` with a JSON array of pages crawled from your site:
 ```
 
 Then run `npm run build`. `build.js` strips common boilerplate lines and markdown, splits each page into chunks of at most about 850 characters, drops near-duplicate chunks, and writes `static/corpus.json` plus a page index in `data/pages.json`.
+
+The general knowledge base in `static/base.json` ships with the widget. It is a plain JSON array of `{ "t", "s", "u", "x", "scope": "base" }` entries — title, source name, source URL, text — covering basics such as hotlines, protection orders, shelter, safety planning and immigration. Review it, edit it for your area, or replace it; answers drawn from it are cited to the source named in `s`. Keep the "general information, not legal advice" language if you change the wording.
 
 Also change the parts that are specific to the demo:
 
