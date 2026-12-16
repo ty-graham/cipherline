@@ -87,6 +87,7 @@ Also change the parts that are specific to the demo:
 
 ## Safety checklist for self-hosters
 
+- **Quick exit is always on.** The widget adds an "Exit site" button (top right) and answers the Escape key. It aborts any streaming request, wipes the transcript and sources from the page, drops the in-memory keys and corpus, clears localStorage, sessionStorage and cookies for the origin, asks the Cache API to delete caches, and then `location.replace()`s to google.com — so the page does not stay in the tab's back button. Change `EXIT_URL` in `src/app.js` if you want a different landing page. It cannot clear history entries earlier than your page, nor what the browser itself keeps outside the page (autofill, screenshots, downloads).
 - Serve the widget over HTTPS only. Do not expose the relay over plain HTTP on the public internet.
 - Never commit keys. Keep `VENICE_API_KEY` in the environment or a `.env` that is gitignored and readable only by the service user. Rotate it if a host or backup leaks.
 - Do not log request bodies. Keep the relay's no-body-logging behavior if you modify it; debug logging of `/api/ask` payloads captures visitor questions.

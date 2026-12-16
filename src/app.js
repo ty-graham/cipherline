@@ -1,7 +1,8 @@
 import { encrypt, decrypt, newSessionKeys, isEncrypted } from './e2ee.js';
 
 const HOTLINE = '860-482-7133';
-const state = { corpus: [], idf: {}, avgdl: 0, lang: 'en', keys: null, modelPub: null, attest: null, busy: false, asked: 0, bytes: 0 };
+const EXIT_URL = 'https://www.google.com/';
+const state = { corpus: [], idf: {}, avgdl: 0, lang: 'en', keys: null, modelPub: null, attest: null, busy: false, asked: 0, bytes: 0, ctl: null };
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
@@ -202,10 +203,12 @@ async function ask(q) {
   let acc = '';
   try {
     const payload = messages.map((m) => ({ role: m.role, content: encrypt(m.content, state.modelPub) }));
+    state.ctl = new AbortController();
     const r = await fetch('/api/ask', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ messages: payload, clientPub: state.keys.publicKeyHex, modelPub: state.modelPub }),
+      signal: state.ctl.signal,
     });
     if (!r.ok) throw new Error(`upstream ${r.status}`);
 
@@ -232,8 +235,9 @@ async function ask(q) {
       }
     }
   } catch (e) {
-    body.textContent = `Couldn't reach the model. Call the 24-hour line at ${HOTLINE}. (${e.message})`;
+    if (e.name !== 'AbortError') body.textContent = `Couldn't reach the model. Call the 24-hour line at ${HOTLINE}. (${e.message})`;
   }
+  state.ctl = null;
   $('#cipherbytes').textContent = `${Math.round(state.bytes / 1024)} KB`;
   state.busy = false; $('#send').disabled = false;
   $('#input').focus();
@@ -250,6 +254,42 @@ function renderSources(hits) {
     box.append(a);
   });
 }
+
+/* ---------- quick exit ---------- */
+function clearStorage() {
+  try { localStorage.clear(); } catch {}
+  try { sessionStorage.clear(); } catch {}
+  try {
+    document.cookie.split(';').forEach((c) => {
+      document.cookie = c.replace(/^ +/, '').replace(/=.*/, `=;expires=${new Date(0).toUTCString()};path=/`);
+    });
+  } catch {}
+}
+function nukeSession() {
+  try { if (state.ctl) state.ctl.abort(); } catch {}
+  clearStorage();
+  $('#thread').innerHTML = '';
+  $('#sources').innerHTML = '';
+  $('#input').value = '';
+  state.keys = null; state.corpus = []; state.modelPub = null; state.attest = null;
+  state.busy = false; state.asked = 0; state.bytes = 0; state.ctl = null;
+  try { if (window.caches?.keys) caches.keys().then((ks) => ks.forEach((k) => caches.delete(k))); } catch {}
+  window.location.replace(EXIT_URL);
+}
+function mountExit() {
+  const b = el('button', '', 'Exit site');
+  b.id = 'exit-site'; b.type = 'button';
+  b.title = 'Quick exit (Esc): clears this session and leaves the site';
+  b.setAttribute('aria-label', 'Quick exit. Clears this session and leaves the site.');
+  b.style.cssText = 'position:fixed;top:12px;right:12px;z-index:9999;background:#b3261e;color:#fff;border:0;border-radius:8px;padding:11px 14px;font:600 14px/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);min-height:44px';
+  b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); nukeSession(); });
+  document.body.appendChild(b);
+}
+mountExit();
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') nukeSession(); });
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) { $('#thread').innerHTML = ''; $('#sources').innerHTML = ''; $('#input').value = ''; }
+});
 
 /* ---------- wire up ---------- */
 $('#composer').addEventListener('submit', (e) => { e.preventDefault(); ask($('#input').value); });
