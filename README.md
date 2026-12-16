@@ -72,6 +72,8 @@ wrangler secret put VENICE_API_KEY --name cipherline-demo
 cd site && wrangler deploy     # worker name: cipherline
 ```
 
+Fonts (Inter, Inter Tight, Instrument Serif) are self-hosted in `static/fonts/` and `site/public/fonts/` under the SIL Open Font License 1.1; see `LICENSE.txt` in each folder.
+
 The app Worker serves `static/` and exposes the same `/api/attest`, `/api/ask`, `/api/session` and `/api/stats` routes; `VENICE_API_KEY` is a Worker secret, never in the page. Set `MODEL` as a var in the Worker config to change the default model. The landing page is a static Worker with no API — point a custom domain at it first, and `demo.<domain>` at the app Worker when a domain is available.
 
 ## Pointing it at your own site

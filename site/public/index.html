@@ -4,321 +4,469 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cipherline — private answers for domestic-violence programs</title>
-<meta name="description" content="Cipherline is a private website assistant for domestic-violence and crisis programs. It answers from the organization’s own pages, encrypts each question to a Venice attested enclave, and stores nothing. Open source, live today.">
+<meta name="description" content="Cipherline is a private website assistant for domestic-violence and crisis programs. It answers from the organization's own pages, encrypts each question to a Venice attested enclave, and stores nothing. Open source, live today.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='6' fill='%230c5a4e'/%3E%3Cpath d='M7.6 12.2a4.4 4.4 0 1 1 1.5 3.3' stroke='%23eaf4f1' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='12' cy='12' r='1.6' fill='%23eaf4f1'/%3E%3C/svg%3E">
 <style>
+@font-face{font-family:'Inter';src:url('/fonts/inter-latin.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url('/fonts/inter-tight-latin.woff2') format('woff2');font-weight:400 800;font-style:normal;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('/fonts/instrument-serif-latin.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('/fonts/instrument-serif-italic-latin.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+
 :root{
-  --paper:#f7f5f0; --card:#ffffff; --ink:#0f1c19; --body:#3a4643; --muted:#64736f;
-  --line:#e1e5e0; --line-soft:#eef0ec; --teal:#0f5a52; --teal-d:#0a403a; --mint:#e6f0ed;
-  --mint-2:#cfe3de; --red:#a5362b; --dark:#0b1f1c; --dark-ink:#e8f0ed; --dark-muted:#9cb3ae;
-  --radius:14px;
+  --bg:#f3f0e8; --surface:#fffdf9; --surface-2:#faf8f2;
+  --ink:#0a1613; --body:#3b4744; --muted:#5c6965;
+  --line:rgba(10,22,19,.1); --line-2:rgba(10,22,19,.06);
+  --green:#0c5a4e; --green-2:#073d35; --mint:#e2f2eb; --mint-2:#c9e9dd; --lime:#c4f7dc;
+  --amber:#f1dfc2; --red:#a23a2e;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --display:'Inter Tight','Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  --serif:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --shadow:0 24px 60px -30px rgba(6,35,30,.35),0 2px 6px rgba(6,35,30,.05);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
-body{margin:0;background:var(--paper);color:var(--body);font:16px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-a,button,summary,input{outline-color:var(--teal)}
-:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:4px}
-a{color:var(--teal)}
-img,svg{max-width:100%}
-.container{width:100%;max-width:1160px;margin:0 auto;padding:0 28px}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-gutter:stable;scrollbar-color:rgba(10,22,19,.26) transparent}
+html::-webkit-scrollbar{width:11px}
+html::-webkit-scrollbar-thumb{background:rgba(10,22,19,.24);border-radius:999px;border:3px solid transparent;background-clip:content-box}
+html::-webkit-scrollbar-track{background:transparent}
+body{margin:0;background:var(--bg);color:var(--body);font:15.5px/1.6 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+a{color:var(--green);text-decoration:none}
+img,svg{max-width:100%;display:block}
+button{font:inherit}
+::selection{background:var(--mint-2);color:var(--ink)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:6px}
+.container{width:100%;max-width:1180px;margin:0 auto;padding:0 28px}
 @media (max-width:700px){.container{padding:0 18px}}
-::selection{background:var(--mint-2)}
+
+/* ---------- ambient background ---------- */
+.ambient{position:absolute;inset:0 0 auto 0;height:1080px;overflow:hidden;pointer-events:none;z-index:0}
+.ambient::before{content:"";position:absolute;inset:-10% -10% auto -10%;height:820px;
+  background:
+    radial-gradient(680px 420px at 72% 6%, rgba(137,224,192,.42), transparent 62%),
+    radial-gradient(560px 380px at 14% 2%, rgba(247,221,176,.5), transparent 62%);
+  filter:blur(6px)}
+.ambient::after{content:"";position:absolute;inset:0;height:760px;
+  background-image:linear-gradient(rgba(10,22,19,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(10,22,19,.05) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(72% 70% at 50% 0%,#000 20%,transparent 78%);
+  mask-image:radial-gradient(72% 70% at 50% 0%,#000 20%,transparent 78%)}
 
 /* ---------- nav ---------- */
-header.nav{position:sticky;top:0;z-index:50;background:rgba(247,245,240,.88);backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid rgba(15,28,25,.08)}
-.navrow{display:flex;align-items:center;gap:22px;height:64px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:650;font-size:16.5px;letter-spacing:-.01em}
+.navwrap{position:fixed;top:14px;left:0;right:0;z-index:70;display:flex;justify-content:center;padding:0 28px;pointer-events:none}
+@media (max-width:700px){.navwrap{padding:0 18px}}
+.nav{pointer-events:auto;display:flex;align-items:center;gap:8px;width:100%;max-width:1124px;
+  background:rgba(255,253,249,.76);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid rgba(10,22,19,.09);border-radius:999px;padding:7px 8px 7px 16px;
+  box-shadow:0 14px 40px -22px rgba(8,40,35,.45)}
+.brand{display:inline-flex;align-items:center;gap:9px;color:var(--ink);font-family:var(--display);font-weight:660;font-size:16px;letter-spacing:-.015em}
 .brand svg{flex:none}
-.nav-links{margin-left:auto;display:flex;align-items:center;gap:24px}
-.nav-links a{color:var(--body);text-decoration:none;font-size:14px;font-weight:500}
-.nav-links a:hover{color:var(--ink)}
-.nav-cta{display:inline-flex;align-items:center;min-height:38px;padding:0 15px;border-radius:9px;background:var(--teal);color:#fff !important;font-weight:600;font-size:13.5px}
-.nav-cta:hover{background:var(--teal-d)}
-@media (max-width:760px){.nav-links a.hide-sm{display:none} .navrow{gap:12px;height:58px} .nav-links{gap:14px}}
-
-/* ---------- type ---------- */
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 11px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-d);margin:0 0 18px}
-.eyebrow::before{content:"";width:18px;height:1px;background:var(--teal)}
-h1{font-weight:660;font-size:clamp(34px,5vw,60px);line-height:1.04;letter-spacing:-.035em;color:var(--ink);margin:0 0 20px;max-width:18ch}
-h2{font-weight:650;font-size:clamp(28px,3.5vw,42px);line-height:1.08;letter-spacing:-.028em;color:var(--ink);margin:0 0 14px}
-h3{font-weight:640;font-size:18px;line-height:1.3;letter-spacing:-.01em;color:var(--ink);margin:0 0 8px}
-p{margin:0 0 14px}
-.lede{font-size:clamp(17px,1.5vw,19px);line-height:1.55;color:var(--body);max-width:60ch}
-.sub{font-size:14.5px;color:var(--muted)}
-.section-label{font:600 11px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;align-items:center;margin:0 0 22px}
-.section-label b{color:var(--teal);font-weight:650}
-section{padding:76px 0 0}
-@media (max-width:700px){section{padding:54px 0 0}}
-.fn{text-decoration:none;font-size:11px;font-weight:650;color:var(--teal);margin-left:3px;vertical-align:super;border-bottom:1px solid var(--mint-2)}
-.fn:hover{color:var(--teal-d);border-bottom-color:var(--teal)}
-
-/* ---------- buttons ---------- */
-.cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:26px 0 14px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:11px;font-weight:640;font-size:14.5px;letter-spacing:-.005em;text-decoration:none;border:1px solid transparent;transition:background .15s,border-color .15s,transform .15s}
-.btn.primary{background:var(--teal);color:#fff;box-shadow:0 1px 2px rgba(10,64,58,.25),inset 0 1px 0 rgba(255,255,255,.12)}
-.btn.primary:hover{background:var(--teal-d)}
-.btn.ghost{background:var(--card);color:var(--ink);border-color:#c9d4d0}
-.btn.ghost:hover{border-color:#c7d2ce}
-.btn svg{flex:none}
+.navlinks{display:flex;align-items:center;gap:4px;margin-left:auto}
+.navlinks a{color:var(--body);font-size:13.5px;font-weight:500;padding:8px 12px;border-radius:999px;transition:background .15s,color .15s}
+.navlinks a:hover{background:rgba(10,22,19,.055);color:var(--ink)}
+.nav .cta-sm{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;font-weight:560;font-size:13px;padding:10px 15px;border-radius:999px;margin-left:4px;transition:background .15s}
+.nav .cta-sm:hover{background:var(--green)}
+@media (max-width:720px){.navlinks a:not(.cta-sm){display:none}}
 
 /* ---------- hero ---------- */
-.hero{padding:48px 0 0}
-@media (max-width:700px){.hero{padding:34px 0 0}}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(360px,.8fr);gap:64px;align-items:start}
-.hero-right{padding-top:6px}
-@media (max-width:980px){.hero-grid{grid-template-columns:1fr;gap:34px}}
-.hero h1 em{font-style:normal;color:var(--teal)}
-.hero .meta{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:#55645f;margin-top:16px}
-.hero .meta span{display:inline-flex;align-items:center;gap:6px}
-.hero .meta i{width:5px;height:5px;border-radius:50%;background:var(--teal);display:inline-block}
+main{position:relative;z-index:1}
+.hero{text-align:center;padding:124px 0 0}
+@media (max-width:700px){.hero{padding:102px 0 0}}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,253,249,.65);border:1px solid rgba(10,22,19,.1);border-radius:999px;padding:7px 13px 7px 10px;font-size:12.5px;font-weight:520;color:var(--ink);backdrop-filter:blur(8px);box-shadow:0 6px 20px -14px rgba(8,40,35,.4)}
+.badge i{width:7px;height:7px;border-radius:50%;background:#1aa36b;box-shadow:0 0 0 3px rgba(26,163,107,.16)}
+h1{font-family:var(--display);font-weight:630;font-size:clamp(42px,6.5vw,80px);line-height:.99;letter-spacing:-.045em;color:var(--ink);margin:20px auto 18px;max-width:14.5ch}
+h1 em{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:-.015em;color:var(--green);font-size:1.05em}
+.lede{font-size:clamp(16px,1.35vw,18.5px);line-height:1.55;color:var(--body);max-width:55ch;margin:0 auto 24px;text-wrap:balance}
+@media (max-width:600px){.lede{font-size:16px}}
+.cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;font-weight:570;font-size:14.5px;border:1px solid transparent;transition:transform .15s,background .15s,border-color .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--ink);color:#fff;box-shadow:0 18px 30px -20px rgba(6,35,30,.7),inset 0 1px 0 rgba(255,255,255,.14)}
+.btn.primary:hover{background:var(--green)}
+.btn.ghost{background:rgba(255,253,249,.7);color:var(--ink);border-color:rgba(10,22,19,.14);backdrop-filter:blur(8px)}
+.btn.ghost:hover{border-color:rgba(10,22,19,.3)}
+.trust{display:flex;gap:0;flex-wrap:wrap;justify-content:center;margin:18px auto 0;font-size:12.5px;color:#4a5753}
+.trust span+span{margin-left:14px}
+.trust span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.trust span+span::before{content:"·";margin-right:14px;color:#9aa5a1}
 
-/* product mock */
-.chatcard{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px -28px rgba(15,28,25,.28),0 2px 6px rgba(15,28,25,.05);overflow:hidden;max-width:420px;margin-left:auto;width:100%}
-@media (max-width:980px){.chatcard{margin:0 auto}}
-.cc-head{display:flex;align-items:center;gap:9px;padding:14px 16px;border-bottom:1px solid var(--line-soft);font-size:13px;font-weight:640;color:var(--ink)}
-.cc-head .dot{width:7px;height:7px;border-radius:50%;background:#1c7a4f;box-shadow:0 0 0 3px rgba(28,122,79,.14)}
-.cc-head .pill{margin-left:auto;font:600 10.5px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.04em;color:var(--teal-d);background:var(--mint);border:1px solid var(--mint-2);border-radius:99px;padding:4px 8px}
-.cc-body{padding:16px 16px 6px;display:flex;flex-direction:column;gap:8px}
-.bub{font-size:13.5px;line-height:1.5;padding:10px 12px;border-radius:12px;max-width:92%}
-.bub.me{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:4px}
-.bub.bot{align-self:flex-start;background:#fbfaf7;border:1px solid var(--line);color:var(--body);border-bottom-left-radius:4px}
-.cite{display:block;margin-top:6px;font-size:11.5px;color:var(--teal);font-weight:600}
-.cc-foot{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;padding:12px 16px 14px;font-size:11.5px;color:#4f625e;border-top:1px solid var(--line-soft);margin-top:10px}
-.cc-foot .okdot{width:6px;height:6px;border-radius:50%;background:#1c7a4f}
-.sep{color:#8b9a96}
-.cc-caption{margin:14px 0 0;font-size:12.5px;line-height:1.55;color:#4f625e;max-width:420px}
-@media (max-width:980px){.cc-caption{margin:12px 2px 0;max-width:56ch}}
+/* ---------- hero showcase ---------- */
+.showcase{position:relative;max-width:1124px;margin:42px auto 0;padding:0}
+@media (max-width:700px){.showcase{margin-top:30px}}
+.showcase-glow{position:absolute;left:6%;right:6%;top:8%;height:70%;background:radial-gradient(50% 60% at 50% 45%,rgba(150,232,201,.55),rgba(247,224,184,.28) 55%,transparent 75%);filter:blur(28px);z-index:0}
+.window{position:relative;z-index:1;background:var(--surface);border:1px solid rgba(10,22,19,.1);border-radius:26px;overflow:hidden;box-shadow:0 50px 120px -50px rgba(6,35,30,.55),0 2px 0 rgba(255,255,255,.7) inset;text-align:left}
+.winbar{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid var(--line-2);background:rgba(250,248,242,.9)}
+.winbar i{width:10px;height:10px;border-radius:50%;background:rgba(10,22,19,.14)}
+.winbar .url{margin-left:10px;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:5px 10px;font-size:11px;color:var(--muted);font-weight:500}
+.winbar .url b{font-weight:560;color:var(--ink)}
+.winbar .live{margin-left:auto;font-size:11px;font-weight:560;color:var(--green);background:var(--mint);border-radius:999px;padding:5px 9px;white-space:nowrap}
+.winbody{display:grid;grid-template-columns:.9fr 1.1fr;min-height:400px}
+@media (max-width:820px){.winbody{grid-template-columns:1fr}.win-page{display:none}.win-chat{border-left:0}}
+.win-page{padding:26px 26px 22px;border-right:1px solid var(--line-2);background:linear-gradient(180deg,#fffdf9,#fbf9f3);display:flex;flex-direction:column}
+.orgbar{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.orgbar .mark{width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font:700 11.5px/1 var(--display);letter-spacing:.02em}
+.orgbar b{font-family:var(--display);font-weight:640;font-size:14px;color:var(--ink);line-height:1.15}
+.orgbar b small{display:block;font:500 9.5px/1.4 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.orgbar .call{margin-left:auto;font-size:11px;font-weight:580;color:#fff;background:var(--green);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.win-page h3{font-family:var(--display);font-weight:620;font-size:clamp(20px,2.1vw,25px);line-height:1.08;letter-spacing:-.03em;color:var(--ink);margin:0 0 10px;max-width:14ch}
+.win-page h3 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--green)}
+.win-page p{font-size:12.5px;line-height:1.55;margin:0 0 14px;color:var(--body);max-width:38ch}
+.win-pill{align-self:flex-start;font-size:11px;font-weight:560;color:var(--green-2);background:var(--mint);border:1px solid var(--mint-2);border-radius:999px;padding:5px 10px}
+.win-tiles{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:22px}
+.win-tile{border:1px solid var(--line-2);background:#fff;border-radius:11px;padding:10px 11px;font-size:11px;line-height:1.4;color:var(--muted)}
+.win-tile b{display:block;font-weight:600;font-size:11.5px;color:var(--ink);margin-bottom:1px}
+.win-chat{padding:22px 22px 18px;display:flex;flex-direction:column;background:#fff}
+.wc-head{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.wc-head .dot{width:8px;height:8px;border-radius:50%;background:#1aa36b;box-shadow:0 0 0 3px rgba(26,163,107,.14)}
+.wc-head b{font-family:var(--display);font-weight:640;font-size:14px;color:var(--ink)}
+.wc-head small{display:block;font-size:10.5px;color:var(--muted);font-weight:450}
+.wc-head .exitmini{margin-left:auto;font-size:10px;font-weight:600;color:#fff;background:#b3261e;border-radius:999px;padding:5px 9px;white-space:nowrap}
+.wc-head .chip{margin-left:0;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:560;color:var(--green-2);background:var(--mint);border:1px solid var(--mint-2);border-radius:999px;padding:5px 9px}
+.wc-thread{display:flex;flex-direction:column;gap:9px}
+.wb{font-size:12.5px;line-height:1.5;padding:9px 12px;border-radius:15px;max-width:92%}
+.wb.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:5px}
+.wb.bot{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line-2);border-bottom-left-radius:5px;color:var(--body)}
+.wb .cite{display:block;margin-top:6px;font-size:10.5px;font-weight:560;color:var(--green);letter-spacing:0}
+.wc-foot{margin-top:auto;padding-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;font-size:10.5px;color:var(--muted);border-top:1px solid var(--line-2)}
+.wc-foot .ok{width:6px;height:6px;border-radius:50%;background:#1aa36b}
+.wc-foot .sep{color:#c0cbc7}
+.showcase-cap{margin:14px auto 0;font-size:12.5px;line-height:1.55;color:var(--muted);max-width:56ch}
 
-/* ---------- stat strip ---------- */
-.strip{margin-top:48px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
-.stat{padding:22px 22px 20px;border-left:1px solid var(--line)}
-.stat:first-child{border-left:0;padding-left:0}
-.stat b{display:block;font-weight:650;font-size:clamp(26px,2.8vw,34px);line-height:1;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
-.stat span{display:block;font-size:12.5px;line-height:1.42;color:var(--muted);margin-top:8px;max-width:24ch}
-@media (max-width:820px){.strip{grid-template-columns:1fr 1fr}
-  .stat{padding:16px 16px 14px}
-  .stat:nth-child(odd){border-left:0;padding-left:0}
-  .stat:nth-child(n+3){border-top:1px solid var(--line)}}
-@media (max-width:430px){.strip{grid-template-columns:1fr 1fr}.stat span{font-size:11.5px}}
-@media (max-width:700px){.strip{margin-top:44px}}
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:64px 0 0}
+@media (max-width:860px){.stats{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.stats{grid-template-columns:1fr}}
+.stat{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 19px 18px;box-shadow:0 14px 30px -26px rgba(6,35,30,.3)}
+.stat b{display:block;font-family:var(--display);font-weight:620;font-size:clamp(30px,3vw,40px);line-height:1;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:12.5px;line-height:1.45;color:var(--muted);margin-top:10px}
+.fn{text-decoration:none;font-size:9.5px;font-weight:650;color:var(--green);margin-left:1px;vertical-align:super;line-height:0;border-bottom:1px solid var(--mint-2)}
+.fn:hover{color:var(--green-2)}
 
-/* ---------- shared grids ---------- */
-.split{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
-.split.wide-left{grid-template-columns:1.1fr .9fr}
-.split>*,.hero-grid>*,.fund>*,.build-grid>*{min-width:0}
-.tablewrap{max-width:100%}
-@media (max-width:900px){.split,.split.wide-left{grid-template-columns:1fr;gap:28px}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
-@media (max-width:600px){.card{padding:18px}}
-.kicker-num{font:650 11px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-ul.clean{list-style:none;padding:0;margin:0 0 8px}
-ul.clean li{position:relative;padding-left:18px;margin-bottom:12px;font-size:15px}
-ul.clean li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--teal);opacity:.75}
-p.note{font-size:12.5px;line-height:1.5;color:var(--muted);max-width:66ch}
+/* ---------- sections ---------- */
+section.rel{position:relative;padding:104px 0 0}
+@media (max-width:700px){section.rel{padding:72px 0 0}}
+.slabel{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin:0 0 18px;line-height:1}
+.slabel span{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:7px;background:var(--green);border:1px solid var(--green);color:#eaf4f1;font-size:10.5px;letter-spacing:.02em}
+h2{font-family:var(--display);font-weight:620;font-size:clamp(30px,4.2vw,52px);line-height:1.02;letter-spacing:-.04em;color:var(--ink);margin:0 0 16px;max-width:18ch;text-wrap:balance}
+h2 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.015em;color:var(--green)}
+h3{font-family:var(--display);font-weight:620;font-size:18px;letter-spacing:-.015em;color:var(--ink);margin:0 0 7px}
+p{margin:0 0 14px;max-width:68ch}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.split.wide{grid-template-columns:1.08fr .92fr}
+.split>*{min-width:0}
+@media (max-width:900px){.split,.split.wide{grid-template-columns:1fr;gap:28px}}
+.card{background:var(--surface);border:1px solid rgba(10,22,19,.12);border-radius:22px;padding:24px;box-shadow:0 14px 30px -26px rgba(6,35,30,.35),0 1px 2px rgba(6,35,30,.04)}
+@media (max-width:600px){.card{padding:19px}}
+.ul{list-style:none;margin:0 0 6px;padding:0}
+.ul li{position:relative;padding-left:20px;margin-bottom:12px;font-size:15px}
+.ul li::before{content:"";position:absolute;left:0;top:.65em;width:6px;height:6px;border-radius:2px;background:var(--green);transform:rotate(45deg);opacity:.8}
+.note{font-size:12.5px;line-height:1.55;color:var(--muted);max-width:64ch}
+.card .note{max-width:none}
 
-/* ---------- budget bars ---------- */
-.bars{margin:6px 0 12px}
-.bar{display:grid;grid-template-columns:104px 1fr 44px;gap:10px;align-items:center;font-size:12.5px;margin:8px 0;color:var(--body)}
-.bar .track{height:20px;background:#edf0ec;border-radius:5px;overflow:hidden;border:1px solid #e7ebe6}
-.bar .fill{display:block;height:100%;background:linear-gradient(90deg,#0f5a52,#237a6f);border-radius:4px;opacity:.9}
-.bar .pct{text-align:right;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
-@media (max-width:420px){.bar{grid-template-columns:88px 1fr 38px;font-size:11.5px}}
+/* budget bars */
+.kicker{font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.bars{margin:2px 0 14px}
+.bar{display:grid;grid-template-columns:105px 1fr 42px;gap:10px;align-items:center;font-size:12px;margin:8px 0;color:var(--body)}
+.bar .track{position:relative;height:12px;background:#efece3;border-radius:999px;overflow:hidden;border:1px solid rgba(10,22,19,.05)}
+.bar .track.zero{border:1px dashed rgba(10,22,19,.18);background:#f7f3ea}
+.bar .track.zero::after{content:"";display:none}
+.statpair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:420px){.statpair{grid-template-columns:1fr}.mini{padding:15px 16px}}
+.mini{background:var(--surface);border:1px solid rgba(10,22,19,.12);border-radius:20px;padding:18px}
+.mini b{display:block;font-family:var(--display);font-weight:620;font-size:clamp(28px,3vw,38px);letter-spacing:-.04em;color:var(--ink);line-height:1}
+.mini span{display:block;font-size:12.5px;line-height:1.45;color:var(--muted);margin-top:8px}
+.bar .fill{display:block;height:100%;border-radius:999px;background:var(--green)}
+.bar .pct{text-align:right;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+@media (max-width:420px){.bar{grid-template-columns:88px 1fr 36px;font-size:11px}}
 
-/* ---------- table ---------- */
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);-webkit-overflow-scrolling:touch}
-table{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}
-th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+/* donut / gap figure */
+.gapfigure{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.donut{position:relative;width:150px;height:150px;flex:none;border-radius:50%;background:conic-gradient(var(--green) 0 45%, #eae5d9 45% 100%);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(10,22,19,.05)}
+.donut::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--surface)}
+.donut b{position:relative;font-family:var(--display);font-weight:620;font-size:40px;letter-spacing:-.04em;color:var(--ink);line-height:1;display:block}
+.donut b small{font-size:17px;color:var(--muted);letter-spacing:-.01em}
+.donut span{position:relative;display:block;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:2px}
+.gaplegend{flex:1;min-width:180px}
+
+/* table */
+.tablewrap{overflow-x:auto;border:1px solid var(--line-2);border-radius:16px;background:#fff;margin:4px 0 12px;-webkit-overflow-scrolling:touch;max-width:100%}
+table{border-collapse:collapse;width:100%;min-width:500px;font-size:13.5px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line-2);vertical-align:middle}
 tr:last-child td{border-bottom:0}
-th{font:600 10.5px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:#fbfaf7}
+th{font-family:var(--display);font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.hi td{background:#f2f8f6}
-tr.hi td strong{color:var(--teal-d)}
-td .small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+tr.hi td{background:#eff7f3}
+tr.hi td strong{color:var(--green-2)}
 
-/* ---------- quote ---------- */
-.quote{border-left:2px solid var(--teal);padding:4px 0 4px 22px;margin:26px 0;font:italic 500 clamp(19px,2vw,23px)/1.42 Georgia,"Times New Roman",serif;color:var(--ink);max-width:38ch}
-.quote cite{display:block;font:500 12.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted);font-style:normal;margin-top:10px}
+/* quote */
+.quote{margin:26px 0;padding:0;font-family:var(--display);font-weight:520;font-size:clamp(21px,2.4vw,29px);line-height:1.25;letter-spacing:-.025em;color:var(--ink);max-width:32ch}
+.quote em{font-family:var(--serif);font-weight:400;font-style:italic}
+.quote cite{display:block;font-family:var(--sans);font-weight:450;font-size:12px;letter-spacing:0;color:var(--muted);margin-top:12px;font-style:normal}
 
-/* ---------- dark how-it-works band ---------- */
-.dark{background:var(--dark);color:var(--dark-ink);margin-top:84px;padding:76px 0 80px;border-radius:0}
-@media (max-width:700px){.dark{margin-top:56px;padding:56px 0 60px}}
-.dark h2{color:#f4faf8}
-.dark .section-label{color:var(--dark-muted)}
-.dark .section-label b{color:#7fc4b8}
-.dark p{color:#c6d6d2}
-.dark .card{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.12);color:#d7e4e1}
-.dark .card h3{color:#f4faf8}
-.dark .kicker-num{color:#8fb1ab}
-.dark a{color:#9ad3c9}
-.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:30px 0 26px;padding:0;list-style:none;counter-reset:st}
-@media (max-width:980px){.steps{grid-template-columns:repeat(3,1fr)}}
-@media (max-width:680px){.steps{grid-template-columns:1fr}}
-.steps li{counter-increment:st;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px 15px 15px;font-size:13px;line-height:1.48;color:#c8d8d4}
-.steps li::before{content:counter(st,decimal-leading-zero);display:block;font:650 11px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;color:#7fc4b8;margin-bottom:10px}
-.steps li b{display:block;color:#f4faf8;font-weight:620;font-size:14px;margin-bottom:3px}
-.dark .quote{border-color:#3d6c64;color:#f0f7f5}
-.dark .quote cite{color:var(--dark-muted)}
-.dark .note{color:var(--dark-muted)}
+/* dark band */
+.darkband{margin:104px 0 0;background:#071512;border-radius:30px;padding:76px 0 80px;color:#dcebe6;overflow:hidden;position:relative}
+.darkband::before{content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(520px 300px at 82% 6%, rgba(63,160,133,.32), transparent 65%),
+    radial-gradient(460px 300px at 8% 96%, rgba(196,247,220,.14), transparent 65%),
+    linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:auto,auto,52px 52px,52px 52px;
+  -webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);pointer-events:none}
+.darkband .container{position:relative}
+.darkband .slabel{color:#8fd0c0}
+.darkband .slabel span{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2);color:#e6f7f2}
+.darkband h2{color:#f3faf7}
+.darkband h2 em{color:#aeead6}
+.darkband p{color:#b9cfc9}
+.darkband .quote{color:#eef8f5}
+.darkband .quote cite{color:#8ba59f}
+.darkband .note{color:#8ba59f}
+.darkband a{color:#9fe1d0}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:32px 0 20px;padding:0;list-style:none;counter-reset:st}
+.steps li{grid-column:span 2}
+.steps li:nth-child(4),.steps li:nth-child(5){grid-column:span 3}
+@media (max-width:1000px){.steps{grid-template-columns:repeat(6,1fr)}.steps li{grid-column:span 3!important}}
+@media (max-width:680px){.steps{grid-template-columns:1fr 1fr}.steps li{grid-column:span 1!important}}
+@media (max-width:460px){.steps{grid-template-columns:1fr}}
+.steps li{counter-increment:st;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);border-radius:16px;padding:16px 15px 15px;font-size:13px;line-height:1.5;color:#c6dad5;backdrop-filter:blur(6px)}
+.steps li::before{content:counter(st,decimal-leading-zero);display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-family:var(--display);font-size:10px;font-weight:600;color:#aeead6;margin-bottom:12px;letter-spacing:.02em}
+.steps li b{display:block;font-family:var(--display);font-weight:600;font-size:14px;color:#f1faf7;margin-bottom:3px}
+.darkband .card{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.11);box-shadow:none;backdrop-filter:blur(6px)}
+.darkband .card .kicker{color:#8fd0c0}
 
-/* ---------- product cards ---------- */
-.build-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
-@media (max-width:760px){.build-grid{grid-template-columns:1fr}}
-.build-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px}
-.build-card .tag{display:inline-block;font:600 10.5px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-d);background:var(--mint);border-radius:99px;padding:5px 9px;margin-bottom:14px}
-.build-card.alt .tag{background:#f1ece2;color:#7a5a24}
-.build-card p{font-size:14.5px;margin:0 0 12px}
-.build-card p:last-child{margin-bottom:0}
+/* build cards */
+.build{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+@media (max-width:760px){.build{grid-template-columns:1fr}}
+.bcard{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:28px 26px 24px;overflow:hidden}
+.bcard::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(closest-side,rgba(150,232,201,.4),transparent);pointer-events:none}
+.bcard.alt::after{background:radial-gradient(closest-side,rgba(241,223,194,.65),transparent)}
+.bcard .tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--green-2);background:var(--mint);border:1px solid var(--mint-2);border-radius:999px;padding:5px 9px;margin-bottom:16px}
+.bcard.alt .tag{background:#f5ead8;border-color:#ead9ba;color:#7a5a24}
+.bcard h3{font-size:20px;margin-bottom:8px}
+.bcard p{font-size:14px;margin-bottom:12px}
+.bcard .link{font-weight:560;font-size:13.5px;display:inline-flex;align-items:center;gap:5px}
+.bcard .link:hover{text-decoration:underline;text-underline-offset:3px}
 
-/* ---------- fund band ---------- */
-.fund{margin-top:84px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:44px 44px 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
-@media (max-width:860px){.fund{grid-template-columns:1fr;padding:28px 22px;margin-top:56px;gap:22px}}
-.fund h2{margin-bottom:12px}
-.fund .big{font-weight:650;font-size:clamp(30px,3.2vw,42px);letter-spacing:-.03em;line-height:1.05;color:var(--ink);margin:0 0 8px}
-.fund .actions{display:flex;flex-direction:column;gap:10px}
-.fund .actions a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:0 16px;border:1px solid var(--line);border-radius:11px;text-decoration:none;color:var(--ink);font-weight:620;font-size:14px;background:#fbfaf7}
-.fund .actions a:hover{border-color:var(--teal);color:var(--teal-d)}
-.fund .actions span{color:var(--muted);font-size:12px;font-weight:500}
+/* fund */
+.fund{position:relative;margin:96px 0 0;border-radius:28px;overflow:hidden;background:linear-gradient(135deg,#0b4d43,#0a2b27 68%);color:#e9f5f1;padding:52px 48px 48px;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+.fund::before{content:"";position:absolute;inset:0;background:radial-gradient(560px 320px at 88% -10%,rgba(196,247,220,.28),transparent 65%),linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:auto,46px 46px,46px 46px;pointer-events:none}
+.fund>*{position:relative}
+.fund .slabel{color:#9fe1d0}
+.fund .slabel span{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2);color:#e6f7f2}
+.fund h2{color:#f4fbf8;font-size:clamp(28px,3.4vw,42px);margin-bottom:12px;max-width:16ch}
+.fund h2 em{color:#aeead6}
+.fund p{color:#bcd3cd;margin-bottom:0}
+.factions{display:flex;flex-direction:column;gap:9px}
+.factions a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 18px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#f1faf7;font-weight:550;font-size:13.5px;transition:background .15s,border-color .15s}
+.factions a:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.factions a span{color:#aac6c0;font-size:11.5px;font-weight:500}
+@media (max-width:860px){.fund{grid-template-columns:1fr;padding:32px 22px 26px;gap:22px;margin-top:72px}}
 
-/* ---------- sources ---------- */
-.sources{padding:70px 0 30px}
-.sources ol{list-style:none;padding:0;margin:22px 0 0;counter-reset:src;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+/* sources */
+.sources{padding:90px 0 20px}
+.sources ol{list-style:none;padding:0;margin:20px 0 0;counter-reset:src;display:grid;grid-template-columns:1fr 1fr;gap:0 36px}
 @media (max-width:820px){.sources ol{grid-template-columns:1fr}}
-.sources li{counter-increment:src;position:relative;padding:14px 0 14px 32px;border-top:1px solid var(--line);font-size:13px;line-height:1.55}
-.sources li::before{content:counter(src);position:absolute;left:0;top:15px;font:650 11px/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--teal);font-variant-numeric:tabular-nums}
-.sources li a{color:var(--teal);word-break:break-word}
-.sources .method{font-size:12.5px;color:var(--muted);margin-top:18px;max-width:70ch}
+.sources li{counter-increment:src;position:relative;padding:14px 0 14px 30px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55}
+.sources li::before{content:counter(src);position:absolute;left:0;top:15px;font-family:var(--display);font-weight:600;font-size:11px;color:var(--green);font-variant-numeric:tabular-nums}
+.sources li a{text-decoration:underline;text-decoration-color:var(--mint-2);text-underline-offset:2px}
+.sources li a:hover{text-decoration-color:var(--green)}
+.sources .method{font-size:12px;color:var(--muted);margin-top:16px;max-width:72ch}
 
-/* ---------- footer ---------- */
-footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 46px;font-size:12.5px;color:var(--muted)}
-.footrow{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.footrow a{color:var(--body);text-decoration:none;font-weight:500}
-.footrow a:hover{color:var(--ink)}
-.footrow .brand{font-size:14px}
-footer p{max-width:70ch;margin:0;line-height:1.6}
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:36px;padding:40px 0 54px}
+.footbig{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:26px}
+.footmark{font-family:var(--display);font-weight:630;font-size:clamp(44px,7vw,92px);letter-spacing:-.05em;line-height:.9;color:var(--ink)}
+.footmark em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--green)}
+.footlinks{display:flex;gap:10px;flex-wrap:wrap}
+.footlinks a{font-size:12.5px;font-weight:520;color:var(--body);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 13px;transition:border-color .15s}
+.footlinks a:hover{border-color:rgba(10,22,19,.3);color:var(--ink)}
+footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
+
+/* ---------- reveal ---------- */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+.reveal.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 
-<header class="nav">
-  <div class="container navrow">
+<div class="ambient" aria-hidden="true"></div>
+
+<div class="navwrap">
+  <header class="nav">
     <a class="brand" href="/" aria-label="Cipherline home">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#0f5a52"/><path d="M7.6 12.2a4.4 4.4 0 1 1 1.5 3.3" stroke="#eaf4f1" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="#eaf4f1"/></svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6.5" fill="#0c5a4e"/><path d="M7.6 12.2a4.4 4.4 0 1 1 1.5 3.3" stroke="#eaf4f1" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="#eaf4f1"/></svg>
       Cipherline
     </a>
-    <nav class="nav-links" aria-label="Main">
-      <a href="#problem" class="hide-sm">The case</a>
-      <a href="#how" class="hide-sm">How it works</a>
-      <a href="#sources" class="hide-sm">Sources</a>
-      <a class="nav-cta" href="https://cipherline-demo.grahamcracker.workers.dev/">Live demo &rarr;</a>
+    <nav class="navlinks" aria-label="Main">
+      <a href="#problem">The case</a>
+      <a href="#how">How it works</a>
+      <a href="#sources">Sources</a>
+      <a class="cta-sm" href="https://cipherline-demo.grahamcracker.workers.dev/">Live demo
+        <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
     </nav>
-  </div>
-</header>
+  </header>
+</div>
 
 <main>
 <div class="container">
 
   <!-- ================= HERO ================= -->
   <section class="hero" aria-label="Introduction">
-    <div class="hero-grid">
-      <div>
-        <p class="eyebrow">Private answers for domestic-violence programs</p>
-        <h1>The front door for crisis programs that <em>can’t keep records.</em></h1>
-        <p class="lede">Cipherline answers a visitor’s questions from an organization’s own website. Encrypted in the browser to a Venice attested enclave, never stored. Open source, free to self-host, live today.</p>
-        <div class="cta">
-          <a class="btn primary" href="https://cipherline-demo.grahamcracker.workers.dev/">Try the live demo
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
-          <a class="btn ghost" href="https://github.com/ty-graham/cipherline">Read the source</a>
-        </div>
-        <div class="meta">
-          <span><i></i>Apache-2.0 widget</span>
-          <span><i></i>Your own Venice key</span>
-          <span><i></i>Quick-exit and Escape wipe the session</span>
-        </div>
-      </div>
-
-      <div class="hero-right">
-        <div class="chatcard" aria-hidden="true">
-          <div class="cc-head"><span class="dot"></span> Ask this site <span class="pill">Encrypted</span></div>
-          <div class="cc-body">
-            <div class="bub me">What happens when I call the hotline?</div>
-            <div class="bub bot">When you call our 24-hour crisis line at 860-482-7133, a trained advocate answers. They can talk through your options and set up an appointment if you would like one.<span class="cite">From this site &middot; sbaproject.org/hotline</span></div>
-            <div class="bub me">Can I bring my dog?</div>
-            <div class="bub bot">Our pages don’t say whether pets are allowed. In general, shelters vary — call the hotline and an advocate can help you plan.<span class="cite">General &middot; National Domestic Violence Hotline</span></div>
-          </div>
-          <div class="cc-foot"><span class="okdot"></span> Enclave verified <span class="sep">&middot;</span> key held in this tab <span class="sep">&middot;</span> 1 KB encrypted</div>
-        </div>
-        <p class="cc-caption">Not a mockup: the live demo runs this widget on Susan B. Anthony Project’s published pages. Nothing you type is stored.</p>
-      </div>
+    <span class="badge"><i></i> Privacy infrastructure for crisis programs</span>
+    <h1>The front door that <em>keeps no records.</em></h1>
+    <p class="lede">Answers from an organization’s own website, encrypted in the browser and never stored. Open source, live today.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://cipherline-demo.grahamcracker.workers.dev/">Try the live demo
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 7h9M7.5 3l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="btn ghost" href="https://github.com/ty-graham/cipherline">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.55v-1.95c-3.2.7-3.88-1.54-3.88-1.54-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .96-.31 3.16 1.18a11 11 0 0 1 5.75 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .3.2.66.8.55A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        Read the source
+      </a>
+    </div>
+    <div class="trust">
+      <span>Open-source widget · Apache-2.0</span>
+      <span>Your own Venice key</span>
+      <span>Quick exit and Escape wipe the session</span>
     </div>
 
-    <div class="strip">
+    <!-- product showcase -->
+    <div class="showcase">
+      <div class="showcase-glow" aria-hidden="true"></div>
+      <div class="window" role="img" aria-label="Cipherline widget answering from a domestic-violence organization's site">
+        <div class="winbar">
+          <i></i><i></i><i></i>
+          <span class="url"><b>sbaproject.org</b> · private site assistant</span>
+          <span class="live">Preview</span>
+        </div>
+        <div class="winbody">
+          <div class="win-page">
+            <div class="orgbar">
+              <span class="mark">SBA</span>
+              <b>Susan B. Anthony Project<small>Northwest Connecticut</small></b>
+              <span class="call">24/7 · 860-482-7133</span>
+            </div>
+            <h3>Healing, safety and support, <em>24/7.</em></h3>
+            <p>Crisis and support services for survivors of domestic and sexual violence across northwest Connecticut.</p>
+            <span class="win-pill">All services free and confidential</span>
+            <div class="win-tiles">
+              <div class="win-tile"><b>24-hour crisis line</b>An advocate answers, day or night.</div>
+              <div class="win-tile"><b>Emergency shelter</b>Safe housing when home isn’t safe.</div>
+              <div class="win-tile"><b>Counseling &amp; advocacy</b>Court help and one-to-one support.</div>
+              <div class="win-tile"><b>Technology safety</b>Stalkerware, location, accounts.</div>
+            </div>
+          </div>
+          <div class="win-chat">
+            <div class="wc-head">
+              <span class="dot"></span>
+              <div><b>Ask this site</b><small>Answering in English</small></div>
+              <span class="chip">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" stroke="currentColor" stroke-width="2.2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                Encrypted
+              </span>
+              <span class="exitmini">Exit</span>
+            </div>
+            <div class="wc-thread">
+              <div class="wb me">What happens when I call the hotline?</div>
+              <div class="wb bot">When you call our 24-hour crisis line at 860-482-7133, a trained advocate answers. They can talk through your options and set up an appointment if you would like one.<span class="cite">From this site · sbaproject.org/hotline</span></div>
+              <div class="wb me">Can I bring my dog?</div>
+              <div class="wb bot">Our pages don’t say whether pets are allowed. In general, shelters vary — call the hotline and an advocate can help you plan.<span class="cite">General · National Domestic Violence Hotline</span></div>
+            </div>
+            <div class="wc-foot"><span class="ok"></span> Enclave verified <span class="sep">·</span> key held in this tab <span class="sep">·</span> 1 KB encrypted</div>
+          </div>
+        </div>
+      </div>
+      <p class="showcase-cap">Not a mockup — the live demo runs this widget on Susan B. Anthony Project’s published pages. Nothing you type is stored.</p>
+    </div>
+
+    <!-- stats -->
+    <div class="stats reveal">
       <div class="stat"><b>84,146</b><span>people served by U.S. programs in one 24-hour count<a class="fn" href="#s1">1</a></span></div>
       <div class="stat"><b>13,018</b><span>requests for help they could not meet — 58% for housing<a class="fn" href="#s1">1</a></span></div>
-      <div class="stat"><b>$19.07</b><span>average starting hourly wage, full-time advocate<a class="fn" href="#s1">1</a></span></div>
+      <div class="stat"><b>$19.07</b><span>average starting hourly wage for a full-time advocate<a class="fn" href="#s1">1</a></span></div>
       <div class="stat"><b>45%</b><span>of standard visitor questions answered by a DV org’s own site<a class="fn" href="#s5">5</a></span></div>
     </div>
   </section>
 
   <!-- ================= PROBLEM ================= -->
-  <section id="problem">
-    <p class="section-label"><b>01</b> The problem</p>
-    <h2>A sector with no slack.</h2>
-    <div class="split wide-left">
-      <div>
-        <p>On 10 September 2025, <strong>1,707 of the 2,002</strong> identified domestic-violence programs in the United States took part in the National Network to End Domestic Violence’s twentieth annual count. In 24 hours they served 84,146 adults and children and could not meet 13,018 requests for help — 58% of them for housing. Their hotlines handled 23,747 contacts: sixteen a minute.<sup><a href="#s1">1</a></sup></p>
-        <ul class="clean">
-          <li>If federal funding were cut by half, <strong>54% of programs said they would close within six months</strong>, and 77% within a year. In the previous 12 months, 664 programs had already reduced or eliminated at least one non-residential service.<sup><a href="#s1">1</a></sup></li>
-          <li>The average starting wage for a full-time, front-line advocate was <strong>$19.07 an hour, or $45,298 a year</strong>; the lowest reported was $9.00 an hour and $21,600 a year.<sup><a href="#s1">1</a></sup></li>
-          <li>These are small organizations. A multi-state study of shelter programs found an average of <strong>16.5 full-time-equivalent staff</strong> (range 1.25 to 99), plus about 15 volunteers a month.<sup><a href="#s2">2</a></sup> A 2024 survey of Texas family-violence agencies found an average of 49 employees and <strong>34% annual turnover</strong>.<sup><a href="#s3">3</a></sup></li>
+  <section id="problem" class="rel">
+    <div class="split wide">
+      <div class="reveal">
+        <p class="slabel"><span>01</span> The problem</p>
+        <h2>A sector with <em>no slack.</em></h2>
+        <p>On 10 September 2025, <strong>1,707 of the 2,002</strong> identified domestic-violence programs in the United States took part in the National Network to End Domestic Violence’s twentieth annual count. In 24 hours they served 84,146 adults and children and could not meet 13,018 requests for help — 58% of them for housing. Their hotlines handled 23,747 contacts: sixteen a minute.<a class="fn" href="#s1">1</a></p>
+        <ul class="ul">
+          <li>If federal funding were cut by half, <strong>54% of programs said they would close within six months</strong>, and 77% within a year. In the previous 12 months, 664 programs had already reduced or eliminated at least one non-residential service.<a class="fn" href="#s1">1</a></li>
+          <li>The average starting wage for a full-time, front-line advocate was <strong>$19.07 an hour</strong>; the average starting annual salary reported was <strong>$45,298</strong> (lowest: $9.00 an hour, $21,600 a year).<a class="fn" href="#s1">1</a></li>
+          <li>These are small organizations. A multi-state study of shelter programs found an average of <strong>16.5 full-time-equivalent staff</strong> (range 1.25 to 99), plus about 15 volunteers a month.<a class="fn" href="#s2">2</a> A 2024 survey of Texas family-violence agencies found an average of 49 employees and <strong>34% annual turnover</strong>.<a class="fn" href="#s3">3</a></li>
         </ul>
       </div>
-      <div class="card">
-        <div class="kicker-num">What a program has to spend</div>
-        <div class="bars" aria-label="Agency budgets, Texas family violence agencies, 2024">
-          <div class="bar"><span>under $1M</span><span class="track"><span class="fill" style="width:27%"></span></span><span class="pct">27%</span></div>
-          <div class="bar"><span>$1M – $1.5M</span><span class="track"><span class="fill" style="width:11%"></span></span><span class="pct">11%</span></div>
-          <div class="bar"><span>$1.5M – $5M</span><span class="track"><span class="fill" style="width:31%"></span></span><span class="pct">31%</span></div>
-          <div class="bar"><span>$5M – $7.5M</span><span class="track"><span class="fill" style="width:13%"></span></span><span class="pct">13%</span></div>
-          <div class="bar"><span>over $7.5M</span><span class="track"><span class="fill" style="width:18%"></span></span><span class="pct">18%</span></div>
+      <div class="reveal">
+        <div class="card">
+          <div class="kicker">Programs by annual budget</div>
+          <div class="bars" aria-label="Agency budgets, Texas family violence agencies, 2024">
+            <div class="bar"><span>under $1M</span><span class="track"><span class="fill" style="width:87%"></span></span><span class="pct">27%</span></div>
+            <div class="bar"><span>$1M – $1.5M</span><span class="track"><span class="fill" style="width:35%"></span></span><span class="pct">11%</span></div>
+            <div class="bar"><span>$1.5M – $5M</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="pct">31%</span></div>
+            <div class="bar"><span>$5M – $7.5M</span><span class="track"><span class="fill" style="width:42%"></span></span><span class="pct">13%</span></div>
+            <div class="bar"><span>over $7.5M</span><span class="track"><span class="fill" style="width:58%"></span></span><span class="pct">18%</span></div>
+          </div>
+          <p class="note" style="margin:0">Texas family-violence agencies, 2024. Bars scaled to the largest band (31%). No national budget census exists; this is the clearest recent state-wide table.<a class="fn" href="#s3">3</a></p>
         </div>
-        <p class="note" style="margin:0">There is no national budget census; this is the clearest recent state-wide table (Texas Council on Family Violence, 2024). 38% of responding agencies operate on less than $1.5M a year, 69% on less than $5M — most with no IT department on the org chart.<sup><a href="#s3">3</a></sup></p>
+        <div class="statpair">
+          <div class="mini"><b>38%</b><span>of Texas agencies operate on under $1.5M a year</span></div>
+          <div class="mini"><b>69%</b><span>of Texas agencies operate on under $5M — most with no IT staff</span></div>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- ================= AUDIT ================= -->
-  <section id="websites">
-    <p class="section-label"><b>02</b> The website gap</p>
-    <h2>Their websites don’t answer the questions people ask.</h2>
-    <div class="split wide-left">
-      <div>
+  <section id="websites" class="rel">
+    <div class="split wide">
+      <div class="reveal">
+        <p class="slabel"><span>02</span> The website gap</p>
+        <h2>Their sites don’t answer the <em>questions people ask.</em></h2>
         <p>In December 2026 we crawled ten U.S. domestic-violence organization websites (up to 12 pages each) and asked the twenty questions a visitor actually asks — hours, address, parking, food, IDs, shelter, cost, children, pets, languages, protection orders. On average the org’s own pages could answer <strong>45%</strong> of them (median 40%, range 30–60%).</p>
-        <p>The most practical facts were the worst served: <strong>location, parking and food were answered on none of the ten sites</strong>; who is served, how long you can stay and the hotline number on 10%.<sup><a href="#s5">5</a></sup></p>
-        <p>It is not that the program lacks the answers. They are on a page, in a PDF, in a staff handbook — or only in an advocate’s head. An assistant that reads the organization’s own pages, cites the page it used, and hands off to the 24-hour line when the page doesn’t say fixes a gap that exists on almost every site in the sector. One that answers from a national article library still doesn’t know the program’s address.</p>
+        <p>The most practical facts were the worst served: <strong>location, parking and food were answered on none of the ten sites</strong>; who is served and the hotline number on 10%. The exception was protection orders, answered by 90%.<a class="fn" href="#s5">5</a></p>
+        <p>It is not that the program lacks the answers. They are on a page, in a PDF, in a staff handbook — or only in an advocate’s head. An assistant that reads the organization’s own pages, cites the page it used, and hands off to the 24-hour line when the page doesn’t say fixes a gap that exists on almost every site in the sector.</p>
       </div>
-      <div class="card">
-        <div class="kicker-num">Answerable from the org’s own site</div>
-        <div class="big" style="font-weight:650;font-size:56px;line-height:1;letter-spacing:-.04em;color:var(--ink);margin:2px 0 6px">45<span style="font-size:28px;color:var(--muted);letter-spacing:-.02em">%</span></div>
-        <p class="note" style="margin:0 0 16px">mean across 10 DV organization sites, 20 standard questions, up to 12 pages crawled per site</p>
-        <div class="bars" aria-label="Questions answerable by topic">
-          <div class="bar"><span>where located</span><span class="track"><span class="fill" style="width:0%;background:var(--red)"></span></span><span class="pct">0%</span></div>
-          <div class="bar"><span>is there parking</span><span class="track"><span class="fill" style="width:0%;background:var(--red)"></span></span><span class="pct">0%</span></div>
-          <div class="bar"><span>do you serve men</span><span class="track"><span class="fill" style="width:10%"></span></span><span class="pct">10%</span></div>
-          <div class="bar"><span>do you take pets</span><span class="track"><span class="fill" style="width:30%"></span></span><span class="pct">30%</span></div>
-          <div class="bar"><span>do I need ID</span><span class="track"><span class="fill" style="width:40%"></span></span><span class="pct">40%</span></div>
-          <div class="bar"><span>how do I get a protective order</span><span class="track"><span class="fill" style="width:90%"></span></span><span class="pct">90%</span></div>
+      <div class="reveal">
+        <div class="card">
+          <div class="kicker">Answered by the org’s own pages</div>
+          <div class="gapfigure">
+            <div class="donut" role="img" aria-label="45 percent mean coverage across 20 questions">
+              <div style="position:relative;text-align:center"><b>45<small>%</small></b><span>mean score</span></div>
+            </div>
+            <div class="gaplegend">
+              <div class="bars" aria-label="Share of sites answering each question">
+                <div class="bar"><span>location</span><span class="track zero"><span class="fill" style="width:0%"></span></span><span class="pct">0%</span></div>
+                <div class="bar"><span>parking</span><span class="track zero"><span class="fill" style="width:0%"></span></span><span class="pct">0%</span></div>
+                <div class="bar"><span>food</span><span class="track zero"><span class="fill" style="width:0%"></span></span><span class="pct">0%</span></div>
+                <div class="bar"><span>who is served</span><span class="track"><span class="fill" style="width:10%"></span></span><span class="pct">10%</span></div>
+                <div class="bar"><span>hotline number</span><span class="track"><span class="fill" style="width:10%"></span></span><span class="pct">10%</span></div>
+                <div class="bar"><span>protection order</span><span class="track"><span class="fill" style="width:90%"></span></span><span class="pct">90%</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="note" style="margin:0">Ring: mean across all 20 questions. Bars: share of the 10 sites whose pages answered each question.<a class="fn" href="#s5">5</a></p>
+        </div>
+        <div class="card" style="margin-top:12px;padding:20px 24px">
+          <div class="kicker" style="margin-bottom:6px">How this was measured</div>
+          <p class="note" style="margin:0">10 U.S. domestic-violence organization websites, up to 12 pages each, BM25 index (k1 = 1.4, b = 0.72), 20 standard visitor questions. Per-site scores ranged 30–60%, median 40%. Code and raw results are in the <a href="https://github.com/ty-graham/cipherline">repo</a>.</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ================= INCUMBENT ================= -->
-  <section id="incumbent">
-    <p class="section-label"><b>03</b> The alternative</p>
-    <h2>What the incumbent costs — and what it keeps.</h2>
-    <div class="split wide-left">
-      <div>
-        <p>The direct competitor is <strong>Hope Chat</strong> from DomesticShelters.org: a white-label assistant sold to programs, priced by the organization’s operating budget.<sup><a href="#s4">4</a></sup></p>
+  <section id="incumbent" class="rel">
+    <div class="split wide">
+      <div class="reveal">
+        <p class="slabel"><span>03</span> The alternative</p>
+        <h2>What the incumbent costs. <em>And what it keeps.</em></h2>
+        <p>The direct competitor is <strong>Hope Chat</strong> from DomesticShelters.org: a white-label assistant sold to programs, priced by the organization’s operating budget.<a class="fn" href="#s4">4</a></p>
         <div class="tablewrap">
           <table>
             <thead><tr><th>Operating budget</th><th class="num">Setup</th><th class="num">Annual</th><th class="num">First year</th></tr></thead>
@@ -330,81 +478,93 @@ footer p{max-width:70ch;margin:0;line-height:1.6}
             </tbody>
           </table>
         </div>
-        <p class="note" style="margin-top:10px">For an agency with a $1M budget, the $8,500 first-year tier is about ten weeks of a starting front-line advocate’s pay — in a sector where 664 programs cut a service last year.<sup><a href="#s1">1</a></sup><sup><a href="#s3">3</a></sup></p>
+        <p class="note" style="margin-top:10px">For an agency with a $1M budget, the $8,500 first-year tier is about ten weeks of a starting front-line advocate’s pay — in a sector where 664 programs cut a service last year.<a class="fn" href="#s1">1</a><a class="fn" href="#s3">3</a></p>
       </div>
-      <div>
-        <div class="card" style="padding:24px 24px 10px">
-          <div class="kicker-num">What the $2,500–$13,000 buys</div>
-          <ul class="clean">
-            <li>Answers from <strong>1,200+ national articles</strong> and directory records — not the client’s own pages; local answers link to the DomesticShelters.org directory.<sup><a href="#s4">4</a></sup></li>
-            <li><em>"Your conversations will be used to train Hope Chat further."</em> No encryption claim. Its privacy policy doesn’t mention chat or AI; retention is five years.<sup><a href="#s4">4</a></sup></li>
-            <li>The page that hosts the chat runs <strong>Google Analytics, Google Ads and Hotjar session recording</strong>.<sup><a href="#s4">4</a></sup></li>
+      <div class="reveal">
+        <div class="card">
+          <div class="kicker">What the $2,500–$13,000 buys</div>
+          <ul class="ul" style="margin-bottom:0">
+            <li>Answers from <strong>1,200+ national articles</strong> and directory records — not the client’s own pages; local answers link to the DomesticShelters.org directory.<a class="fn" href="#s4">4</a></li>
+            <li><em>“Your conversations will be used to train Hope Chat further.”</em> No encryption claim. Its privacy policy doesn’t mention chat or AI; retention is five years.<a class="fn" href="#s4">4</a></li>
+            <li>The page that hosts the chat runs <strong>Google Analytics, Google Ads and Hotjar session recording</strong>.<a class="fn" href="#s4">4</a></li>
           </ul>
         </div>
-        <p style="margin-top:18px">Cipherline’s bet is simpler: the organization’s own pages, cited; nothing kept; the widget free to run on any program’s own Venice key. Paid only when an org wants signed, verifiable answers and managed onboarding.</p>
+        <p style="margin-top:18px;font-size:14px">Cipherline’s bet is simpler: the organization’s own pages, cited; nothing kept; the widget free to run on any program’s own Venice key. Paid only when an org wants signed, verifiable answers and managed onboarding.</p>
       </div>
     </div>
   </section>
 </div>
 
-  <!-- ================= HOW ================= -->
-  <div class="dark" id="how">
-    <div class="container">
-      <p class="section-label"><b>04</b> How it works</p>
-      <h2>Why the privacy claim needs Venice, not a wrapper.</h2>
-      <div class="split" style="align-items:start">
-        <div>
-          <p>The Violence Against Women Act’s confidentiality provision (34 U.S.C. 12291(b)(2)) covers personally identifying information "regardless of whether the information has been encoded, <strong style="color:#f4faf8">encrypted</strong>, hashed, or otherwise protected." Release requires written, informed, reasonably time-limited consent. Encryption is not compliance; what matters is what is collected, held and shared.<sup><a href="#s6">6</a></sup></p>
-          <p>It fails in practice. In 2020 a domestic-violence app left more than 4,000 recorded victim statements, with addresses and locations, in an open S3 bucket.<sup><a href="#s7">7</a></sup> In December 2026 a Microsoft dashboard exposed domestic-violence lethality assessments.<sup><a href="#s8">8</a></sup></p>
-          <blockquote class="quote">A website assistant for this sector should keep nothing at all.<cite>— the design rule behind Cipherline</cite></blockquote>
+  <!-- ================= HOW (dark) ================= -->
+  <div class="container">
+    <div class="darkband" id="how">
+      <div class="container">
+        <div class="split reveal">
+          <div>
+            <p class="slabel"><span>04</span> How it works</p>
+            <h2>Why the privacy claim needs <em>Venice,</em> not a wrapper.</h2>
+            <p>The Violence Against Women Act’s confidentiality provision (34 U.S.C. 12291(b)(2)) covers personally identifying information “regardless of whether the information has been encoded, <strong style="color:#eaf6f2">encrypted</strong>, hashed, or otherwise protected.” Release requires written, informed, reasonably time-limited consent. Encryption is not compliance; what matters is what is collected, held and shared.<a class="fn" href="#s6">6</a></p>
+            <p>Confidentiality fails in practice. In 2020, a domestic-violence app left more than 4,000 recorded victim statements, with addresses and locations, in an open S3 bucket.<a class="fn" href="#s7">7</a> In December 2026, a Microsoft dashboard exposed domestic-violence lethality assessments.<a class="fn" href="#s8">8</a></p>
+          </div>
+          <div>
+            <div class="card" style="padding:24px">
+              <div class="kicker">What the visitor can see</div>
+              <p style="margin-bottom:10px;color:#d7e8e4;font-size:14px">A Session panel in the widget shows the key fingerprint, the enclave signer address and a ciphertext counter. The privacy claim is inspectable, not a footer sentence.</p>
+              <p style="margin:0;color:#c4d8d3;font-size:13.5px">Built in: a general knowledge base of 31 sourced domestic-violence topics, so a thin website still gives a useful answer. Answers say whether they came from this site or from general guidance, and link their source.</p>
+            </div>
+            <div class="card" style="padding:20px 24px;margin-top:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.9;color:#c8dcd6">
+              <span style="display:block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:#8fd0c0;margin-bottom:8px">Session snapshot</span>
+              key&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 08f3…c41a · in this tab<br>
+              enclave&nbsp;&nbsp; verified · nonce fresh<br>
+              signer&nbsp;&nbsp;&nbsp; 0x3b75…a0c<br>
+              ciphertext&nbsp; 1 KB sent
+            </div>
+          </div>
         </div>
-        <div class="card" style="padding:24px">
-          <div class="kicker-num" style="color:#9ad3c9">What the visitor can see</div>
-          <p style="margin-bottom:10px;color:#d7e4e1;font-size:14px">A Session panel in the widget shows the key fingerprint, the enclave signer address and a ciphertext counter. The privacy claim is inspectable, not a footer sentence.</p>
-          <p style="margin:0;color:#9cb3ae;font-size:12.5px">Built in: a general knowledge base of 31 sourced domestic-violence topics, so a thin website still gives a useful answer. Answers say whether they came from this site or from general guidance, and link their source.</p>
-        </div>
+        <blockquote class="quote reveal" style="margin:52px 0 0;max-width:36ch;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding-left:22px;border-left:2px solid rgba(174,234,214,.35)"><span>“A website assistant for this sector should <em>keep nothing at all.</em>”</span><cite style="margin-top:0">The design rule behind Cipherline</cite></blockquote>
+        <ol class="steps reveal">
+          <li><b>In the browser</b>The passage search runs over a downloaded copy of the organization’s text. The question never leaves the tab in the clear.</li>
+          <li><b>Key in the tab</b>A fresh key is generated per visit and held in memory — never sent to a server.</li>
+          <li><b>Fresh nonce</b>Venice’s attested enclave is checked against a new nonce before the first question.</li>
+          <li><b>Encrypted to the enclave</b>Each message is sealed to the enclave key before it leaves the tab; the reply is decrypted in the tab — nothing in between can read it.</li>
+          <li><b>Nothing stored</b>No transcript is kept by the organization, the widget, or the model host. Close the tab and the session is gone.</li>
+        </ol>
+        <p class="note" style="margin-top:14px">One API key covers the chat model, page extraction and speech. The widget, relay and corpus builder are Apache-2.0 — run as one Cloudflare Worker or a small Node process, on your own key.</p>
       </div>
-
-      <ol class="steps">
-        <li><b>In the browser</b>The passage search runs over a downloaded copy of the organization’s text. The question never leaves the tab in clear.</li>
-        <li><b>Key in the tab</b>A fresh key is generated per visit and held in memory — never sent to a server.</li>
-        <li><b>Fresh nonce</b>Venice’s attested enclave is checked against a new nonce before the first question.</li>
-        <li><b>Encrypted to the enclave</b>Each message is encrypted in the browser; the reply is decrypted in the tab.</li>
-        <li><b>Nothing stored</b>No transcript is kept by the organization, the widget, or the model host.</li>
-      </ol>
-      <p class="note" style="margin-top:14px">One API key covers the chat model, page extraction and speech. The widget, relay and corpus builder are Apache-2.0 — run as one Cloudflare Worker or a small Node process, on your own key.</p>
     </div>
   </div>
 
 <div class="container">
   <!-- ================= PRODUCT ================= -->
-  <section id="build">
-    <p class="section-label"><b>05</b> The product</p>
-    <h2>Free to self-host. Paid when you need proof.</h2>
-    <div class="build-grid">
-      <div class="build-card">
-        <span class="tag">Free &middot; Apache-2.0</span>
+  <section id="build" class="rel">
+    <div class="reveal">
+      <p class="slabel"><span>05</span> The product</p>
+      <h2>Free to self-host. <em>Paid when you need proof.</em></h2>
+    </div>
+    <div class="build reveal">
+      <div class="bcard">
+        <span class="tag">Free · Apache-2.0</span>
         <h3>Self-hosted widget</h3>
         <p>The widget, relay and corpus builder run on an organization’s own Venice API key — one Cloudflare Worker or a small Node process. A quick-exit button and the Escape key wipe the session and leave the site. A general knowledge base ships with it so the first run answers.</p>
-        <p><a href="https://github.com/ty-graham/cipherline">github.com/ty-graham/cipherline &rarr;</a></p>
+        <a class="link" href="https://github.com/ty-graham/cipherline">github.com/ty-graham/cipherline →</a>
       </div>
-      <div class="build-card alt">
+      <div class="bcard alt">
         <span class="tag">Paid</span>
         <h3>Verified answers, hosted</h3>
         <p>Signed Answer Cards that a named advocate confirms and dates, managed hosting and onboarding, and a usage report a funder can read. Priced under the $15,000 micro-purchase threshold, so a director can sign without a bid.</p>
-        <p><a href="https://cipherline-demo.grahamcracker.workers.dev/">See the live demo &rarr;</a></p>
+        <a class="link" href="https://cipherline-demo.grahamcracker.workers.dev/">See the live demo →</a>
       </div>
     </div>
   </section>
 
   <!-- ================= FUND ================= -->
-  <section class="fund" id="fund" aria-label="What the fund changes">
+  <section class="fund reveal" id="fund" aria-label="What the fund changes">
     <div>
-      <p class="section-label" style="margin-bottom:16px"><b>06</b> The ask</p>
-      <div class="big">What the Venice Incentive Fund changes.</div>
-      <p style="margin-bottom:0">We are applying to the fund for inference credits and support: credits to underwrite the free tier’s inference for early programs — the ones whose entire technology budget is zero — and cash for outreach and the first coalition pilots. In return, Venice becomes the private layer under a sector of 2,002 programs that already have to promise confidentiality — and the first whose website answers are visibly encrypted by an attested enclave.</p>
+      <p class="slabel"><span>06</span> The ask</p>
+      <h2>What the Venice Incentive Fund <em>changes.</em></h2>
+      <p>We are applying to the fund for inference credits and support: credits to underwrite the free tier’s inference for early programs — the ones whose entire technology budget is zero — and cash for outreach and the first coalition pilots. In return, Venice becomes the private layer under a sector of 2,002 programs that already have to promise confidentiality — and the first whose website answers are visibly encrypted by an attested enclave.</p>
     </div>
-    <div class="actions">
+    <div class="factions">
       <a href="https://cipherline-demo.grahamcracker.workers.dev/">Try the live demo <span>30 seconds, no signup</span></a>
       <a href="https://github.com/ty-graham/cipherline">Read the source <span>Apache-2.0</span></a>
       <a href="#sources">See the sources <span>8 citations</span></a>
@@ -413,34 +573,57 @@ footer p{max-width:70ch;margin:0;line-height:1.6}
 
   <!-- ================= SOURCES ================= -->
   <section class="sources" id="sources">
-    <p class="section-label"><b>Sources</b> Every claim, numbered</p>
+    <div class="reveal">
+    <p class="slabel"><span>07</span> Sources</p>
+    <h2 style="font-size:clamp(24px,3vw,36px)">Every claim, numbered.</h2>
+    </div>
     <ol>
       <li id="s1">National Network to End Domestic Violence, <a href="https://nnedv.org/content/domestic-violence-counts-20th-annual-report/">Domestic Violence Counts: 20th Annual Report</a> (survey day 10 Sept 2025; published 2026). 1,707 of 2,002 programs; 84,146 served; 13,018 unmet requests, 58% housing; 23,747 hotline contacts; 54% / 77% closure at a 50% federal funding cut; 664 programs reducing or eliminating a service; $19.07/hr and $45,298 average starting advocate wage, lowest $9.00 and $21,600. <a href="https://nnedv.org/wp-content/uploads/2026/03/20th-Annual-DV-Counts-Report-Full-Report-FINAL.pdf">Full report (PDF)</a>.</li>
       <li id="s2">Lyon, Lane &amp; Menard (2009), <a href="https://vawnet.org/sites/default/files/materials/files/2016-08/MeetingSurvivorsNeeds-FullReport.pdf">Meeting Survivors’ Needs: A Multi-State Study of Domestic Violence Shelter Experiences</a>. Average 16.5 full-time-equivalent staff per program (range 1.25–99), plus about 15 volunteers a month.</li>
       <li id="s3">Texas Council on Family Violence, <a href="https://tcfv.org/wp-content/uploads/2024-TCFV-Compensation-Report-FINAL.pdf">Building Longevity in Our Movement: 2024 Statewide Texas Family Violence Compensation Report</a>. Budget table p. 15; 38% under $1.5M and 69% under $5M are sums of its bands; average 49 employees and 34% turnover pp. 17–19; 41% of invited agencies responded.</li>
-      <li id="s4">Hope Chat / DomesticShelters.org: <a href="https://www.domesticshelters.org/hope-chat-ai">product page</a>; pricing as published in the <a href="https://www.domesticshelters.org/uploads/Hope%20Chat%20pricing.png">pricing image</a>; <a href="https://www.domesticshelters.org/articles/identifying-abuse/hope-ai-coming-soon">"Hope Chat AI, Coming Soon"</a> (1,200+ articles; "Your conversations will be used to train Hope Chat further"); <a href="https://www.domesticshelters.org/privacy-policy">privacy policy</a> (five-year retention); tracking tags observed on the host page Dec 2026.</li>
+      <li id="s4">Hope Chat / DomesticShelters.org: <a href="https://www.domesticshelters.org/hope-chat-ai">product page</a>; pricing as published in the <a href="https://www.domesticshelters.org/uploads/Hope%20Chat%20pricing.png">pricing image</a>; <a href="https://www.domesticshelters.org/articles/identifying-abuse/hope-ai-coming-soon">“Hope Chat AI, Coming Soon”</a> (1,200+ articles; “Your conversations will be used to train Hope Chat further”); <a href="https://www.domesticshelters.org/privacy-policy">privacy policy</a> (five-year retention); tracking tags observed on the host page Dec 2026.</li>
       <li id="s5">Cipherline corpus audit, December 2026. Ten U.S. domestic-violence organization websites, up to 12 pages each, BM25 index (k1 1.4, b 0.72), 20 standard visitor questions. Mean 45%, median 40%, range 30–60%. Method and code: <a href="https://github.com/ty-graham/cipherline">github.com/ty-graham/cipherline</a>.</li>
-      <li id="s6">U.S. Department of Justice, Office on Violence Against Women, <a href="https://www.justice.gov/ovw/page/file/1006896/dl">VAWA Confidentiality — Frequently Asked Questions</a> (34 U.S.C. 12291(b)(2): protected whether "encoded, encrypted, hashed, or otherwise protected"; release requires a written, informed, reasonably time-limited consent).</li>
-      <li id="s7">SiliconANGLE, <a href="https://siliconangle.com/2020/06/25/domestic-violence-app-supported-dr-phil-suffers-data-breach/">"Domestic violence app supported by Dr. Phil suffers data breach"</a> (June 2020): more than 4,000 recorded victim statements with addresses and locations left in an open S3 bucket.</li>
-      <li id="s8">FedScoop, <a href="https://fedscoop.com/government-records-exposed-access-data-microsoft-dashboard/">"A Microsoft dashboard can provide access to underlying data. It’s exposed sensitive government records."</a> (2 Dec 2026).</li>
+      <li id="s6">U.S. Department of Justice, Office on Violence Against Women, <a href="https://www.justice.gov/ovw/page/file/1006896/dl">VAWA Confidentiality — Frequently Asked Questions</a> (34 U.S.C. 12291(b)(2): protected whether “encoded, encrypted, hashed, or otherwise protected”; release requires a written, informed, reasonably time-limited consent).</li>
+      <li id="s7">SiliconANGLE, <a href="https://siliconangle.com/2020/06/25/domestic-violence-app-supported-dr-phil-suffers-data-breach/">“Domestic violence app supported by Dr. Phil suffers data breach”</a> (June 2020): more than 4,000 recorded victim statements with addresses and locations left in an open S3 bucket.</li>
+      <li id="s8">FedScoop, <a href="https://fedscoop.com/government-records-exposed-access-data-microsoft-dashboard/">“A Microsoft dashboard can provide access to underlying data. It’s exposed sensitive government records.”</a> (2 Dec 2026).</li>
     </ol>
-    <p class="method">Prices, wages and budget bands are as published at the dates cited. The $45,298 figure is the average starting salary for a full-time front-line advocate reported by NNEDV respondents; $8,500 &divide; ($45,298 &divide; 12) &asymp; 2.25 months, or roughly ten weeks.</p>
+    <p class="method">Prices, wages and budget bands are as published at the dates cited. The $45,298 figure is the average starting salary for a full-time front-line advocate reported by NNEDV respondents; $8,500 ÷ ($45,298 ÷ 12) ≈ 2.25 months, or roughly ten weeks.</p>
   </section>
 
   <footer>
-    <div class="footrow">
-      <a class="brand" href="/">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#0f5a52"/><path d="M7.6 12.2a4.4 4.4 0 1 1 1.5 3.3" stroke="#eaf4f1" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="#eaf4f1"/></svg>
-        Cipherline
-      </a>
-      <a href="https://cipherline-demo.grahamcracker.workers.dev/">Live demo</a>
-      <a href="https://github.com/ty-graham/cipherline">Source (Apache-2.0)</a>
-      <a href="#sources">Sources</a>
+    <div class="footbig">
+      <div class="footmark">Cipher<em>line</em></div>
+      <div class="footlinks">
+        <a href="https://cipherline-demo.grahamcracker.workers.dev/">Live demo</a>
+        <a href="https://github.com/ty-graham/cipherline">Source (Apache-2.0)</a>
+        <a href="#sources">Sources</a>
+      </div>
     </div>
     <p>Cipherline — private answers for domestic-violence and crisis programs. The demo answers from Susan B. Anthony Project’s published pages. Informational only; not legal advice.</p>
   </footer>
-
 </div>
 </main>
+
+<script>
+(function(){
+  var els = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if (!els.length) return;
+  var vh = window.innerHeight || document.documentElement.clientHeight;
+  function show(el){ el.classList.add('on'); }
+  function check(){
+    vh = window.innerHeight || document.documentElement.clientHeight;
+    for (var i = els.length - 1; i >= 0; i--) {
+      var r = els[i].getBoundingClientRect();
+      if (r.top < vh * 0.92 && r.bottom > 0) { show(els[i]); els.splice(i, 1); }
+    }
+  }
+  if (document.visibilityState === 'hidden') { els.forEach(show); els = []; return; }
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { els.forEach(show); els = []; return; }
+  window.addEventListener('scroll', check, { passive: true });
+  window.addEventListener('resize', check);
+  check();
+  setTimeout(function(){ els.forEach(show); els = []; }, 2500);
+})();
+</script>
 </body>
 </html>

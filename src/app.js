@@ -318,7 +318,7 @@ function mountExit() {
   b.id = 'exit-site'; b.type = 'button';
   b.title = 'Quick exit (Esc): clears this session and leaves the site';
   b.setAttribute('aria-label', 'Quick exit. Clears this session and leaves the site.');
-  b.style.cssText = 'background:#b3261e;color:#fff;border:0;border-radius:8px;padding:9px 13px;font:600 13.5px/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.18);min-height:44px';
+  b.style.cssText = 'background:#b3261e;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:0 15px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-weight:560;font-size:13px;letter-spacing:.005em;cursor:pointer;box-shadow:0 10px 22px -14px rgba(120,24,16,.75),inset 0 1px 0 rgba(255,255,255,.18);min-height:44px';
   b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); nukeSession(); });
   const slot = document.querySelector('#exit-slot');
   if (slot) { slot.appendChild(b); return; }
