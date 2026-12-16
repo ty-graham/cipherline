@@ -127,11 +127,17 @@ function search(q, k = 5) {
 /* ---------- encryption session ---------- */
 async function startSession() {
   state.keys = newSessionKeys();
-  const nonce = [...crypto.getRandomValues(new Uint8Array(32))].map((x) => x.toString(16).padStart(2, '0')).join('');
-  const r = await fetch(`/api/attest?nonce=${nonce}`);
-  const a = await r.json();
-  if (!a.verified) throw new Error('attestation not verified');
-  if ((a.request_nonce || a.nonce) !== nonce) throw new Error('nonce mismatch');
+  let a = null;
+  for (let attempt = 0; attempt < 3 && !a; attempt++) {
+    const nonce = [...crypto.getRandomValues(new Uint8Array(32))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    try {
+      const r = await fetch(`/api/attest?nonce=${nonce}`, { cache: 'no-store' });
+      const j = await r.json();
+      if (j && j.verified && (j.request_nonce || j.nonce) === nonce && (j.signing_public_key || j.signing_key)) { a = j; break; }
+    } catch {}
+    if (attempt < 2) await new Promise((res) => setTimeout(res, 700));
+  }
+  if (!a) throw new Error('enclave verification failed — ask again to retry');
   state.attest = a;
   state.modelPub = a.signing_public_key || a.signing_key;
   const fp = state.keys.publicKeyHex.slice(2, 10).toUpperCase();
@@ -140,6 +146,16 @@ async function startSession() {
   $('#attstate').textContent = 'verified';
   $('#attstate').className = 'ok';
   fetch('/api/session', { method: 'POST' });
+}
+let sessionPending = null;
+function beginSession() {
+  if (!sessionPending) {
+    $('#attstate').textContent = 'verifying…';
+    $('#attstate').className = '';
+    sessionPending = startSession().finally(() => { sessionPending = null; });
+    sessionPending.catch(() => {});
+  }
+  return sessionPending;
 }
 
 /* ---------- ask ---------- */
@@ -185,6 +201,14 @@ async function ask(q) {
   renderSources(hits);
   const body = bubble('bot');
   body.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+
+  if (!state.modelPub) {
+    try { await beginSession(); }
+    catch (e) {
+      body.textContent = `Couldn't verify the secure enclave. Ask again in a moment, or call ${HOTLINE}.`;
+      state.busy = false; $('#send').disabled = false; return;
+    }
+  }
 
   if (!hits.length) {
     body.textContent = `That one isn't covered here yet. Call the 24-hour line at ${HOTLINE} and an advocate will answer.`;
@@ -277,13 +301,18 @@ function nukeSession() {
   window.location.replace(EXIT_URL);
 }
 function mountExit() {
+  const bar = el('div');
+  bar.id = 'exit-bar';
+  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;justify-content:flex-end;align-items:center;padding:7px 12px;background:rgba(246,243,238,.94);border-bottom:1px solid rgba(18,33,31,.08)';
   const b = el('button', '', 'Exit site');
   b.id = 'exit-site'; b.type = 'button';
   b.title = 'Quick exit (Esc): clears this session and leaves the site';
   b.setAttribute('aria-label', 'Quick exit. Clears this session and leaves the site.');
-  b.style.cssText = 'position:fixed;top:12px;right:12px;z-index:9999;background:#b3261e;color:#fff;border:0;border-radius:8px;padding:11px 14px;font:600 14px/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);min-height:44px';
+  b.style.cssText = 'background:#b3261e;color:#fff;border:0;border-radius:8px;padding:9px 13px;font:600 13.5px/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2);min-height:40px';
   b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); nukeSession(); });
-  document.body.appendChild(b);
+  bar.appendChild(b);
+  document.body.appendChild(bar);
+  document.body.style.paddingTop = '56px';
 }
 mountExit();
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') nukeSession(); });
@@ -301,4 +330,4 @@ $('#lang').addEventListener('click', () => {
 document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => ask(c.textContent)));
 
 loadCorpus();
-startSession().catch((e) => { $('#attstate').textContent = e.message; $('#attstate').className = 'bad'; });
+beginSession().catch((e) => { $('#attstate').textContent = e.message; $('#attstate').className = 'bad'; });
