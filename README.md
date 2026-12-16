@@ -24,7 +24,7 @@ src/e2ee.js         browser crypto: ephemeral ECDH + HKDF + AES-GCM
 static/index.html   demo page and widget markup
 static/app.js       prebuilt browser bundle
 static/corpus.json  demo corpus (crawl of sbaproject.org public text)
-static/base.json    built-in general DV/crisis knowledge base (29 topics, sourced)
+static/base.json    built-in general DV/crisis knowledge base (31 topics, sourced)
 data/raw.json       crawled pages: [{ url, title, text }]
 data/pages.json     page index written by build.js
 LICENSE             Apache-2.0

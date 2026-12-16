@@ -62,11 +62,45 @@ const SYN = {
   free: ['cost', 'pay', 'charge', 'fees'],
   confidential: ['privacy', 'private', 'anonymous'],
   track: ['tracked', 'tracking', 'gps', 'location', 'stalkerware'],
+  nearest: ['near', 'nearby', 'closest', 'shelter', 'location', 'area'],
+  closest: ['near', 'nearby', 'nearest', 'shelter', 'location'],
+  ct: ['connecticut'],
+  connecticut: ['ct'],
 };
+
+function osa(a, b) {
+  const m = a.length, n = b.length;
+  const d = Array.from({ length: m + 1 }, (_, i) => { const r = Array(n + 1).fill(0); r[0] = i; return r; });
+  for (let j = 0; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[m][n];
+}
+let vocab = null;
+function expandFuzzy(qt) {
+  if (!vocab) vocab = Object.keys(state.idf);
+  const out = [];
+  for (const t of qt) {
+    if (state.idf[t] || t.length < 4) continue;
+    const maxD = t.length >= 8 ? 2 : 1;
+    let best = null, bestD = maxD + 1;
+    for (const v of vocab) {
+      if (v.length < 4 || Math.abs(v.length - t.length) > maxD) continue;
+      const d = osa(t, v);
+      if (d <= maxD && d < bestD) { bestD = d; best = v; }
+    }
+    if (best) out.push(best);
+  }
+  return out;
+}
 
 function search(q, k = 5) {
   let qt = tok(q);
   if (!qt.length) return [];
+  qt = [...new Set([...qt, ...expandFuzzy(qt)])];
   qt = [...new Set([...qt, ...qt.flatMap((t) => SYN[t] || [])])];
   const qset = new Set(qt);
   const k1 = 1.4, b = 0.72;
@@ -142,7 +176,11 @@ async function ask(q) {
   bubble('me').textContent = q;
   $('#input').value = '';
 
-  const hits = search(q);
+  let hits = search(q);
+  if (!hits.length) {
+    const f = state.corpus.find((c) => c.scope === 'base' && /hotline|getting help|shelter near you/i.test(c.t));
+    if (f) hits = [{ c: f, s: 0 }];
+  }
   renderSources(hits);
   const body = bubble('bot');
   body.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
