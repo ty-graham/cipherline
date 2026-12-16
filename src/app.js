@@ -29,7 +29,7 @@ async function loadCorpus() {
   state.avgdl = total / state.corpus.length;
   const N = state.corpus.length;
   Object.keys(df).forEach((t) => { state.idf[t] = Math.log(1 + (N - df[t] + 0.5) / (df[t] + 0.5)); });
-  $('#status').textContent = `${site.length} passages + ${base.length} general topics`;
+  $('#status').textContent = `${site.length} passages · ${base.length} general topics`;
 }
 
 const SYN = {
@@ -202,7 +202,7 @@ function bubble(role) {
 async function ask(q) {
   if (state.busy || !q.trim()) return;
   state.busy = true; state.asked++;
-  $('#send').disabled = true;
+  syncSend();
   bubble('me').textContent = q;
   $('#input').value = '';
 
@@ -219,13 +219,13 @@ async function ask(q) {
     try { await beginSession(); }
     catch (e) {
       body.textContent = `Couldn't verify the secure enclave. Ask again in a moment, or call ${HOTLINE}.`;
-      state.busy = false; $('#send').disabled = false; return;
+      state.busy = false; syncSend(); return;
     }
   }
 
   if (!hits.length) {
     body.textContent = `That one isn't covered here yet. Call the 24-hour line at ${HOTLINE} and an advocate will answer.`;
-    state.busy = false; $('#send').disabled = false; return;
+    state.busy = false; syncSend(); return;
   }
 
   const context = hits.map((h, i) => {
@@ -276,7 +276,7 @@ async function ask(q) {
   }
   state.ctl = null;
   $('#cipherbytes').textContent = `${Math.round(state.bytes / 1024)} KB`;
-  state.busy = false; $('#send').disabled = false;
+  state.busy = false; syncSend();
   $('#input').focus();
 }
 
@@ -314,15 +314,17 @@ function nukeSession() {
   window.location.replace(EXIT_URL);
 }
 function mountExit() {
-  const bar = el('div');
-  bar.id = 'exit-bar';
-  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;justify-content:flex-end;align-items:center;padding:7px 12px;padding-top:calc(7px + env(safe-area-inset-top,0px));background:rgba(246,243,238,.94);border-bottom:1px solid rgba(18,33,31,.08)';
   const b = el('button', '', 'Exit site');
   b.id = 'exit-site'; b.type = 'button';
   b.title = 'Quick exit (Esc): clears this session and leaves the site';
   b.setAttribute('aria-label', 'Quick exit. Clears this session and leaves the site.');
-  b.style.cssText = 'background:#b3261e;color:#fff;border:0;border-radius:8px;padding:9px 13px;font:600 13.5px/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2);min-height:44px';
+  b.style.cssText = 'background:#b3261e;color:#fff;border:0;border-radius:8px;padding:9px 13px;font:600 13.5px/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.18);min-height:44px';
   b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); nukeSession(); });
+  const slot = document.querySelector('#exit-slot');
+  if (slot) { slot.appendChild(b); return; }
+  const bar = el('div');
+  bar.id = 'exit-bar';
+  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;justify-content:flex-end;align-items:center;padding:7px 12px;padding-top:calc(7px + env(safe-area-inset-top,0px));background:rgba(246,243,238,.94);border-bottom:1px solid rgba(18,33,31,.08)';
   bar.appendChild(b);
   document.body.appendChild(bar);
   document.body.style.paddingTop = 'calc(56px + env(safe-area-inset-top,0px))';
@@ -334,7 +336,11 @@ window.addEventListener('pageshow', (e) => {
 });
 
 /* ---------- wire up ---------- */
-$('#composer').addEventListener('submit', (e) => { e.preventDefault(); ask($('#input').value); });
+const inputEl = $('#input'), sendEl = $('#send');
+function syncSend() { sendEl.disabled = state.busy || !inputEl.value.trim(); }
+inputEl.addEventListener('input', syncSend);
+syncSend();
+$('#composer').addEventListener('submit', (e) => { e.preventDefault(); ask(inputEl.value); });
 $('#lang').addEventListener('click', () => {
   state.lang = state.lang === 'en' ? 'es' : 'en';
   $('#lang').textContent = state.lang === 'es' ? 'English' : 'Español';
@@ -343,7 +349,7 @@ $('#lang').addEventListener('click', () => {
 });
 document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => ask(c.textContent)));
 const proof = $('#proof');
-if (proof && window.matchMedia('(max-width: 940px)').matches) proof.open = false;
+if (proof && window.matchMedia('(max-width: 980px)').matches) proof.open = false;
 
 loadCorpus();
 beginSession().catch((e) => { $('#attstate').textContent = e.message; $('#attstate').className = 'bad'; });

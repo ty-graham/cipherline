@@ -3,111 +3,167 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Susan B. Anthony Project — private site assistant (demo)</title>
+<title>Cipherline — live demo · private site assistant</title>
+<meta name="description" content="Live demo of Cipherline: a private website assistant that answers from the organization's own pages, encrypted in the browser to a Venice attested enclave, and stores nothing.">
 <style>
 :root{
-  --ink:#12211f; --body:#33413f; --muted:#72807d; --line:#dfe5e3;
-  --teal:#0f5d55; --teal-d:#0a433d; --sand:#f6f3ee; --paper:#fff;
-  --ok:#1c7a4f; --bad:#a3362c;
+  --paper:#f7f5f0; --card:#ffffff; --wash:#fbfaf7;
+  --ink:#0f1c19; --body:#3a4643; --muted:#5c6b67;
+  --line:#e1e5e0; --line-soft:#eef0ec;
+  --teal:#0f5a52; --teal-d:#0a403a; --mint:#e6f0ed; --mint-2:#cfe3de;
+  --ok:#1c7a4f; --bad:#a5362b;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{background:var(--sand);color:var(--body);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--body);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:var(--teal)}
-.shell{display:grid;grid-template-columns:1fr 430px;min-height:100%}
-.topline{font:600 10.5px/1.5 ui-sans-serif,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#6a7a77;padding:14px 26px 8px}
-.demoline{display:none;font-size:12px;color:var(--muted);padding:14px 16px 0;margin:0}
-.proof>summary{display:none;align-items:center;min-height:44px;cursor:pointer;font:600 11.5px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);list-style:none;padding:0 2px}
-.proof>summary::-webkit-details-marker{display:none}
-.proof>summary::after{content:"▸";margin-left:auto;font-size:14px}
-.proof[open]>summary::after{content:"▾"}
-.proof>h2{margin-top:12px}
+button,input{font:inherit}
+::selection{background:var(--mint-2)}
 
-/* ---- mock of the org site ---- */
-.site{background:var(--paper);border-right:1px solid var(--line);padding:0 0 40px}
-.site .bar{display:flex;align-items:center;gap:12px;padding:14px 26px;border-bottom:1px solid var(--line)}
-.mark{width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.02em}
-.site .org{font-weight:650;color:var(--ink);font-size:15px;line-height:1.2}
-.site .org small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
-.site .call{margin-left:auto;background:var(--teal);color:#fff;text-decoration:none;padding:9px 14px;border-radius:8px;font-size:13.5px;font-weight:600;white-space:nowrap}
-.hero{padding:44px 26px 30px;background:linear-gradient(180deg,#fbfaf7,#fff)}
-.hero h1{font:650 31px/1.18 Georgia,serif;color:var(--ink);margin:0 0 12px;max-width:19ch}
-.hero p{margin:0 0 18px;max-width:46ch}
-.hero .free{display:inline-block;font-size:13px;font-weight:650;color:var(--teal-d);background:#e7f0ee;border:1px solid #cfe0dd;border-radius:99px;padding:5px 12px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 26px}
+/* ---------- top bar ---------- */
+header.top{position:sticky;top:0;z-index:60;background:rgba(247,245,240,.9);backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid rgba(15,28,25,.08)}
+.topin{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto;padding:9px 24px;min-height:56px;padding-top:calc(9px + env(safe-area-inset-top,0px))}
+.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-weight:650;font-size:15.5px;letter-spacing:-.01em;white-space:nowrap}
+.brand svg{flex:none}
+.demo-pill{font:600 10px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--teal-d);background:var(--mint);border:1px solid var(--mint-2);border-radius:99px;padding:5px 8px;white-space:nowrap}
+.topnav{margin-left:auto;display:flex;gap:18px;align-items:center}
+.topnav a{text-decoration:none;color:#33413f;font-size:13.5px;font-weight:500;white-space:nowrap}
+.topnav a:hover{color:var(--ink)}
+#exit-slot{display:flex;align-items:center}
+@media (max-width:860px){.topnav{display:none} #exit-slot{margin-left:auto}}
+@media (max-width:460px){.demo-pill{display:none} .topin{padding:8px 14px;gap:8px}}
+
+/* ---------- layout ---------- */
+.stage{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(360px,0.92fr);gap:34px;max-width:1240px;margin:0 auto;padding:22px 24px 44px;align-items:start}
+.stage>*{min-width:0}
+.col-left{min-width:0}
+.sitenote{margin:14px 2px 0;font-size:13px;line-height:1.55;color:#46534f}
+.sitenote b{color:var(--body);font-weight:600}
+.caveat{margin:8px 2px 0;padding:0;font-size:11.5px;color:var(--muted);line-height:1.6}
+.caveat a{color:var(--teal);text-decoration:none;border-bottom:1px solid var(--mint-2)}
+@media (max-width:980px){
+  .stage{grid-template-columns:minmax(0,1fr);gap:18px;padding:14px 16px 40px}
+  aside.side{order:-1}
+}
+
+/* ---------- example org site ---------- */
+.site{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 18px 40px -30px rgba(15,28,25,.22)}
+.chrome{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#f2f0ea;border-bottom:1px solid var(--line);font:500 11.5px/1 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+.chrome i{width:8px;height:8px;border-radius:50%;background:#e6b3ac;display:inline-block}
+.chrome i:nth-child(2){background:#e8d6a9}
+.chrome i:nth-child(3){background:#b9d3bd}
+.chrome .url{margin-left:6px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 9px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--body)}
+.site .demoline{display:none;font-size:12px;color:var(--muted);padding:12px 18px 0;margin:0}
+@media (max-width:980px){.site .demoline{display:block}}
+.site .bar{display:flex;align-items:center;gap:12px;padding:15px 22px;border-bottom:1px solid var(--line-soft)}
+.mark{width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12.5px;letter-spacing:.02em;flex:none}
+.site .org{font-weight:650;color:var(--ink);font-size:14.5px;line-height:1.2}
+.site .org small{display:block;font-weight:500;color:var(--muted);font-size:10px;letter-spacing:.07em;text-transform:uppercase;margin-top:2px}
+.site .call{margin-left:auto;background:var(--teal);color:#fff;text-decoration:none;padding:9px 13px;border-radius:8px;font-size:12.5px;font-weight:620;white-space:nowrap}
+.site .call:hover{background:var(--teal-d)}
+.hero{padding:36px 22px 26px;background:linear-gradient(180deg,#fbfaf7,#fff)}
+.hero h1{font:650 clamp(24px,2.6vw,32px)/1.16 Georgia,"Times New Roman",serif;color:var(--ink);margin:0 0 10px;max-width:19ch;letter-spacing:-.01em}
+.hero p{margin:0 0 16px;max-width:48ch;font-size:14.5px;color:var(--body)}
+.hero .free{display:inline-block;font-size:12px;font-weight:640;color:var(--teal-d);background:var(--mint);border:1px solid var(--mint-2);border-radius:99px;padding:5px 11px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 22px 18px}
 @media (max-width:520px){.cards{grid-template-columns:1fr}}
-.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff}
-.card b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:3px}
-.card span{font-size:13px;color:var(--muted)}
-.arrow{margin:26px 26px 0;border:1px dashed #c3cfcc;border-radius:10px;padding:13px 15px;color:#5c6a67;font-size:13.5px;background:#fcfbf8}
-.arrow b{color:var(--teal-d)}
-.caveat{padding:22px 26px 0;font-size:12px;color:var(--muted);line-height:1.6}
+.card{border:1px solid #d7dfda;border-radius:11px;padding:13px 14px;background:#fff}
+.card b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px;font-weight:640}
+.card span{font-size:12.5px;color:var(--muted);line-height:1.45}
+@media (max-width:560px){
+  .site .bar{flex-wrap:wrap;padding:13px 16px;gap:8px}
+  .site .call{margin-left:0;width:100%;text-align:center}
+  .hero{padding:28px 16px 22px}
+  .cards{padding:6px 16px 16px}
+}
 
-/* ---- widget / console ---- */
-.side{display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--sand)}
-.side h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:4px 0 0}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.head{display:flex;align-items:center;gap:9px;padding:12px 13px;border-bottom:1px solid var(--line)}
-.head .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
-.head .t{font-weight:640;font-size:14px;color:var(--ink)}
-.head .t small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
-.lock{margin-left:auto;font-size:11px;color:var(--teal-d);background:#e7f0ee;border-radius:99px;padding:3px 8px;white-space:nowrap}
-#lang{margin-left:auto;min-width:44px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:0 12px;font:600 13px/1 inherit;color:var(--teal-d);cursor:pointer;order:2}
-#langnote{order:3;font-size:11px;color:var(--muted)}
-#thread{height:330px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;background:#fcfcfb}
-.msg{max-width:88%;font-size:15px;border-radius:11px;padding:9px 11px}
-.msg.me{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:3px}
-.msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:3px}
+/* ---------- assistant column ---------- */
+aside.side{display:flex;flex-direction:column;gap:10px}
+.side-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:2px 2px 0}
+.side-head h2{margin:0;font:600 10.5px/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#status{font-size:11.5px;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 18px 40px -28px rgba(15,28,25,.22);min-width:0}
+#composer{min-width:0}
+.head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:11px 13px;border-bottom:1px solid var(--line-soft)}
+.head .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(28,122,79,.12);flex:none}
+.head .t{flex:1;min-width:90px;font-weight:640;font-size:14px;color:var(--ink);line-height:1.25}
+.head .t small{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:1px}
+.lock{font-size:10.5px;font-weight:600;color:var(--teal-d);background:var(--mint);border:1px solid var(--mint-2);border-radius:99px;padding:4px 8px;white-space:nowrap}
+#lang{min-width:44px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:0 12px;font-weight:600;font-size:12.5px;color:var(--teal-d);cursor:pointer}
+#lang:hover{border-color:var(--mint-2);background:#fbfdfc}
+
+#thread{height:clamp(150px,24dvh,260px);min-height:140px;overflow-y:auto;padding:14px 13px;display:flex;flex-direction:column;gap:9px;background:#fcfcfa}
+@media (min-width:981px){#thread{height:260px}}
+@media (max-height:640px){#thread{height:140px;min-height:140px}.promise{display:none}}
+.msg{max-width:88%;font-size:14.5px;line-height:1.5;border-radius:13px;padding:9px 12px;animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.msg.me{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px;color:var(--body)}
 .dots{display:inline-flex;gap:4px}
 .dots i{width:5px;height:5px;border-radius:50%;background:#b9c4c1;animation:p 1s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes p{0%,60%,100%{opacity:.35}30%{opacity:1}}
-.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
-.chip{border:1px solid #d7dfdd;background:#fbfbfa;border-radius:99px;padding:10px 14px;min-height:44px;font-size:13px;color:#40514e;cursor:pointer}
-.chip:hover{border-color:var(--teal);color:var(--teal-d)}
-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
-#input{flex:1;border:1px solid var(--line);border-radius:9px;padding:10px 11px;font:inherit;font-size:16px;color:var(--ink);min-height:44px}
-#input:focus{outline:2px solid #cfe0dd;border-color:var(--teal)}
-#send{border:0;background:var(--teal);color:#fff;border-radius:9px;padding:0 15px;font-weight:650;font-size:14px;cursor:pointer;min-height:44px}
-#send:disabled{opacity:.55}
+@media (prefers-reduced-motion:reduce){.msg{animation:none}.dots i{animation:none}}
 
+.chips{display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px;border-top:1px solid var(--line-soft);background:#fff}
+.trylabel{font:600 10px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:0 1px 2px}
+.chip{width:100%;border:1px solid var(--line);background:#fbfbfa;border-radius:10px;padding:10px 13px;min-height:44px;font-size:12.5px;line-height:1.3;color:#3f5350;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--mint-2);color:var(--teal-d);background:#f7fbfa}
+.promise{margin:0;padding:0 13px 11px;font-size:11.5px;line-height:1.5;color:var(--muted);background:#fff}
+form{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line-soft);background:#fff}
+#input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;color:var(--ink);background:#fff;min-height:44px}
+#input::placeholder{color:#8a9794}
+#input:focus{outline:2px solid var(--mint-2);border-color:var(--teal)}
+#send{border:0;background:var(--teal);color:#fff;border-radius:10px;padding:0 16px;font-weight:640;font-size:13.5px;cursor:pointer;min-height:44px}
+#send:hover{background:var(--teal-d)}
+#send:disabled{opacity:1;background:#edf2f0;color:#84938f;border:1px solid var(--line)}
+
+/* proof / session */
+.proof{margin-top:6px}
+.proof>summary .side-status{margin-left:auto;padding-left:12px;font:400 11.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%;min-width:0;display:block;flex:none}
+.proof>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:12.5px;font-weight:600;line-height:1.4;letter-spacing:0;text-transform:none;color:var(--ink);list-style:none;padding:0 2px}
+.proof>summary::-webkit-details-marker{display:none}
+.proof>summary::after{content:"+";margin-left:8px;font-size:15px;line-height:1;color:var(--muted)}
+.proof[open]>summary::after{content:"–"}
+.proof h2{font:600 10.5px/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:10px 0 0}
+.proof .panel{margin-top:6px;box-shadow:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;padding:12px 13px;font-size:12px}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;word-break:break-all}
 .ok{color:var(--ok);font-weight:650}.bad{color:var(--bad);font-weight:650}
-.note{padding:0 13px 12px;font-size:11.5px;color:var(--muted);line-height:1.5}
+.note{padding:0 13px 12px;margin:0;font-size:11.5px;color:var(--muted);line-height:1.5}
 #sources{padding:10px 13px;display:flex;flex-direction:column;gap:5px;font-size:12px}
 .src{color:var(--teal);text-decoration:none;border-bottom:1px dotted #b9c9c6}
 .src:hover{color:var(--teal-d)}
 .muted{color:var(--muted);font-size:12px}
-.foot{font-size:11px;color:var(--muted);padding:0 4px 8px;line-height:1.5}
-
-/* ---- phone / tablet single-column (must come after base rules) ---- */
-@media (max-width:940px){
-  .shell{grid-template-columns:1fr}
-  .side{order:-1;padding:12px 16px 18px}
-  .site{border-right:0;border-top:1px solid var(--line);padding-bottom:28px}
-  #thread{height:min(46dvh,360px);min-height:230px}
-  .proof>summary{display:flex}
-  .site .bar{flex-wrap:wrap;padding:12px 16px;gap:8px}
-  .site .org{min-width:0}
-  .site .call{margin-left:0;width:100%;text-align:center}
-  .hero{padding:28px 16px 22px}
-  .hero h1{font-size:26px}
-  .cards{padding:8px 16px}
-  .arrow{margin:20px 16px 0}
-  .caveat{padding:18px 16px 0}
-  .demoline{display:block}
-  .topline{padding:12px 16px 8px}
-}
+.foot{font-size:11.5px;color:var(--muted);padding:0 2px 4px;line-height:1.55;margin:8px 0 0}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 </style>
 </head>
 <body>
-<header class="topline">Cipherline · live prototype on SBAP's public pages · nothing stored · <a href="/why/" style="color:inherit;font-weight:600">Why this matters</a></header>
-<div class="shell">
 
-  <main class="site">
-    <p class="demoline">Below: the mock organization page this assistant answers from.</p>
+<header class="top">
+  <div class="topin">
+    <a class="brand" href="https://cipherline.grahamcracker.workers.dev/" aria-label="Cipherline">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#0f5a52"/><path d="M7.6 12.2a4.4 4.4 0 1 1 1.5 3.3" stroke="#eaf4f1" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="#eaf4f1"/></svg>
+      Cipherline
+    </a>
+    <span class="demo-pill">Live demo</span>
+    <nav class="topnav" aria-label="Main">
+      <a href="https://cipherline.grahamcracker.workers.dev/">Why this matters</a>
+      <a href="https://github.com/ty-graham/cipherline">Source</a>
+    </nav>
+    <span id="exit-slot"></span>
+  </div>
+</header>
+
+<div class="stage">
+
+  <main class="col-left">
+    <div class="site">
+    <div class="chrome"><i></i><i></i><i></i><span class="url">sbaproject.org</span></div>
+    <p class="demoline">The mock organization site the assistant answers from.</p>
     <div class="bar">
       <div class="mark">SBA</div>
       <div class="org">Susan B. Anthony Project<small>Northwest Connecticut</small></div>
@@ -121,27 +177,27 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);bac
     <div class="cards">
       <div class="card"><b>24-hour crisis line</b><span>An advocate answers, day or night.</span></div>
       <div class="card"><b>Emergency shelter</b><span>Safe housing when staying home isn't safe.</span></div>
-      <div class="card"><b>Counseling &amp; advocacy</b><span>Court accompaniment and one-to-one support.</span></div>
+      <div class="card"><b>Counseling &amp; advocacy</b><span>Court help and one-to-one support.</span></div>
       <div class="card"><b>Technology safety</b><span>Stalkerware, location, account access.</span></div>
     </div>
-    <div class="arrow"><b>↓ The assistant sits here.</b> Bottom-right of every page, one script tag to install. It answers from this site's own text — hours, what to bring, what a protection order means here — and hands off to the hotline when the answer isn't published.</div>
-    <p class="caveat">Demo rebuilt from 52 published pages of sbaproject.org, crawled 12 Dec 2026. Informational only, not legal advice. Nothing typed here is stored anywhere — not by the site, not by us, not by the model host. Source and self-hosted tier: <a href="https://github.com/ty-graham/cipherline" style="color:inherit;font-weight:600">ty-graham/cipherline</a> (Apache-2.0).</p>
+    </div>
+    <p class="sitenote"><b>One script tag on the org's page.</b> The assistant answers from this site's own text — hours, what to bring, what a protection order means here — and hands off to the hotline when the answer isn't published.</p>
+    <p class="caveat">Demo rebuilt from 52 published pages of sbaproject.org, crawled 12 Dec 2026. Informational only, not legal advice. Source and self-hosted tier: <a href="https://github.com/ty-graham/cipherline">ty-graham/cipherline</a> (Apache-2.0).</p>
   </main>
 
   <aside class="side">
-    <h2>Site assistant <span id="status" class="muted" style="text-transform:none;letter-spacing:0"></span></h2>
-
     <div class="panel">
       <div class="head">
-        <span class="dot"></span>
+        <span class="dot" aria-hidden="true"></span>
         <span class="t">Ask this site<small id="langnote">Answering in English</small></span>
         <span class="lock" title="End-to-end encrypted">Encrypted</span>
         <button id="lang" type="button" title="Switch language" aria-label="Switch to Spanish">Español</button>
       </div>
       <div id="thread" role="log" aria-live="polite">
-        <div class="msg bot" id="greeting">Hi — ask about shelter, hours, or what to bring. Nothing you type is saved.</div>
+        <div class="msg bot" id="greeting">Hi — ask about shelter, hours, or what to bring.</div>
       </div>
       <div class="chips">
+        <span class="trylabel">Try asking</span>
         <button class="chip" type="button">What happens when I call the hotline?</button>
         <button class="chip" type="button">Do I need to bring ID to shelter?</button>
         <button class="chip" type="button">How do I check if my car is tracked?</button>
@@ -150,19 +206,19 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);bac
         <input id="input" placeholder="Ask a question…" autocomplete="off" aria-label="Ask a question">
         <button id="send" type="submit">Ask</button>
       </form>
+      <p class="promise">Nothing you type is saved — not by this site, not by us, not by the model host.</p>
     </div>
 
     <details id="proof" class="proof" open>
-      <summary>Session &amp; sources</summary>
+      <summary>Session &amp; sources <span id="status" class="side-status"></span></summary>
 
-      <h2>Session</h2>
       <div class="panel">
         <dl class="kv">
           <dt>Key</dt><dd id="keyfp">…</dd>
           <dt>Enclave</dt><dd><span id="attstate">checking</span></dd>
           <dt>Signer</dt><dd id="attaddr">…</dd>
           <dt>Model</dt><dd>e2ee-glm-5-3-flash</dd>
-          <dt>Ciphertext</dt><dd id="cipherbytes">0 KB</dd>
+          <dt>Ciphertext</dt><dd id="cipherbytes">—</dd>
         </dl>
         <p class="note">Key generated in this tab, held in memory, never sent to a server. Enclave attestation verified against a fresh nonce before the first question.</p>
       </div>
@@ -173,6 +229,7 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);bac
       <p class="foot">What is <em>not</em> encrypted: the passage lookup runs in your browser over a downloaded copy of the site, so the question never leaves the tab in clear. Tool calls and search would be the exception — this demo uses neither. Channel: secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM.</p>
     </details>
   </aside>
+
 </div>
 <script type="module" src="/app.js"></script>
 </body>

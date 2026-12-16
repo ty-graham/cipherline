@@ -1,6 +1,6 @@
 # Cipherline widget (self-hosted)
 
-> Live demo: https://cipherline.grahamcracker.workers.dev — the widget answering from sbaproject.org's public pages, deployed as a Cloudflare Worker. The demo corpus and source are in this repo.
+> Live demo: https://cipherline-demo.grahamcracker.workers.dev — the widget answering from sbaproject.org's public pages, deployed as a Cloudflare Worker. Landing page: https://cipherline.grahamcracker.workers.dev. The demo corpus and source are in this repo.
 
 This is the self-hosted, open-source tier of Cipherline. You run it, and you bring your own Venice API key. The project holds no data for you: no conversations, no analytics, no account. There is no support, no SLA, no warranty, and no liability — you accept those by running it. The hosted and verified version, with signed Answer Cards, managed hosting, onboarding and funder-facing usage reports, is what Cipherline charges for.
 
@@ -18,7 +18,10 @@ What this is not:
 build.js            builds static/corpus.json and data/pages.json from data/raw.json
 server.js           Node relay: serves static/, proxies attestation and chat with server-side key
 worker/index.js     Cloudflare Worker entry: static assets plus the same API relay
-wrangler.jsonc      Cloudflare Worker config (name cipherline, assets ./static)
+wrangler.jsonc      Cloudflare Worker config (name cipherline-demo, assets ./static)
+site/public/index.html  landing page served by a separate Worker
+site/worker.js      landing Worker entry (static assets)
+site/wrangler.jsonc landing Worker config (name cipherline, assets ./public)
 src/app.js          widget source (retrieval, UI, session, streaming)
 src/e2ee.js         browser crypto: ephemeral ECDH + HKDF + AES-GCM
 static/index.html   demo page and widget markup
@@ -57,15 +60,19 @@ Scripts:
 
 ## Deploy on Cloudflare Workers
 
-The same demo runs as one Worker with static assets — no server to manage.
+The demo and the landing page are two separate Workers:
 
 ```
+# the assistant (demo)
 npm install -g wrangler        # requires a Cloudflare account
-wrangler deploy
-wrangler secret put VENICE_API_KEY --name cipherline
+wrangler deploy                # worker name: cipherline-demo
+wrangler secret put VENICE_API_KEY --name cipherline-demo
+
+# the landing page (static only)
+cd site && wrangler deploy     # worker name: cipherline
 ```
 
-The Worker name is `cipherline` (change it in `wrangler.jsonc`); it serves `static/` and exposes the same `/api/attest`, `/api/ask`, `/api/session` and `/api/stats` routes. `VENICE_API_KEY` is a Worker secret, never in the page. Set `MODEL` as a var in `wrangler.jsonc` to change the default model.
+The app Worker serves `static/` and exposes the same `/api/attest`, `/api/ask`, `/api/session` and `/api/stats` routes; `VENICE_API_KEY` is a Worker secret, never in the page. Set `MODEL` as a var in the Worker config to change the default model. The landing page is a static Worker with no API — point a custom domain at it first, and `demo.<domain>` at the app Worker when a domain is available.
 
 ## Pointing it at your own site
 

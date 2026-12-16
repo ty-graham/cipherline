@@ -1,5 +1,5 @@
 {
-  "name": "cipherline",
+  "name": "cipherline-demo",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-16",
   "assets": {
