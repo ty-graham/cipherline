@@ -1,0 +1,199 @@
+import { encrypt, decrypt, newSessionKeys, isEncrypted } from './e2ee.js';
+
+const HOTLINE = '860-482-7133';
+const state = { corpus: [], idf: {}, avgdl: 0, lang: 'en', keys: null, modelPub: null, attest: null, busy: false, asked: 0, bytes: 0 };
+
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+
+/* ---------- retrieval (stays in the tab) ---------- */
+const STOP = new Set('a an and are as at be by for from has have how in is it its of on or that the to was what when where which who why with you your we our do does did can could should would will'.split(' '));
+const tok = (s) => s.toLowerCase().match(/[a-z0-9][a-z0-9'-]{1,}/g)?.filter((t) => !STOP.has(t)) || [];
+
+async function loadCorpus() {
+  const r = await fetch('/corpus.json');
+  state.corpus = await r.json();
+  const df = {};
+  let total = 0;
+  state.corpus.forEach((c) => {
+    c.toks = tok(c.x + ' ' + c.t);
+    total += c.toks.length;
+    new Set(c.toks).forEach((t) => { df[t] = (df[t] || 0) + 1; });
+  });
+  state.avgdl = total / state.corpus.length;
+  const N = state.corpus.length;
+  Object.keys(df).forEach((t) => { state.idf[t] = Math.log(1 + (N - df[t] + 0.5) / (df[t] + 0.5)); });
+  $('#status').textContent = `${state.corpus.length} passages indexed locally`;
+}
+
+const SYN = {
+  call: ['hotline', 'crisis', 'phone', 'line', '860-482-7133'],
+  phone: ['hotline', 'call', 'number'],
+  hotline: ['call', 'crisis', 'line', 'phone'],
+  id: ['identification', 'documents', 'bring', 'intake'],
+  bring: ['documents', 'bring', 'intake', 'shelter'],
+  shelter: ['housing', 'safe', 'emergency', 'transitional'],
+  house: ['shelter', 'housing'],
+  cost: ['free', 'confidential', 'no charge'],
+  pay: ['free', 'cost', 'donation'],
+  tracked: ['gps', 'location', 'technology', 'stalkerware', 'monitor'],
+  tracker: ['gps', 'stalkerware', 'technology', 'airtag', 'location'],
+  order: ['restraining', 'protective', 'court', 'advocate'],
+  restraining: ['order', 'court', 'advocate'],
+  court: ['advocate', 'advocacy', 'court'],
+  lawyer: ['legal', 'advocate', 'court'],
+  kids: ['children', 'child', 'parenting'],
+  spanish: ['español', 'linea', 'interpret'],
+  hours: ['open', '24', 'office', 'available'],
+  tonight: ['24', 'shelter', 'hotline'],
+};
+
+function search(q, k = 5) {
+  let qt = tok(q);
+  if (!qt.length) return [];
+  qt = [...new Set([...qt, ...qt.flatMap((t) => SYN[t] || [])])];
+  const qset = new Set(qt);
+  const k1 = 1.4, b = 0.72;
+  const scored = state.corpus.map((c) => {
+    let s = 0;
+    const tf = {};
+    c.toks.forEach((t) => { tf[t] = (tf[t] || 0) + 1; });
+    const titleToks = new Set(tok(c.t));
+    let matched = 0;
+    qt.forEach((t) => {
+      if (!tf[t]) return;
+      matched++;
+      s += state.idf[t] * (tf[t] * (k1 + 1)) / (tf[t] + k1 * (1 - b + b * c.toks.length / state.avgdl));
+    });
+    Object.keys(qset).forEach((t) => { if (titleToks.has(t)) s += 1.6; });
+    c.matched = matched;
+    return { c, s };
+  });
+  return scored.sort((a, b2) => b2.s - a.s).slice(0, k).filter((x) => x.s > 2.2 && x.c.matched >= 2);
+}
+
+/* ---------- encryption session ---------- */
+async function startSession() {
+  state.keys = newSessionKeys();
+  const nonce = [...crypto.getRandomValues(new Uint8Array(32))].map((x) => x.toString(16).padStart(2, '0')).join('');
+  const r = await fetch(`/api/attest?nonce=${nonce}`);
+  const a = await r.json();
+  if (!a.verified) throw new Error('attestation not verified');
+  if ((a.request_nonce || a.nonce) !== nonce) throw new Error('nonce mismatch');
+  state.attest = a;
+  state.modelPub = a.signing_public_key || a.signing_key;
+  const fp = state.keys.publicKeyHex.slice(2, 10).toUpperCase();
+  $('#keyfp').textContent = fp;
+  $('#attaddr').textContent = a.signing_address;
+  $('#attstate').textContent = 'verified';
+  $('#attstate').className = 'ok';
+  fetch('/api/session', { method: 'POST' });
+}
+
+/* ---------- ask ---------- */
+const SYSTEM = (lang) => `You are the website assistant for Susan B. Anthony Project, a domestic and sexual violence agency in northwest Connecticut.
+
+Answer ONLY from the CONTEXT passages. Rules:
+- If the context does not contain the answer, say you do not have that on this site and give the 24-hour crisis line ${HOTLINE}. Never guess about eligibility, hours, or procedure.
+- Be short: 1-3 sentences, plain language, no preamble, no markdown headings.
+- ${
+  lang === 'es'
+    ? 'Answer in Spanish (neutral Latin American). Keep phone numbers as digits.'
+    : 'Answer in English, 6th-grade reading level.'
+}
+- Never give legal advice; say "the advocates can confirm" where it applies.`;
+
+function bubble(role) {
+  const wrap = el('div', `msg ${role}`);
+  const body = el('div', 'body');
+  wrap.appendChild(body);
+  $('#thread').appendChild(wrap);
+  $('#thread').scrollTop = 1e9;
+  return body;
+}
+
+async function ask(q) {
+  if (state.busy || !q.trim()) return;
+  state.busy = true; state.asked++;
+  $('#send').disabled = true;
+  bubble('me').textContent = q;
+  $('#input').value = '';
+
+  const hits = search(q);
+  renderSources(hits);
+  const body = bubble('bot');
+  body.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+
+  if (!hits.length) {
+    body.textContent = `That one isn't covered on the site yet. Call the 24-hour line at ${HOTLINE} and an advocate will answer.`;
+    state.busy = false; $('#send').disabled = false; return;
+  }
+
+  const context = hits.map((h, i) => `[${i + 1}] (${h.c.t}) ${h.c.x}`).join('\n\n');
+  const messages = [
+    { role: 'system', content: SYSTEM(state.lang) },
+    { role: 'user', content: `CONTEXT:\n${context}\n\nQUESTION: ${q}` },
+  ];
+  body.textContent = '';
+  let acc = '';
+  try {
+    const payload = messages.map((m) => ({ role: m.role, content: encrypt(m.content, state.modelPub) }));
+    const r = await fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ messages: payload, clientPub: state.keys.publicKeyHex, modelPub: state.modelPub }),
+    });
+    if (!r.ok) throw new Error(`upstream ${r.status}`);
+
+    const reader = r.body.getReader();
+    const dec2 = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec2.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data: ') || line.includes('[DONE]')) continue;
+        let chunk;
+        try { chunk = JSON.parse(line.slice(6)); } catch { continue; }
+        const raw = chunk.choices?.[0]?.delta?.content;
+        if (!raw) continue;
+        state.bytes += raw.length / 2;
+        if (isEncrypted(raw)) acc += decrypt(raw, state.keys.privateKey);
+        else acc += raw;
+        body.textContent = acc;
+        $('#thread').scrollTop = 1e9;
+      }
+    }
+  } catch (e) {
+    body.textContent = `Couldn't reach the model. Call the 24-hour line at ${HOTLINE}. (${e.message})`;
+  }
+  $('#cipherbytes').textContent = `${Math.round(state.bytes / 1024)} KB`;
+  state.busy = false; $('#send').disabled = false;
+  $('#input').focus();
+}
+
+function renderSources(hits) {
+  const box = $('#sources');
+  box.innerHTML = '';
+  if (!hits.length) { box.append(el('span', 'muted', 'no passage scored above threshold')); return; }
+  hits.forEach((h, i) => {
+    const a = el('a', 'src', `${i + 1}. ${h.c.t.replace(/ [—|-] .*$/, '').slice(0, 46)}`);
+    a.href = h.c.u; a.target = '_blank'; a.rel = 'noopener';
+    box.append(a);
+  });
+}
+
+/* ---------- wire up ---------- */
+$('#composer').addEventListener('submit', (e) => { e.preventDefault(); ask($('#input').value); });
+$('#lang').addEventListener('click', () => {
+  state.lang = state.lang === 'en' ? 'es' : 'en';
+  $('#lang').textContent = state.lang === 'en' ? 'ES' : 'EN';
+  $('#langnote').textContent = state.lang === 'es' ? 'Respondiendo en español' : 'Answering in English';
+});
+document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => ask(c.textContent)));
+
+loadCorpus();
+startSession().catch((e) => { $('#attstate').textContent = e.message; $('#attstate').className = 'bad'; });

@@ -1,0 +1,101 @@
+# Cipherline widget (self-hosted)
+
+> Live demo: https://cipherline.grahamcracker.workers.dev — the widget answering from sbaproject.org's public pages, deployed as a Cloudflare Worker. The demo corpus and source are in this repo.
+
+This is the self-hosted, open-source tier of Cipherline. You run it, and you bring your own Venice API key. The project holds no data for you: no conversations, no analytics, no account. There is no support, no SLA, no warranty, and no liability — you accept those by running it. The hosted and verified version, with signed Answer Cards, managed hosting, onboarding and funder-facing usage reports, is what Cipherline charges for.
+
+What this is: a browser widget and a small Node relay that answers visitor questions from your own website text. Retrieval happens in the visitor's browser over a bundled corpus, and each message is encrypted in the browser to the key of a Venice.ai attested enclave before it leaves the page. The relay only ever forwards ciphertext.
+
+What this is not:
+
+- Not compliance. Encryption is transport, not a legal or grant-compliance program. Confidentiality rules that cover your data still apply.
+- Not legal advice, and not a human. It is a retrieval interface over text you crawled from your own site. It does not know anything you did not put in the corpus. If the corpus lacks an answer, the prompt tells it to say so and give the crisis line.
+- Not a store of conversations. The relay keeps only in-memory counters (sessions, questions, uptime) and logs no request bodies.
+
+## Repository layout
+
+```
+build.js            builds static/corpus.json and data/pages.json from data/raw.json
+server.js           Node relay: serves static/, proxies attestation and chat with server-side key
+worker/index.js     Cloudflare Worker entry: static assets plus the same API relay
+wrangler.jsonc      Cloudflare Worker config (name cipherline, assets ./static)
+src/app.js          widget source (retrieval, UI, session, streaming)
+src/e2ee.js         browser crypto: ephemeral ECDH + HKDF + AES-GCM
+static/index.html   demo page and widget markup
+static/app.js       prebuilt browser bundle
+static/corpus.json  demo corpus (crawl of sbaproject.org public text)
+data/raw.json       crawled pages: [{ url, title, text }]
+data/pages.json     page index written by build.js
+LICENSE             Apache-2.0
+```
+
+## Requirements
+
+Node 18 or newer (the relay uses global `fetch` and streaming bodies). Tested on Node 24. `npm install` installs `@noble/ciphers`, `@noble/hashes`, `@noble/secp256k1` and `esbuild`.
+
+## Quickstart
+
+```
+export VENICE_API_KEY=your_key_here
+npm install
+npm run build
+npm start
+```
+
+The server listens on port 3100 by default. Environment variables:
+
+- `VENICE_API_KEY` — required. Used only by the relay for upstream Venice requests. If it is unset, the server also checks a `.env` file in the working directory for a `KEY=VALUE` line named `VENICE_API_KEY`. If still missing, it prints an error and exits.
+- `MODEL` — optional. Default `e2ee-glm-5-3-flash`.
+- `PORT` — optional. Default `3100`.
+
+Scripts:
+
+- `npm start` — runs `node server.js`.
+- `npm run build` — runs `node build.js`, rebuilding `static/corpus.json` and `data/pages.json` from `data/raw.json`.
+- `npm run build:web` — bundles `src/app.js` into `static/app.js` with esbuild. Run this after editing anything under `src/`. The checked-in `static/app.js` is already built and servable without this step.
+
+## Deploy on Cloudflare Workers
+
+The same demo runs as one Worker with static assets — no server to manage.
+
+```
+npm install -g wrangler        # requires a Cloudflare account
+wrangler deploy
+wrangler secret put VENICE_API_KEY --name cipherline
+```
+
+The Worker name is `cipherline` (change it in `wrangler.jsonc`); it serves `static/` and exposes the same `/api/attest`, `/api/ask`, `/api/session` and `/api/stats` routes. `VENICE_API_KEY` is a Worker secret, never in the page. Set `MODEL` as a var in `wrangler.jsonc` to change the default model.
+
+## Pointing it at your own site
+
+Replace `data/raw.json` with a JSON array of pages crawled from your site:
+
+```json
+[{"url": "page-address", "title": "Page title", "text": "Full page text..."}]
+```
+
+Then run `npm run build`. `build.js` strips common boilerplate lines and markdown, splits each page into chunks of at most about 850 characters, drops near-duplicate chunks, and writes `static/corpus.json` plus a page index in `data/pages.json`.
+
+Also change the parts that are specific to the demo:
+
+- The crisis line is hardcoded as `HOTLINE` in `src/app.js`, and appears in the system prompt and fallback text. Change it to your number and run `npm run build:web`.
+- `static/index.html` contains a mock org page for the demo, with its own copy, styles and crisis number. Replace the text and contact details with yours.
+- Check the synonym table in `src/app.js` (`SYN`); it was tuned for the demo site's vocabulary and may need terms from your services.
+
+## Safety checklist for self-hosters
+
+- Serve the widget over HTTPS only. Do not expose the relay over plain HTTP on the public internet.
+- Never commit keys. Keep `VENICE_API_KEY` in the environment or a `.env` that is gitignored and readable only by the service user. Rotate it if a host or backup leaks.
+- Do not log request bodies. Keep the relay's no-body-logging behavior if you modify it; debug logging of `/api/ask` payloads captures visitor questions.
+- Restrict or remove `/api/stats`. It exposes session and question counts to anyone who can reach the relay; put it behind a private path or delete the route if you do not need it.
+- Verify attestation in the browser. The widget fetches `/api/attest` with a fresh nonce and checks the verified flag, nonce and signing key before asking anything. Do not weaken or skip those checks.
+- Keep the corpus current. Re-crawl and rebuild when hours, services or eligibility change. Stale text produces confidently stale answers.
+- Review what you crawl. The corpus is served publicly from `static/corpus.json`. Do not include internal pages, staff notes, client stories or anything not meant for visitors.
+
+## License and trademark
+
+The code in this repository is licensed under Apache-2.0; see `LICENSE`. The Cipherline name and logo are reserved. Forks and modified deployments must rename the project and must not present themselves as Cipherline or as the official service. No trademark rights are granted by the code license.
+
+## Security
+
+See `SECURITY.md` for the threat model, what the relay can and cannot see, and how to report a problem privately.
