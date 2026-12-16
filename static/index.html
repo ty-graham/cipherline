@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cipherline — live demo · private site assistant</title>
 <meta name="description" content="Live demo of Cipherline: a private website assistant that answers from the organization's own pages, encrypted in the browser to a Venice attested enclave, and stores nothing.">
+<meta name="theme-color" content="#f3f0e8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cipherline — live demo · private site assistant">
+<meta property="og:description" content="Ask a domestic-violence organization’s site a question: encrypted in the browser to a Venice attested enclave, never stored. A working demo.">
+<meta property="og:url" content="https://cipherline-demo.grahamcracker.workers.dev/">
+<meta property="og:image" content="https://cipherline-demo.grahamcracker.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='6' fill='%230c5a4e'/%3E%3Cpath d='M7.6 12.2a4.4 4.4 0 1 1 1.5 3.3' stroke='%23eaf4f1' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='12' cy='12' r='1.6' fill='%23eaf4f1'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:'Inter';src:url('/fonts/inter-latin.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
@@ -69,12 +78,13 @@ html::-webkit-scrollbar-track,#thread::-webkit-scrollbar-track{background:transp
   aside.side{order:-1}
 }
 @media (max-width:460px){.stage{padding:12px 12px calc(36px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:480px){.chrome .urlsub{display:none}.chrome .url{margin-left:4px}}
 
 /* ---------- example org site ---------- */
 .site{background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 34px 80px -46px rgba(6,35,30,.45),0 2px 0 rgba(255,255,255,.7) inset}
 .chrome{display:flex;align-items:center;gap:7px;padding:13px 18px;background:rgba(250,248,242,.92);border-bottom:1px solid var(--line-2);font-size:11px;color:var(--muted)}
 .chrome i{width:9px;height:9px;border-radius:50%;background:rgba(10,22,19,.14);display:inline-block}
-.chrome .url{margin-left:8px;background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:5px 10px;font-weight:500;font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.chrome .url{margin-left:8px;background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:5px 10px;font-weight:500;font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chrome .url b{color:var(--ink);font-weight:560}
 .site .demoline{display:none;font-size:12px;color:var(--muted);padding:12px 18px 0;margin:0}
 @media (max-width:980px){.site .demoline{display:block}}
@@ -96,6 +106,10 @@ html::-webkit-scrollbar-track,#thread::-webkit-scrollbar-track{background:transp
 .card{border:1px solid var(--line-2);border-radius:15px;padding:13px 14px;background:#fff;transition:border-color .15s,transform .15s,box-shadow .15s}
 .card:hover{border-color:var(--mint-2);transform:translateY(-1px);box-shadow:0 14px 24px -20px rgba(6,35,30,.35)}
 .card b{display:block;color:var(--ink);font-family:var(--display);font-size:13.5px;margin-bottom:2px;font-weight:620;letter-spacing:-.01em}
+.card{transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .2s,box-shadow .25s}
+.chip{transition:border-color .15s,transform .15s,box-shadow .15s,color .15s,background .15s}
+.chip:active{transform:translateY(0) scale(.995)}
+@media (prefers-reduced-motion:reduce){.card,.chip{transition:none}.card:hover,.chip:hover{transform:none}}
 .card span{font-size:12.5px;color:var(--muted);line-height:1.45}
 @media (max-width:560px){
   .site .bar{flex-wrap:wrap;padding:16px 16px 0;gap:9px}
@@ -194,7 +208,7 @@ form#composer{display:flex;align-items:center;gap:8px;margin:2px 12px 0;padding:
 
   <main class="col-left">
     <div class="site">
-    <div class="chrome"><i></i><i></i><i></i><span class="url"><b>sbaproject.org</b> · example organization site</span></div>
+    <div class="chrome"><i></i><i></i><i></i><span class="url"><b>sbaproject.org</b><span class="urlsub"> · example organization site</span></span></div>
     <p class="demoline">The mock organization site the assistant answers from.</p>
     <div class="bar">
       <div class="mark">SBA</div>

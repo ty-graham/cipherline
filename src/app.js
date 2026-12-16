@@ -319,6 +319,9 @@ function mountExit() {
   b.title = 'Quick exit (Esc): clears this session and leaves the site';
   b.setAttribute('aria-label', 'Quick exit. Clears this session and leaves the site.');
   b.style.cssText = 'background:#b3261e;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:0 15px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-weight:560;font-size:13px;letter-spacing:.005em;cursor:pointer;box-shadow:0 10px 22px -14px rgba(120,24,16,.75),inset 0 1px 0 rgba(255,255,255,.18);min-height:44px';
+  const kbd = el('span', '', 'Esc');
+  kbd.style.cssText = 'margin-left:7px;font-size:10px;font-weight:600;line-height:1;letter-spacing:.03em;background:rgba(255,255,255,.22);border-radius:5px;padding:3px 5px;vertical-align:1px';
+  b.appendChild(kbd);
   b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); nukeSession(); });
   const slot = document.querySelector('#exit-slot');
   if (slot) { slot.appendChild(b); return; }
@@ -330,7 +333,12 @@ function mountExit() {
   document.body.style.paddingTop = 'calc(56px + env(safe-area-inset-top,0px))';
 }
 mountExit();
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') nukeSession(); });
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') nukeSession();
+  else if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName)) {
+    const i = $('#input'); if (i) { e.preventDefault(); i.focus(); }
+  }
+});
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) { $('#thread').innerHTML = ''; $('#sources').innerHTML = ''; $('#input').value = ''; }
 });
