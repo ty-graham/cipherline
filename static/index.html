@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cipherline — live demo · private site assistant</title>
-<meta name="description" content="Live demo of Cipherline: a private website assistant that answers from the organization's own pages, encrypted in the browser to a Venice attested enclave, and stores nothing.">
+<meta name="description" content="Ask a domestic-violence program's website a question. Cipherline answers from the program's own pages, encrypted in your browser to a Venice attested enclave, and stores nothing.">
 <meta name="theme-color" content="#f3f0e8">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Cipherline — live demo · private site assistant">
-<meta property="og:description" content="Ask a domestic-violence organization’s site a question: encrypted in the browser to a Venice attested enclave, never stored. A working demo.">
+<meta property="og:description" content="Ask a domestic-violence program’s site a question: answers from its own pages, encrypted in your browser to a Venice attested enclave, never stored.">
 <meta property="og:url" content="https://cipherline-demo.grahamwork.workers.dev/">
 <meta property="og:image" content="https://cipherline-demo.grahamwork.workers.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -155,7 +155,7 @@ aside.side{display:flex;flex-direction:column;gap:10px}
     </a>
     <span class="demo-pill">Live demo</span>
     <nav class="topnav" aria-label="Main">
-      <a href="https://cipherline.grahamwork.workers.dev/">Why this matters</a>
+      <a href="https://cipherline.grahamwork.workers.dev/">Why Cipherline</a>
       <a href="https://github.com/ty-graham/cipherline">Source</a>
     </nav>
     <span id="exit-slot"><button id="exit-site" type="button" title="Quick exit (Esc): clears this session and leaves the site" aria-label="Quick exit. Clears this session and leaves the site." style="background:#b3261e;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:0 15px;font-family:Inter,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,sans-serif;font-weight:560;font-size:13px;letter-spacing:.005em;cursor:pointer;box-shadow:0 10px 22px -14px rgba(120,24,16,.75),inset 0 1px 0 rgba(255,255,255,.18);min-height:44px">Exit site<span class="exit-kbd" style="margin-left:7px;font-size:10px;font-weight:600;line-height:1;letter-spacing:.03em;background:rgba(0,0,0,.32);border-radius:5px;padding:3px 5px;vertical-align:1px">Esc</span></button></span>
@@ -167,7 +167,7 @@ aside.side{display:flex;flex-direction:column;gap:10px}
   <main class="col-left">
     <div class="site">
     <div class="chrome"><i></i><i></i><i></i><span class="url"><b>sbaproject.org</b><span class="urlsub"> · example organization site</span></span></div>
-    <p class="demoline">The mock organization site the assistant answers from.</p>
+    <p class="demoline">The program’s website, with Cipherline added.</p>
     <div class="bar">
       <div class="mark">SBA</div>
       <div class="org">Susan B. Anthony Project<small>Northwest Connecticut</small></div>
@@ -185,8 +185,8 @@ aside.side{display:flex;flex-direction:column;gap:10px}
       <div class="card"><b>Technology safety</b><span>Stalkerware, location, account access.</span></div>
     </div>
     </div>
-    <p class="sitenote"><b>One script tag on the org's page.</b> The assistant answers from this site's own text — hours, what to bring, what a protection order means here — and hands off to the hotline when the answer isn't published.</p>
-    <p class="caveat">Demo rebuilt from 52 published pages of sbaproject.org, crawled 12 Dec 2026. Informational only, not legal advice. Source and self-hosted tier: <a href="https://github.com/ty-graham/cipherline">ty-graham/cipherline</a> (Apache-2.0).</p>
+    <p class="sitenote"><b>One script tag.</b> This is a real program’s published site, sbaproject.org, with Cipherline added. Ask anything in the panel: answers come from its own pages, are encrypted in this tab to a Venice attested enclave, and are never stored.</p>
+    <p class="caveat">Demo rebuilt from 52 published pages, crawled 12 Dec 2026. Informational only — not legal advice. Widget, relay and corpus builder are open source (Apache-2.0): <a href="https://github.com/ty-graham/cipherline">ty-graham/cipherline</a>.</p>
   </main>
 
   <aside class="side">
@@ -200,7 +200,7 @@ aside.side{display:flex;flex-direction:column;gap:10px}
           <dt>Key</dt><dd id="keyfp">…</dd>
           <dt>Enclave</dt><dd><span id="attstate">checking</span></dd>
           <dt>Signer</dt><dd id="attaddr">…</dd>
-          <dt>Model</dt><dd>e2ee-glm-5-3-flash</dd>
+          <dt>Model</dt><dd id="model">e2ee-glm-5-3-flash</dd>
           <dt>Ciphertext</dt><dd id="cipherbytes">—</dd>
         </dl>
         <p class="note">Key generated in this tab, held in memory, never sent to a server. Enclave attestation verified against a fresh nonce before the first question.</p>
@@ -227,6 +227,7 @@ aside.side{display:flex;flex-direction:column;gap:10px}
     else if (d.state === 'error') { if (n) { n.textContent = d.message; n.className = 'bad'; } }
   });
   window.addEventListener('cipherline:bytes', (e) => { const n = $('cipherbytes'); if (n) n.textContent = Math.round((e.detail || 0) / 1024) + ' KB'; });
+  fetch('/api/stats').then((r) => r.ok ? r.json() : null).then((d) => { const n = $('model'); if (n && d && d.model) n.textContent = d.model; }).catch(() => {});
   window.addEventListener('cipherline:sources', (e) => {
     const box = $('sources'); if (!box) return;
     box.innerHTML = '';

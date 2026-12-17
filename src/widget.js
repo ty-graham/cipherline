@@ -402,7 +402,7 @@ async function ask(q, searchQ) {
     }
     if (acc) linkifyPhones(body, acc);
   } catch (e) {
-    if (e.name !== 'AbortError') body.textContent = `Couldn't reach the model. Call the 24-hour line at ${HOTLINE}. (${e.message})`;
+    if (e.name !== 'AbortError') { console.error(e); body.textContent = `Couldn't reach the model. Ask again in a moment, or call ${HOTLINE}.`; }
   }
   state.ctl = null;
   emit('bytes', state.bytes);
