@@ -10,7 +10,7 @@ What this is not:
 
 - Not compliance. Encryption is transport, not a legal or grant-compliance program. Confidentiality rules that cover your data still apply.
 - Not legal advice, and not a human. It is a retrieval interface over text you crawled from your own site. It does not know anything you did not put in the corpus. If the corpus lacks an answer, the prompt tells it to say so and give the crisis line.
-- Not a store of conversations. The relay keeps only in-memory counters (sessions, questions, uptime) and logs no request bodies.
+- Not a store of conversations. The relay keeps only in-memory counters (sessions, questions, uptime) and a short-lived rate-limit count keyed by a rotating hash of the client IP — not the IP itself (≲11 min, in the colo cache, if the Cache API is available). It logs no request bodies; the hosted demo turns Workers Logs off.
 
 ## Repository layout
 

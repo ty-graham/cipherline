@@ -57,6 +57,16 @@ function corsFor(request, env) {
 // Fixed-window limiter. Uses the colo Cache API so the count is shared across
 // isolates; falls back to an in-memory map if the Cache API is unavailable.
 // Non-atomic by design: a few concurrent requests can slip past the edge.
+// Rate-limit keys are a rotating hash of the client IP, so the colo cache never
+// holds the address itself. The window index in the hash means yesterday's key
+// cannot be linked to today's without the salt.
+async function rateKey(ip, env, scope) {
+  const window = Math.floor(Date.now() / WINDOW_MS);
+  const salt = env.RATE_SALT || 'cipherline-rate';
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${ip}|${window}|${salt}|${scope}`));
+  return Array.from(new Uint8Array(buf)).slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 async function rateLimit(key, limit) {
   const now = Date.now();
   const windowLeft = WINDOW_MS - (now % WINDOW_MS);
@@ -107,7 +117,7 @@ async function handle(request, env) {
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
 
   if (url.pathname === '/api/attest') {
-    const rl = await rateLimit(`${ip}:attest`, Number(env.ATTEST_LIMIT || 60));
+    const rl = await rateLimit(await rateKey(ip, env, 'attest'), Number(env.ATTEST_LIMIT || 60));
     if (!rl.ok) return json({ error: 'rate limited' }, 429, { 'retry-after': String(rl.retry_s) });
     const nonce = url.searchParams.get('nonce') || '';
     const r = await fetch(
@@ -131,7 +141,7 @@ async function handle(request, env) {
   }
 
   if (url.pathname === '/api/ask' && request.method === 'POST') {
-    const rl = await rateLimit(`${ip}:ask`, Number(env.RATE_LIMIT || 30));
+    const rl = await rateLimit(await rateKey(ip, env, 'ask'), Number(env.RATE_LIMIT || 30));
     if (!rl.ok) return json({ error: 'rate limited' }, 429, { 'retry-after': String(rl.retry_s), 'x-ratelimit-remaining': '0' });
 
     let body;

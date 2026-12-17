@@ -20,6 +20,15 @@ The relay is the Node process in `server.js`. It holds `VENICE_API_KEY` and forw
 - The client private key. It is generated in the browser per session and never sent to the relay.
 - Past conversations. Nothing is stored. The relay keeps only counters and buffers one request at a time to forward it.
 
+## Retention ledger (where the demo keeps anything at all)
+
+- **The question and answer:** nowhere on a server in plaintext. Held in the browser tab's memory for the session, encrypted on the wire to the Venice enclave, gone when the tab closes or Exit/Escape is pressed.
+- **Browser storage:** the enclave attestation result (signing key, nonce, model, intel quote) is cached under `cl_attest` in `sessionStorage` for up to 10 minutes so a follow-up question does not re-fetch it. It contains no question text. Quick exit clears `localStorage`, `sessionStorage` and cookies for the page origin.
+- **Relay (Cloudflare Worker or Node):** ciphertext envelopes, message sizes, timing, in-memory counters (`sessions`, `questions`, uptime). The hosted demo disables Workers Logs (`observability`) and sets no cookies.
+- **Rate limiting (hosted demo):** a colo-cache entry holding a count, keyed by a rotating SHA-256 hash of the client IP for that 10-minute window — the raw IP is not written. Self-hosters can omit it; the in-memory fallback leaves nothing behind when the isolate recycles.
+- **Venice:** the enclave decrypts inside the TEE to answer and is documented not to retain prompt or response; the widget verifies the attestation with a fresh nonce in the browser.
+- **The principle:** a 3-minute, 3-day or 3-year retention window is still a record, and a record still has to be protected. The point here is that there is no window.
+
 ## What a compromised self-hoster relay means
 
 If someone takes over the relay host, they get the API key and can spend the operator's Venice credits, relay requests of their own, and read traffic metadata at that host. They do not gain past conversation plaintext, because none is stored and request bodies are ciphertext.

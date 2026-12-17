@@ -11,6 +11,5 @@
   },
   "vars": {
     "ALLOWED_ORIGINS": "https://cipherline-demo.grahamwork.workers.dev,https://cipherline.grahamwork.workers.dev"
-  },
-  "observability": { "enabled": true }
+  }
 }
