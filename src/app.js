@@ -190,12 +190,23 @@ Rules:
 }
 - Never give legal advice; say "the advocates can confirm" where it applies.`;
 
-function bubble(role) {
+/* ---------- thread scrolling: follow the answer, never fight the reader ---------- */
+const finePointer = () => window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+function nearBottom() {
+  const t = $('#thread');
+  return t.scrollHeight - t.scrollTop - t.clientHeight < Math.max(48, Math.round(t.clientHeight * 0.12));
+}
+function scrollEnd(force) {
+  const t = $('#thread');
+  if (force || nearBottom()) t.scrollTop = t.scrollHeight;
+}
+
+function bubble(role, force) {
   const wrap = el('div', `msg ${role}`);
   const body = el('div', 'body');
   wrap.appendChild(body);
   $('#thread').appendChild(wrap);
-  $('#thread').scrollTop = 1e9;
+  scrollEnd(force);
   return body;
 }
 
@@ -203,8 +214,12 @@ async function ask(q) {
   if (state.busy || !q.trim()) return;
   state.busy = true; state.asked++;
   syncSend();
-  bubble('me').textContent = q;
+  const starters = $('#starters');
+  if (starters) starters.remove();
+  $('#thread').classList.remove('empty');
+  bubble('me', true).textContent = q;
   $('#input').value = '';
+  if (!finePointer()) $('#input').blur();
 
   let hits = search(q);
   if (!hits.length) {
@@ -268,16 +283,31 @@ async function ask(q) {
         if (isEncrypted(raw)) acc += decrypt(raw, state.keys.privateKey);
         else acc += raw;
         body.textContent = acc;
-        $('#thread').scrollTop = 1e9;
+        scrollEnd();
       }
     }
+    if (acc) linkifyPhones(body, acc);
   } catch (e) {
     if (e.name !== 'AbortError') body.textContent = `Couldn't reach the model. Call the 24-hour line at ${HOTLINE}. (${e.message})`;
   }
   state.ctl = null;
   $('#cipherbytes').textContent = `${Math.round(state.bytes / 1024)} KB`;
   state.busy = false; syncSend();
-  $('#input').focus();
+  if (finePointer()) $('#input').focus();
+}
+
+function linkifyPhones(node, text) {
+  const re = /(?:\+?1[-. ]?)?\(?\d{3}\)?[-. ]\d{3}[-.]\d{4}/g;
+  node.textContent = '';
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) node.append(text.slice(last, m.index));
+    const a = el('a', 'tel', m[0]);
+    a.href = 'tel:' + m[0].replace(/[^\d+]/g, '');
+    node.append(a);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) node.append(text.slice(last));
 }
 
 function renderSources(hits) {
@@ -319,7 +349,7 @@ function mountExit() {
   b.title = 'Quick exit (Esc): clears this session and leaves the site';
   b.setAttribute('aria-label', 'Quick exit. Clears this session and leaves the site.');
   b.style.cssText = 'background:#b3261e;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:0 15px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-weight:560;font-size:13px;letter-spacing:.005em;cursor:pointer;box-shadow:0 10px 22px -14px rgba(120,24,16,.75),inset 0 1px 0 rgba(255,255,255,.18);min-height:44px';
-  const kbd = el('span', '', 'Esc');
+  const kbd = el('span', 'exit-kbd', 'Esc');
   kbd.style.cssText = 'margin-left:7px;font-size:10px;font-weight:600;line-height:1;letter-spacing:.03em;background:rgba(255,255,255,.22);border-radius:5px;padding:3px 5px;vertical-align:1px';
   b.appendChild(kbd);
   b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); nukeSession(); });
@@ -349,15 +379,40 @@ function syncSend() { sendEl.disabled = state.busy || !inputEl.value.trim(); }
 inputEl.addEventListener('input', syncSend);
 syncSend();
 $('#composer').addEventListener('submit', (e) => { e.preventDefault(); ask(inputEl.value); });
+function applyLang() {
+  const es = state.lang === 'es';
+  document.querySelectorAll('[data-en]').forEach((n) => { n.textContent = es ? n.dataset.es : n.dataset.en; });
+  document.querySelectorAll('[data-en-ph]').forEach((n) => { n.placeholder = es ? n.dataset.esPh : n.dataset.enPh; });
+  $('#lang').textContent = es ? 'English' : 'Español';
+  $('#lang').setAttribute('aria-label', es ? 'Switch to English' : 'Switch to Spanish');
+  $('#langnote').textContent = es ? 'Respondiendo en español' : 'Answering in English';
+}
 $('#lang').addEventListener('click', () => {
   state.lang = state.lang === 'en' ? 'es' : 'en';
-  $('#lang').textContent = state.lang === 'es' ? 'English' : 'Español';
-  $('#lang').setAttribute('aria-label', state.lang === 'es' ? 'Switch to English' : 'Switch to Spanish');
-  $('#langnote').textContent = state.lang === 'es' ? 'Respondiendo en español' : 'Answering in English';
+  applyLang();
 });
 document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => ask(c.textContent)));
 const proof = $('#proof');
 if (proof && window.matchMedia('(max-width: 980px)').matches) proof.open = false;
+
+/* ---------- mobile panel fills the visible viewport (keyboard-aware) ---------- */
+const mqMobile = window.matchMedia('(max-width: 640px), (max-height: 460px)');
+function fitPanel() {
+  const panel = document.querySelector('.side > .panel');
+  if (!panel) return;
+  if (!mqMobile.matches) { panel.style.removeProperty('--panel-h'); return; }
+  const vv = window.visualViewport;
+  const vh = vv ? vv.height : window.innerHeight;
+  const docTop = panel.getBoundingClientRect().top + window.scrollY;
+  panel.style.setProperty('--panel-h', Math.max(280, Math.round(vh - docTop - 8)) + 'px');
+}
+function queueFit() { fitPanel(); }
+window.addEventListener('resize', queueFit);
+window.addEventListener('load', queueFit);
+window.addEventListener('orientationchange', queueFit);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', queueFit);
+if (mqMobile.addEventListener) mqMobile.addEventListener('change', queueFit);
+queueFit();
 
 loadCorpus();
 beginSession().catch((e) => { $('#attstate').textContent = e.message; $('#attstate').className = 'bad'; });
