@@ -6,7 +6,8 @@ const SCRIPT = document.currentScript || document.querySelector('script[data-cip
 const ATTRS = (SCRIPT && SCRIPT.dataset) || {};
 const MODE = ATTRS.mode === 'inline' ? 'inline' : 'launcher';
 const ORG = ATTRS.org || 'Ask this site';
-const HOTLINE = ATTRS.hotline || '860-482-7133';
+const LOCALE = ATTRS.locale || '';
+const HOTLINE = ATTRS.hotline || '1-800-799-7233';
 const EXIT_URL = ATTRS.exit || 'https://www.google.com/';
 const TARGET = ATTRS.target || '';
 const BASE = (() => {
@@ -76,8 +77,8 @@ function emit(type, detail) {
 }
 
 /* ---------- retrieval (stays in the tab) ---------- */
-const STOP = new Set('a an and are as at be by for from has have how in is it its of on or that the to was what when where which who why with you your we our do does did can could should would will'.split(' '));
-const tok = (s) => s.toLowerCase().match(/[a-z0-9][a-z0-9'-]{1,}/g)?.filter((t) => !STOP.has(t)) || [];
+const STOP = new Set('a an and are as at be by for from has have how in is it its of on or that the to was what when where which who why with you your we our do does did can could should would will como para por con sin mis mi tu su sus los las el la un una y o si lo le se me te nos es son esta este esto tengo hay al del de necesito'.split(' '));
+const tok = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z0-9][a-z0-9'-]{1,}/g)?.filter((t) => !STOP.has(t)) || [];
 
 async function loadCorpus() {
   const [site, base] = await Promise.all([
@@ -90,7 +91,7 @@ async function loadCorpus() {
   const df = {};
   let total = 0;
   state.corpus.forEach((c) => {
-    c.toks = tok(c.x + ' ' + c.t);
+    c.toks = tok(c.x + ' ' + c.t + ' ' + (c.k || ''));
     total += c.toks.length;
     new Set(c.toks).forEach((t) => { df[t] = (df[t] || 0) + 1; });
   });
@@ -134,6 +135,56 @@ const SYN = {
   closest: ['near', 'nearby', 'nearest', 'shelter', 'location'],
   ct: ['connecticut'],
   connecticut: ['ct'],
+  // Spanish query terms mapped to the English knowledge base
+  refugio: ['shelter', 'housing', 'emergency'], albergue: ['shelter', 'housing'], casa: ['shelter', 'housing'],
+  identificacion: ['id', 'identification', 'documents'], documento: ['documents', 'id'], documentos: ['documents', 'id'],
+  llevar: ['bring', 'documents'], traer: ['bring', 'documents'],
+  llamar: ['call', 'hotline', 'phone'], llamo: ['call', 'hotline'], telefono: ['phone', 'hotline', 'call'], linea: ['hotline', 'line', 'call'],
+  crisis: ['crisis', 'hotline'],
+  orden: ['order', 'protection', 'restraining'], proteccion: ['protection', 'order'], restriccion: ['restraining', 'order', 'protection'],
+  abogado: ['lawyer', 'legal', 'attorney'], corte: ['court'], juez: ['court', 'judge'], policia: ['police', '911'], denuncia: ['police', 'report'],
+  esposo: ['partner', 'abuser', 'husband'], esposa: ['partner', 'abuser', 'wife'], pareja: ['partner', 'relationship'], novio: ['partner', 'dating'], novia: ['partner', 'dating'],
+  maltrato: ['abuse', 'violence'], abuso: ['abuse'], golpes: ['hitting', 'physical'], golpear: ['hitting', 'physical'], pegar: ['hitting', 'physical'],
+  celos: ['jealousy', 'control'], control: ['control', 'coercive'], controla: ['control', 'coercive'],
+  dinero: ['money', 'financial'], trabajo: ['work', 'job'], hijos: ['children', 'kids'], hijo: ['children', 'child'], hija: ['children', 'child'], ninos: ['children', 'kids'], bebe: ['pregnancy', 'children'],
+  custodia: ['custody', 'children', 'visitation'],
+  mascota: ['pet', 'pets', 'dog', 'cat'], perro: ['pet', 'dog'], gato: ['pet', 'cat'], animales: ['pets', 'pet'],
+  carro: ['car', 'tracked', 'gps'], coche: ['car', 'tracked', 'gps'], auto: ['car', 'tracked', 'gps'],
+  rastreado: ['tracked', 'gps', 'location'], rastrear: ['track', 'tracked', 'gps'], ubicacion: ['location', 'tracked', 'gps'],
+  aplicacion: ['app', 'phone', 'stalkerware'], aplicaciones: ['app', 'phone'], camara: ['camera', 'smart home'], camaras: ['camera', 'smart home'],
+  cuenta: ['account'], cuentas: ['account'], contrasena: ['password', 'account'], clave: ['password', 'account'],
+  miedo: ['afraid', 'fear', 'danger'], peligro: ['danger', 'emergency'], emergencia: ['emergency', '911'], ahora: ['now', 'immediate'],
+  violacion: ['rape', 'sexual assault'], agresion: ['assault', 'sexual'], sexual: ['sexual', 'assault'], consentimiento: ['consent'],
+  embarazo: ['pregnancy', 'pregnant'], embarazada: ['pregnancy', 'pregnant'],
+  estrangulamiento: ['strangulation', 'choking'], ahogar: ['strangulation', 'choking'], cuello: ['strangulation', 'neck'], ahorcar: ['strangulation', 'choking'],
+  inmigracion: ['immigration', 'visa', 'status'], inmigrante: ['immigration', 'immigrant'], visa: ['visa', 'immigration'], papeles: ['papers', 'immigration', 'status'], deportacion: ['deport', 'immigration'], deportar: ['deport', 'immigration'],
+  vivienda: ['housing', 'shelter'], alquiler: ['rent', 'housing', 'lease'], renta: ['rent', 'housing', 'lease'], desalojo: ['eviction', 'housing'],
+  escuela: ['school'], colegio: ['school'], adolescente: ['teen', 'dating'], adolescentes: ['teen', 'dating'], citas: ['dating'],
+  hombre: ['men', 'male'], hombres: ['men', 'male'], discapacidad: ['disability'], anciano: ['older', 'elder'], ancianos: ['older', 'elder'], mayor: ['older', 'adult'],
+  indigena: ['native', 'tribal'], nativo: ['native', 'tribal'], tribal: ['tribal', 'native'],
+  gratis: ['free', 'cost'], gratuito: ['free', 'cost'], libre: ['free'], confidencial: ['confidential', 'privacy'], privado: ['private', 'confidential'],
+  horario: ['hours', 'open'], horas: ['hours', 'open'], abierto: ['open', 'hours'],
+  seguro: ['safe', 'safety'], seguridad: ['safety', 'safe'], plan: ['plan', 'safety plan'], vecino: ['neighbor', 'code word'], codigo: ['code word', 'safety plan'],
+  evidencia: ['evidence', 'documenting', 'document'], pruebas: ['evidence', 'documenting', 'proof'],
+  ropa: ['clothes', 'bring'], medicina: ['medicines', 'doctor'], medico: ['doctor', 'medical'], doctor: ['doctor', 'medical'],
+  salud: ['health', 'mental health'], animo: ['mental health', 'counseling'], suicidio: ['suicide', '988'], tristeza: ['depression', 'mental health'],
+  apoyo: ['support', 'help'], ayuda: ['help', 'support'], consejo: ['advice', 'help'],
+  jefe: ['work', 'boss'], direccion: ['address', 'privacy'],
+
+  sleep: ['shelter', 'housing', 'emergency', 'tonight'], tonight: ['24', 'shelter', 'hotline', 'now'],
+  pack: ['bring', 'bag', 'documents', 'clothes'], packing: ['bring', 'bag'], clothes: ['clothes', 'bring'],
+  deported: ['deport', 'immigration'], deport: ['immigration', 'visa', 'status'],
+  myself: ['suicide', '988', 'mental health'], suicidal: ['suicide', '988'], suicide: ['988', 'mental health'],
+  abused: ['abuse'], abuser: ['abuse', 'partner'], abuses: ['abuse'],
+  choke: ['strangulation', 'choking'], chokes: ['strangulation', 'choking'], choked: ['strangulation', 'choking'], choking: ['strangulation'],
+  threat: ['threats', 'kill'], threats: ['threat', 'kill'], threatened: ['threat', 'threats', 'kill'], threatens: ['threat', 'kill'],
+  gun: ['guns', 'firearm', 'weapon'], guns: ['gun', 'firearm', 'weapon'], firearm: ['gun', 'guns', 'weapon'], firearms: ['gun', 'guns', 'weapon'],
+  pregnant: ['pregnancy', 'pregnant'], mom: ['mother', 'older', 'parent'], dad: ['father', 'older', 'parent'], mother: ['mom'], father: ['dad'],
+  man: ['men', 'male'], gay: ['lgbtq', 'lesbian', 'queer'], lesbian: ['lgbtq', 'gay'], trans: ['lgbtq', 'transgender'], queer: ['lgbtq', 'gay'],
+  homeless: ['housing', 'shelter'], eviction: ['evict', 'housing', 'rent'], evicted: ['eviction', 'housing'],
+  afford: ['free', 'cost', 'legal'], officer: ['police'], cops: ['police'],
+  pasa: ['happens'], pasar: ['happens'], quiero: ['want'], dejar: ['leave', 'leaving'], salir: ['leaving', 'leave'],
+  despues: ['after'], que: ['what'], cuando: ['when'], donde: ['where'], cual: ['which'],
 };
 
 function osa(a, b) {
@@ -176,7 +227,7 @@ function search(q, k = 5) {
     let s = 0;
     const tf = {};
     c.toks.forEach((t) => { tf[t] = (tf[t] || 0) + 1; });
-    const titleToks = new Set(tok(c.t));
+    const titleToks = new Set(tok(c.t + ' ' + (c.k || '')));
     let matched = 0;
     qt.forEach((t) => {
       if (!tf[t]) return;
@@ -188,7 +239,7 @@ function search(q, k = 5) {
     c.matched = matched;
     return { c, s };
   });
-  return scored.sort((a, b2) => b2.s - a.s).slice(0, k).filter((x) => x.s > 2.2 && x.c.matched >= 2);
+  return scored.sort((a, b2) => b2.s - a.s).slice(0, k).filter((x) => x.s > 2.4 && x.c.matched >= 1);
 }
 
 /* ---------- encryption session ---------- */
@@ -236,7 +287,7 @@ function beginSession() {
 }
 
 /* ---------- prompt ---------- */
-const SYSTEM = (lang) => `You are the website assistant for ${ORG === 'Ask this site' ? 'this organization' : ORG}, a domestic and sexual violence agency in northwest Connecticut.
+const SYSTEM = (lang) => `You are the website assistant for ${ORG === 'Ask this site' ? 'this organization' : ORG}, a domestic-violence services agency${LOCALE ? ` serving ${LOCALE}` : ''}.
 
 The CONTEXT contains two kinds of passages:
 - "(This site — ...)" passages come from the organization's own pages.
@@ -268,7 +319,7 @@ function bubble(role, force) {
 }
 
 /* ---------- ask ---------- */
-async function ask(q) {
+async function ask(q, searchQ) {
   if (state.busy || !q.trim()) return;
   state.busy = true; state.asked++;
   syncSend();
@@ -279,7 +330,7 @@ async function ask(q) {
   R.input.value = '';
   if (!finePointer()) R.input.blur();
 
-  let hits = search(q);
+  let hits = search(searchQ || q);
   if (!hits.length) {
     const f = state.corpus.find((c) => c.scope === 'base' && /hotline|getting help|shelter near you/i.test(c.t));
     if (f) hits = [{ c: f, s: 0 }];
@@ -378,6 +429,7 @@ function syncSend() { if (R && R.send) R.send.disabled = state.busy || !R.input.
 /* ---------- language ---------- */
 function applyLang() {
   const es = state.lang === 'es';
+  if (R && R.root) R.root.lang = es ? 'es' : 'en';
   R.root.querySelectorAll('[data-en]').forEach((n) => { n.textContent = es ? n.dataset.es : n.dataset.en; });
   R.root.querySelectorAll('[data-en-ph]').forEach((n) => { n.placeholder = es ? n.dataset.esPh : n.dataset.enPh; });
   R.root.querySelectorAll('[data-en-aria]').forEach((n) => { n.setAttribute('aria-label', es ? n.dataset.esAria : n.dataset.enAria); });
@@ -443,8 +495,8 @@ function mountInline(host) {
   root.innerHTML = `<section class="cl-panel" aria-label="Site assistant">
     <div class="cl-head">
       <span class="cl-dot" aria-hidden="true"></span>
-      <span class="cl-t">Ask this site<small class="cl-langnote" data-en="Answering in English" data-es="Respondiendo en español"></small></span>
-      ${lockBlock}${langBlock}
+      <span class="cl-t"><span class="cl-org-inline"></span><small class="cl-langnote" data-en="Answering in English" data-es="Respondiendo en español"></small></span>
+      ${lockBlock}${langBlock}<button class="cl-exit" type="button" data-en="Exit" data-es="Salir" aria-label="Quick exit. Clears this session and leaves the site." data-en-aria="Quick exit. Clears this session and leaves the site." data-es-aria="Salida rápida. Borra esta sesión y sale del sitio" title="Quick exit (Esc): clears this session and leaves the site" data-en-title="Quick exit (Esc): clears this session and leaves the site" data-es-title="Salida rápida (Esc): borra esta sesión y sale del sitio">Exit</button>
     </div>
     ${threadBlock}${composerBlock}${promiseBlock}
   </section>`;
@@ -463,7 +515,7 @@ function mountLauncher() {
     </div>
     <div class="cl-panel cl-panel-sheet">${threadBlock}${composerBlock}${promiseBlock}</div>
   </div>`;
-  root.querySelector('.cl-org').textContent = ORG;
+  root.querySelectorAll('.cl-org, .cl-org-inline').forEach((n) => { n.textContent = ORG; });
   document.body.appendChild(root);
   return root;
 }
@@ -560,6 +612,7 @@ function init() {
     exit: root.querySelector('.cl-exit'),
   };
 
+  root.querySelectorAll('.cl-org, .cl-org-inline').forEach((n) => { n.textContent = ORG; });
   freshThread();
   syncSend();
 
@@ -567,7 +620,7 @@ function init() {
   R.composer.addEventListener('submit', (e) => { e.preventDefault(); ask(R.input.value); });
   R.thread.addEventListener('click', (e) => {
     const c = e.target.closest && e.target.closest('.cl-chip');
-    if (c) ask(c.textContent);
+    if (c) ask(c.textContent, c.dataset.en || c.textContent);
   });
   R.lang.addEventListener('click', () => { state.lang = state.lang === 'es' ? 'en' : 'es'; applyLang(); });
   if (R.launch) R.launch.addEventListener('click', openSheet);

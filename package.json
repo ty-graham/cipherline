@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node server.js",
     "build": "node build.js",
-    "build:web": "esbuild src/widget.js --bundle --minify --format=iife --loader:.css=text --outfile=static/widget.js"
+    "build:web": "esbuild src/widget.js --bundle --minify --format=iife --loader:.css=text --outfile=static/widget.js",
+    "brain:eval": "node tools/brain-eval.mjs",
+    "brain:check": "node tools/brain-check.mjs"
   },
   "keywords": [],
   "author": "",

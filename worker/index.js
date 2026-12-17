@@ -25,7 +25,7 @@ export default {
     if (request.method === 'OPTIONS' && request.headers.get('origin')) {
       return new Response(null, { status: 204, headers: CORS });
     }
-    const res = await handle(request, env);
+    let res = await handle(request, env);
     if (!request.headers.get('origin')) return res;
     const headers = new Headers(res.headers);
     for (const [k, v] of Object.entries(CORS)) headers.set(k, v);
@@ -82,5 +82,10 @@ async function handle(request, env) {
       });
     }
 
-    return env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(request);
+    const headers = new Headers(res.headers);
+    headers.set('x-content-type-options', 'nosniff');
+    headers.set('referrer-policy', 'no-referrer');
+    headers.set('permissions-policy', 'geolocation=(), camera=(), microphone=()');
+    return new Response(res.body, { status: res.status, headers });
 }

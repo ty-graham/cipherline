@@ -1,0 +1,296 @@
+{
+  "version": "2.0",
+  "updated": "2026-12-17",
+  "review_cadence_days": 90,
+  "notes": "Authoritative source URLs behind static/base.json. Run tools/brain-check.mjs to check links and tools/brain-eval.mjs to run the retrieval eval. Re-verify legal/immigration entries and any numbers each quarter and after major federal policy changes.",
+  "sources": [
+    {
+      "url": "https://www.cdc.gov/intimate-partner-violence/about/index.html",
+      "publisher": "CDC",
+      "last_checked": "2026-12-17",
+      "topic_count": 2
+    },
+    {
+      "url": "https://www.thehotline.org/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 6
+    },
+    {
+      "url": "https://www.thehotline.org/identify-abuse/power-and-control/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://theduluthmodel.org/wheels/understanding-power-control-wheel/",
+      "publisher": "Domestic Abuse Intervention Programs (Duluth)",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.thehotline.org/resources/types-of-abuse/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 3
+    },
+    {
+      "url": "https://www.thehotline.org/support-others/why-people-stay-in-an-abusive-relationship/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 2
+    },
+    {
+      "url": "https://www.thehotline.org/resources/what-is-gaslighting/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.thehotline.org/resources/what-is-emotional-abuse/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.loveisrespect.org/dating-basics-for-healthy-relationships/warning-signs-of-abuse/",
+      "publisher": "love is respect",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.thehotline.org/resources/what-is-healthy-consent/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.thehotline.org/resources/reproductive-coercion/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.thehotline.org/resources/financialabuse/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 2
+    },
+    {
+      "url": "https://www.thehotline.org/resources/stalking-safety-planning/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 2
+    },
+    {
+      "url": "https://www.dangerassessment.org/DA.aspx",
+      "publisher": "Danger Assessment (Jacquelyn Campbell)",
+      "last_checked": "2026-12-17",
+      "topic_count": 3
+    },
+    {
+      "url": "https://www.mnadv.org/wp-content/uploads/2021/02/LAP-Effectiveness-Position-Paper.pdf",
+      "publisher": "Maryland Network Against Domestic Violence (LAP)",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.thehotline.org/resources/the-dangers-of-strangulation/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.thehotline.org/resources/effects-of-traumatic-brain-injuries/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.womenslaw.org/laws/federal/federal-gun-laws/guns-and-orders-protection",
+      "publisher": "WomensLaw.org",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.thehotline.org/what-is-a-safety-plan/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 2
+    },
+    {
+      "url": "https://www.thehotline.org/plan-for-safety/create-your-personal-safety-plan/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 4
+    },
+    {
+      "url": "https://www.thehotline.org/plan-for-safety/supporting-your-children/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 2
+    },
+    {
+      "url": "https://www.thehotline.org/plan-for-safety/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.techsafety.org/resources-survivors/technology-safety-plan",
+      "publisher": "NNEDV Safety Net Project",
+      "last_checked": "2026-12-17",
+      "topic_count": 2
+    },
+    {
+      "url": "https://www.techsafety.org/connected-cars",
+      "publisher": "NNEDV Safety Net Project",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.techsafety.org/location-tracking",
+      "publisher": "NNEDV Safety Net Project",
+      "last_checked": "2026-12-17",
+      "topic_count": 2
+    },
+    {
+      "url": "https://www.techsafety.org/spyware-and-stalkerware-phone-surveillance",
+      "publisher": "NNEDV Safety Net Project",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.thehotline.org/plan-for-safety/internet-safety/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.womenslaw.org/laws/general/restraining-orders",
+      "publisher": "WomensLaw.org",
+      "last_checked": "2026-12-17",
+      "topic_count": 6
+    },
+    {
+      "url": "https://www.womenslaw.org/laws/federal/statutes/18-usc-ss-2265-full-faith-and-credit-given-protection-orders",
+      "publisher": "WomensLaw.org",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.womenslaw.org/en/hotline/police/what-will-happen-if-i-call-police",
+      "publisher": "WomensLaw.org",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.womenslaw.org/",
+      "publisher": "WomensLaw.org",
+      "last_checked": "2026-12-17",
+      "topic_count": 5
+    },
+    {
+      "url": "https://www.thehotline.org/what-to-expect-when-you-contact-us/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://nnedv.org/",
+      "publisher": "National Network to End Domestic Violence",
+      "last_checked": "2026-12-17",
+      "topic_count": 5
+    },
+    {
+      "url": "https://www.thehotline.org/resources/men-can-be-victims-of-abuse-too/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.thehotline.org/identify-abuse/abuse-and-cultural-context",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://ctsafeconnect.org/",
+      "publisher": "Connecticut Coalition Against Domestic Violence",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.thehotline.org/resources/getting-help-for-a-friend-in-need/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://988lifeline.org/",
+      "publisher": "988 Suicide & Crisis Lifeline / United Way 211",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.uscis.gov/humanitarian/abused-spouses-children-and-parents",
+      "publisher": "U.S. Citizenship and Immigration Services",
+      "last_checked": "2026-12-17",
+      "topic_count": 2
+    },
+    {
+      "url": "https://www.uscis.gov/humanitarian/victims-of-criminal-activity-u-nonimmigrant-status",
+      "publisher": "U.S. Citizenship and Immigration Services",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.hud.gov/hud-partners/fair-housing-vawa",
+      "publisher": "U.S. Department of Housing and Urban Development (HUD)",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.rainn.org/",
+      "publisher": "RAINN",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://rainn.org/2240/getting-a-sexual-assault-forensic-exam-safe/",
+      "publisher": "RAINN",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.loveisrespect.org/resources/types-of-abuse/",
+      "publisher": "love is respect",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.thehotline.org/resources/domestic-abuse-in-older-adults/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.thehotline.org/resources/people-with-disabilities-and-domestic-violence/",
+      "publisher": "National Domestic Violence Hotline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://strongheartshelpline.org/",
+      "publisher": "StrongHearts Native Helpline",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    },
+    {
+      "url": "https://www.samhsa.gov/resource/dbhis/infographic-6-guiding-principles-trauma-informed-approach",
+      "publisher": "SAMHSA",
+      "last_checked": "2026-12-17",
+      "topic_count": 1
+    }
+  ]
+}

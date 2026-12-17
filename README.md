@@ -29,7 +29,10 @@ static/index.html   demo page (inline widget mode)
 static/embed.html   example host page (launcher mode)
 static/widget.js    prebuilt browser bundle (includes the CSS)
 static/corpus.json  demo corpus (crawl of sbaproject.org public text)
-static/base.json    built-in general DV/crisis knowledge base (31 topics, sourced)
+static/base.json    built-in general DV/crisis knowledge base (82 topics, sourced)
+data/brain-sources.json  source URL manifest behind base.json
+tools/brain-eval.mjs  retrieval eval (54 questions)
+tools/brain-check.mjs  source-link checker
 data/raw.json       crawled pages: [{ url, title, text }]
 data/pages.json     page index written by build.js
 LICENSE             Apache-2.0
@@ -59,6 +62,8 @@ Scripts:
 - `npm start` — runs `node server.js`.
 - `npm run build` — runs `node build.js`, rebuilding `static/corpus.json` and `data/pages.json` from `data/raw.json`.
 - `npm run build:web` — bundles `src/widget.js` (with `src/widget.css` inlined) into `static/widget.js` with esbuild. Run this after editing anything under `src/`. The checked-in `static/widget.js` is already built and servable without this step.
+- `npm run brain:eval` — runs the 54-question retrieval eval against `static/base.json`. Bar: every question hits its topic in the top 5, top-1 ≥ 75%.
+- `npm run brain:check` — checks every source URL in `data/brain-sources.json`; 403 from bot protection is reported but does not fail.
 
 ## Adding the widget to a page
 
@@ -107,11 +112,12 @@ Replace `data/raw.json` with a JSON array of pages crawled from your site:
 
 Then run `npm run build`. `build.js` strips common boilerplate lines and markdown, splits each page into chunks of at most about 850 characters, drops near-duplicate chunks, and writes `static/corpus.json` plus a page index in `data/pages.json`.
 
-The general knowledge base in `static/base.json` ships with the widget. It is a plain JSON array of `{ "t", "s", "u", "x", "scope": "base" }` entries — title, source name, source URL, text — covering basics such as hotlines, protection orders, shelter, safety planning and immigration. Review it, edit it for your area, or replace it; answers drawn from it are cited to the source named in `s`. Keep the "general information, not legal advice" language if you change the wording.
+The general knowledge base in `static/base.json` ships with the widget. It is a plain JSON array of `{ "t", "s", "u", "x", "scope": "base" }` entries — title, source name, source URL, text — plus optional `cat` (category), `k` (retrieval keywords) and `rev` (last verified date). The current set has 82 entries; see [BRAIN.md](BRAIN.md) for the taxonomy, source hierarchy, update process and review cadence. Entries cover basics such as hotlines, protection orders, shelter, safety planning and immigration. Review it, edit it for your area, or replace it; answers drawn from it are cited to the source named in `s`. Keep the "general information, not legal advice" language if you change the wording.
 
 Also change the parts that are specific to the demo:
 
-- The crisis line defaults to `HOTLINE` in `src/widget.js` and can be set per page with `data-hotline`; it appears in the system prompt and fallback text.
+- The crisis line defaults to the National Domestic Violence Hotline (`1-800-799-7233`) and should be set per page with `data-hotline`; it appears in the system prompt and fallback text. Set `data-locale` (for example `data-locale="northwest Connecticut"`) so the model introduces the organization as serving that area; otherwise the prompt stays generic.
+- Quick exit (button in the panel header plus the Escape key) wipes the tab's storage and navigates to `data-exit` (default `https://www.google.com/`).
 - `static/index.html` (and `static/embed.html`) contain a mock org page for the demo, with its own copy, styles and crisis number. Replace the text and contact details with yours.
 - Check the synonym table in `src/widget.js` (`SYN`); it was tuned for the demo site's vocabulary and may need terms from your services.
 
