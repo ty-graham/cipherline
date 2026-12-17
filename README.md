@@ -22,10 +22,12 @@ wrangler.jsonc      Cloudflare Worker config (name cipherline-demo, assets ./sta
 site/public/index.html  landing page served by a separate Worker
 site/worker.js      landing Worker entry (static assets)
 site/wrangler.jsonc landing Worker config (name cipherline, assets ./public)
-src/app.js          widget source (retrieval, UI, session, streaming)
+src/widget.js       widget source (retrieval, UI, session, streaming, launcher/sheet)
+src/widget.css      widget styles, scoped under .cl
 src/e2ee.js         browser crypto: ephemeral ECDH + HKDF + AES-GCM
-static/index.html   demo page and widget markup
-static/app.js       prebuilt browser bundle
+static/index.html   demo page (inline widget mode)
+static/embed.html   example host page (launcher mode)
+static/widget.js    prebuilt browser bundle (includes the CSS)
 static/corpus.json  demo corpus (crawl of sbaproject.org public text)
 static/base.json    built-in general DV/crisis knowledge base (31 topics, sourced)
 data/raw.json       crawled pages: [{ url, title, text }]
@@ -56,7 +58,26 @@ Scripts:
 
 - `npm start` — runs `node server.js`.
 - `npm run build` — runs `node build.js`, rebuilding `static/corpus.json` and `data/pages.json` from `data/raw.json`.
-- `npm run build:web` — bundles `src/app.js` into `static/app.js` with esbuild. Run this after editing anything under `src/`. The checked-in `static/app.js` is already built and servable without this step.
+- `npm run build:web` — bundles `src/widget.js` (with `src/widget.css` inlined) into `static/widget.js` with esbuild. Run this after editing anything under `src/`. The checked-in `static/widget.js` is already built and servable without this step.
+
+## Adding the widget to a page
+
+One script tag. Two modes:
+
+```
+<!-- floating launcher + full-screen sheet (any host page) -->
+<script src="https://your-relay.example/widget.js" data-mode="launcher"
+        data-org="Your Organization" data-hotline="555-555-5555"></script>
+
+<!-- inline panel rendered into a container on your page -->
+<div id="cipherline"></div>
+<script src="https://your-relay.example/widget.js" data-mode="inline"
+        data-target="#cipherline" data-org="Your Organization" data-hotline="555-555-5555"></script>
+```
+
+`data-*` options: `mode` (`launcher` default, or `inline`), `org` (shown in the sheet header and used in the prompt), `hotline` (digits shown in prompts and fallbacks), `exit` (quick-exit URL, default google.com), `target` (inline mount selector), `starters` (JSON array of questions, or of `{en, es}` pairs, replacing the default starter buttons).
+
+The widget fetches `corpus.json`, `base.json`, `/api/*` relative to the directory its script is served from, so it can be embedded cross-origin on a host page: the Worker sends `access-control-allow-origin: *` when the request carries an `Origin` header. The host page gets events on `window` (`cipherline:status`, `cipherline:session`, `cipherline:sources`, `cipherline:bytes`, `cipherline:open`, `cipherline:close`) and a small API at `window.Cipherline` (`open()`, `close()`, `toggle()`, `nuke()`, `on(type, fn)`).
 
 ## Deploy on Cloudflare Workers
 
@@ -90,13 +111,13 @@ The general knowledge base in `static/base.json` ships with the widget. It is a 
 
 Also change the parts that are specific to the demo:
 
-- The crisis line is hardcoded as `HOTLINE` in `src/app.js`, and appears in the system prompt and fallback text. Change it to your number and run `npm run build:web`.
-- `static/index.html` contains a mock org page for the demo, with its own copy, styles and crisis number. Replace the text and contact details with yours.
-- Check the synonym table in `src/app.js` (`SYN`); it was tuned for the demo site's vocabulary and may need terms from your services.
+- The crisis line defaults to `HOTLINE` in `src/widget.js` and can be set per page with `data-hotline`; it appears in the system prompt and fallback text.
+- `static/index.html` (and `static/embed.html`) contain a mock org page for the demo, with its own copy, styles and crisis number. Replace the text and contact details with yours.
+- Check the synonym table in `src/widget.js` (`SYN`); it was tuned for the demo site's vocabulary and may need terms from your services.
 
 ## Safety checklist for self-hosters
 
-- **Quick exit is always on.** The widget adds an "Exit site" button (top right) and answers the Escape key. It aborts any streaming request, wipes the transcript and sources from the page, drops the in-memory keys and corpus, clears localStorage, sessionStorage and cookies for the origin, asks the Cache API to delete caches, and then `location.replace()`s to google.com — so the page does not stay in the tab's back button. Change `EXIT_URL` in `src/app.js` if you want a different landing page. It cannot clear history entries earlier than your page, nor what the browser itself keeps outside the page (autofill, screenshots, downloads).
+- **Quick exit is always on.** The widget adds an "Exit site" button (top right) and answers the Escape key. It aborts any streaming request, wipes the transcript and sources from the page, drops the in-memory keys and corpus, clears localStorage, sessionStorage and cookies for the origin, asks the Cache API to delete caches, and then `location.replace()`s to google.com — so the page does not stay in the tab's back button. In launcher mode the sheet header carries an Exit pill and the Escape key exits from anywhere. Change `EXIT_URL` in `src/widget.js` (or pass `data-exit`) if you want a different landing page. It cannot clear history entries earlier than your page, nor what the browser itself keeps outside the page (autofill, screenshots, downloads).
 - Serve the widget over HTTPS only. Do not expose the relay over plain HTTP on the public internet.
 - Never commit keys. Keep `VENICE_API_KEY` in the environment or a `.env` that is gitignored and readable only by the service user. Rotate it if a host or backup leaks.
 - Do not log request bodies. Keep the relay's no-body-logging behavior if you modify it; debug logging of `/api/ask` payloads captures visitor questions.

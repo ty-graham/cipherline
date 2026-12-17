@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Susan B. Anthony Project — launcher embed demo</title>
+<style>
+  body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1d2422;background:#f6f4ee}
+  header{background:#0c5a4e;color:#fff;padding:18px 20px;display:flex;align-items:center;gap:12px}
+  header b{font-size:17px}
+  header a{margin-left:auto;color:#fff;font-weight:600;text-decoration:none}
+  main{max-width:720px;margin:0 auto;padding:26px 20px 120px}
+  h1{font-size:30px;line-height:1.15;margin:0 0 12px}
+  h2{font-size:19px;margin:28px 0 8px}
+  p{margin:0 0 12px;color:#3b4744}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .card{background:#fff;border:1px solid #e3e0d8;border-radius:14px;padding:14px}
+  .card b{display:block;margin-bottom:3px}
+  .card span{font-size:14px;color:#5c6965}
+  footer{padding:20px;color:#5c6965;font-size:13px;border-top:1px solid #e3e0d8}
+</style>
+</head>
+<body>
+<header>
+  <b>Susan B. Anthony Project</b>
+  <a href="tel:+18604827133">24/7 · 860-482-7133</a>
+</header>
+<main>
+  <h1>Healing, safety and support — free, confidential, 24/7.</h1>
+  <p>Crisis and support services to victims and survivors of domestic and sexual violence across northwest Connecticut.</p>
+  <div class="cards">
+    <div class="card"><b>24-hour crisis line</b><span>An advocate answers, day or night.</span></div>
+    <div class="card"><b>Emergency shelter</b><span>Safe housing when staying home isn't safe.</span></div>
+    <div class="card"><b>Counseling &amp; advocacy</b><span>Court help and one-to-one support.</span></div>
+    <div class="card"><b>Technology safety</b><span>Stalkerware, location, account access.</span></div>
+  </div>
+  <h2>How the widget is added to this page</h2>
+  <p>One script tag, no build step: <code>&lt;script src="…/widget.js" data-mode="launcher" data-org="Susan B. Anthony Project" data-hotline="860-482-7133"&gt;&lt;/script&gt;</code></p>
+</main>
+<footer>Example host page for the launcher-mode Cipherline widget. The demo corpus is the Susan B. Anthony Project's public pages.</footer>
+<script src="/widget.js" data-mode="launcher" data-org="Susan B. Anthony Project" data-hotline="860-482-7133"></script>
+</body>
+</html>
