@@ -1,6 +1,6 @@
 # Cipherline widget (self-hosted)
 
-> Live demo: https://cipherline-demo.grahamcracker.workers.dev — the widget answering from sbaproject.org's public pages, deployed as a Cloudflare Worker. Landing page: https://cipherline.grahamcracker.workers.dev. The demo corpus and source are in this repo.
+> Live demo: https://cipherline-demo.grahamwork.workers.dev — the widget answering from sbaproject.org's public pages, deployed as a Cloudflare Worker. Landing page: https://cipherline.grahamwork.workers.dev. The demo corpus and source are in this repo.
 
 This is the self-hosted, open-source tier of Cipherline. You run it, and you bring your own Venice API key. The project holds no data for you: no conversations, no analytics, no account. There is no support, no SLA, no warranty, and no liability — you accept those by running it. The hosted and verified version, with signed Answer Cards, managed hosting, onboarding and funder-facing usage reports, is what Cipherline charges for.
 

@@ -10,7 +10,7 @@
     "run_worker_first": true
   },
   "vars": {
-    "ALLOWED_ORIGINS": "https://cipherline-demo.grahamcracker.workers.dev,https://cipherline.grahamcracker.workers.dev"
+    "ALLOWED_ORIGINS": "https://cipherline-demo.grahamwork.workers.dev,https://cipherline.grahamwork.workers.dev"
   },
   "observability": { "enabled": true }
 }
