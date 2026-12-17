@@ -139,3 +139,5 @@ The code in this repository is licensed under Apache-2.0; see `LICENSE`. The Cip
 ## Security
 
 See `SECURITY.md` for the threat model, what the relay can and cannot see, and how to report a problem privately.
+
+Worker environment variables (demo/relay): `ALLOWED_ORIGINS` (comma-separated origins allowed to call `/api/*`; leave unset for any origin, which is what self-hosters want), `RATE_LIMIT` (asks per IP per 10 minutes, default 30), `ATTEST_LIMIT` (attest calls per IP per 10 minutes, default 60), `MAX_TOKENS` (completion cap, default 450). The limiter uses the colo Cache API (shared across isolates in that colo, not atomic) with an in-memory fallback — pair it with a Cloudflare Rate Limiting rule for a hard global edge limit. `/api/ask` also validates message shape/length/keys and caps completion `max_tokens`.
