@@ -338,7 +338,7 @@ async function ask(q, searchQ) {
   emit('sources', hits.map((h, i) => ({
     n: i + 1,
     title: h.c.scope === 'base' ? `${h.c.t} — ${h.c.s}` : h.c.t.replace(/ [—|-] .*$/, ''),
-    url: h.c.u,
+    url: (() => { try { return new URL(h.c.u, BASE).href; } catch { return h.c.u; } })(),
     scope: h.c.scope,
   })));
   const body = bubble('bot');

@@ -15,7 +15,7 @@ What this is not:
 ## Repository layout
 
 ```
-build.js            builds static/corpus.json and data/pages.json from data/raw.json
+build.js            builds static/corpus.json and data/pages.json from data/raw.json plus org/
 server.js           Node relay: serves static/, proxies attestation and chat with server-side key
 worker/index.js     Cloudflare Worker entry: static assets plus the same API relay
 wrangler.jsonc      Cloudflare Worker config (name cipherline-demo, assets ./static)
@@ -33,6 +33,8 @@ static/base.json    built-in general DV/crisis knowledge base (82 topics, source
 data/brain-sources.json  source URL manifest behind base.json
 tools/brain-eval.mjs  retrieval eval (54 questions)
 tools/brain-check.mjs  source-link checker
+org/                the organization's own documents (handbook, policies, FAQs) — see below
+static/org/         built copies of org/ documents, served so citations open them
 data/raw.json       crawled pages: [{ url, title, text }]
 data/pages.json     page index written by build.js
 LICENSE             Apache-2.0
@@ -112,6 +114,17 @@ Replace `data/raw.json` with a JSON array of pages crawled from your site:
 
 Then run `npm run build`. `build.js` strips common boilerplate lines and markdown, splits each page into chunks of at most about 850 characters, drops near-duplicate chunks, and writes `static/corpus.json` plus a page index in `data/pages.json`.
 
+### Drop in your own documents (`org/`)
+
+Anything a visitor might need to ask about that is not already on the website — a shelter handbook, eligibility rules, policies, FAQs, translated flyers — goes in the `org/` folder (subfolders are fine). Supported: `.md`, `.txt`, `.csv`, `.html`, `.pdf`, `.docx`. `org/README.md` is skipped.
+
+Run `npm run build` again. Each document is extracted, cleaned, chunked and merged into `static/corpus.json` beside the crawled pages, cited as `org/<filename>`; the original is copied to `static/org/` so the citation link opens it. A markdown `# Heading` or HTML `<title>` becomes the document title; otherwise the filename is used.
+
+- **Everything in `org/` is public.** Its text ships in `static/corpus.json` to every visitor's browser, and the file is served from `static/org/`. Never put survivor data, client records, internal notes or staff contact sheets there — only what the organization is willing to publish.
+- **PDFs:** `pdftotext` (poppler-utils) is used when installed; otherwise a built-in best-effort text extractor runs. Scanned / image-only PDFs need OCR first, or paste the text as `.md`.
+- **DOCX:** uses `unzip` (standard on Linux and macOS) to read `word/document.xml`.
+- **Size:** the whole corpus is fetched by every visitor. Watch the `bytes` line the build prints; a few MB is fine, a scanned 200-page report is not.
+
 The general knowledge base in `static/base.json` ships with the widget. It is a plain JSON array of `{ "t", "s", "u", "x", "scope": "base" }` entries — title, source name, source URL, text — plus optional `cat` (category), `k` (retrieval keywords) and `rev` (last verified date). The current set has 82 entries; see [BRAIN.md](BRAIN.md) for the taxonomy, source hierarchy, update process and review cadence. Entries cover basics such as hotlines, protection orders, shelter, safety planning and immigration. Review it, edit it for your area, or replace it; answers drawn from it are cited to the source named in `s`. Keep the "general information, not legal advice" language if you change the wording.
 
 Also change the parts that are specific to the demo:
@@ -130,7 +143,7 @@ Also change the parts that are specific to the demo:
 - Restrict or remove `/api/stats`. It exposes session and question counts to anyone who can reach the relay; put it behind a private path or delete the route if you do not need it.
 - Verify attestation in the browser. The widget fetches `/api/attest` with a fresh nonce and checks the verified flag, nonce and signing key before asking anything. Do not weaken or skip those checks.
 - Keep the corpus current. Re-crawl and rebuild when hours, services or eligibility change. Stale text produces confidently stale answers.
-- Review what you crawl. The corpus is served publicly from `static/corpus.json`. Do not include internal pages, staff notes, client stories or anything not meant for visitors.
+- Review what you crawl and drop in `org/`. The corpus is served publicly from `static/corpus.json` and `static/org/`. Do not include internal pages, staff notes, client stories or anything not meant for visitors.
 
 ## License and trademark
 
