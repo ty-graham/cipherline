@@ -132,7 +132,12 @@ h1 em{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:
 .win-tiles{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:22px}
 .win-tile{border:1px solid var(--line-2);background:#fff;border-radius:11px;padding:10px 11px;font-size:11px;line-height:1.4;color:var(--muted)}
 .win-tile b{display:block;font-weight:600;font-size:11.5px;color:var(--ink);margin-bottom:1px}
-.win-chat{padding:22px 22px 18px;display:flex;flex-direction:column;background:#fff}
+.win-chat{padding:0;display:flex;flex-direction:column;background:#fff}
+.showcase .win-chat .cl{height:100%}
+.showcase .win-chat .cl-panel{border:0;border-radius:0;box-shadow:none;background:transparent;height:100%;flex:1 1 auto;min-height:0}
+.showcase .win-chat .cl-head{padding:18px 20px 13px 22px;background:transparent}
+.showcase .win-chat .cl-thread{max-height:330px;min-height:290px;background:transparent}
+.showcase .win-chat .cl-promise{padding:10px 22px 15px}
 @media (max-width:820px){.winbody{grid-template-columns:1fr}.win-page{display:none}.win-chat{border-left:0}}
 .wc-head{display:flex;align-items:center;gap:8px;margin-bottom:16px}
 .wc-head .dot{width:8px;height:8px;border-radius:50%;background:#1aa36b;box-shadow:0 0 0 3px rgba(26,163,107,.14)}
@@ -315,6 +320,7 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
     <nav class="navlinks" aria-label="Main">
       <a href="#problem">The problem</a>
       <a href="#how">How it works</a>
+      <a href="#venice">Why Venice</a>
       <a href="#offer">Pricing</a>
       <a href="#sources">Sources</a>
       <a class="cta-sm" href="https://cipherline-demo.grahamwork.workers.dev/">Live demo
@@ -350,7 +356,7 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
     <!-- product showcase -->
     <div class="showcase">
       <div class="showcase-glow" aria-hidden="true"></div>
-      <div class="window" role="img" aria-label="Cipherline widget answering from a domestic-violence organization's site">
+      <div class="window" aria-label="Cipherline assistant live on a domestic-violence organization's site">
         <div class="winbar">
           <i></i><i></i><i></i>
           <span class="url"><b>sbaproject.org</b><span class="urlsub"> · private site assistant</span></span>
@@ -374,26 +380,11 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
             </div>
           </div>
           <div class="win-chat">
-            <div class="wc-head">
-              <span class="dot"></span>
-              <div><b>Ask this site</b><small>Answering in English</small></div>
-              <span class="chip">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" stroke="currentColor" stroke-width="2.2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-                Encrypted
-              </span>
-              <span class="exitmini">Exit</span>
-            </div>
-            <div class="wc-thread">
-              <div class="wb me">What happens when I call the hotline?</div>
-              <div class="wb bot">When you call our 24-hour crisis line at 860-482-7133, a trained advocate answers. They can talk through your options and set up an appointment if you would like one.<span class="cite">From this site · sbaproject.org/hotline</span></div>
-              <div class="wb me">Can I bring my dog?</div>
-              <div class="wb bot">Our pages don’t say whether pets are allowed. In general, shelters vary. Call the hotline and an advocate can help you plan.<span class="cite">General · National Domestic Violence Hotline</span></div>
-            </div>
-            <div class="wc-foot"><span class="ok"></span> Enclave verified <span class="sep">·</span> key held in this tab <span class="sep">·</span> 1 KB encrypted</div>
+            <div id="hero-widget"></div>
           </div>
         </div>
       </div>
-      <p class="showcase-cap">Not a mockup: the live demo runs this widget on Susan B. Anthony Project’s published pages. Nothing you type is stored.</p>
+      <p class="showcase-cap">It is live: click a question or type one. The widget answers from Susan B. Anthony Project’s published pages through a Venice attested enclave, and nothing you type is stored.</p>
     </div>
 
     <!-- stats -->
@@ -448,7 +439,7 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
           </div>
           <div>
             <div class="card" style="padding:22px 24px">
-              <div class="kicker">Why Venice</div>
+              <div class="kicker">Venice’s part</div>
               <p style="margin:0;color:#d7e8e4;font-size:14px">Attested enclave, private models that store no prompt or reply, one key for chat, extraction and speech.<a class="fn" href="#s10">10</a> Cipherline carries it into this sector.</p>
             </div>
             <div class="card mono" style="padding:22px 24px;margin-top:12px">
@@ -470,10 +461,36 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
   </div>
 
 <div class="container">
+  <!-- ================= WHY VENICE ================= -->
+  <section id="venice" class="rel">
+    <div class="reveal">
+      <p class="slabel"><span>03</span> Why Venice</p>
+      <h2>Where a transcript is a liability,<br><em>attestation is the product.</em></h2>
+    </div>
+    <div class="build three reveal">
+      <div class="bcard">
+        <span class="tag">Proof a visitor can check</span>
+        <h3>The tab verifies the enclave</h3>
+        <p>Every AI vendor says it keeps nothing. Here the visitor’s browser matches the enclave signer against a fresh nonce before the first question and shows the ciphertext it sent.<a class="fn" href="#s10">10</a> A Venice attestation becomes something a shelter can point at on its own site.</p>
+      </div>
+      <div class="bcard alt">
+        <span class="tag">One key, three jobs</span>
+        <h3>Chat, crawl and voice on one stack</h3>
+        <p>Private chat for the answer; /augment scrape and text-parser read the site and its PDFs at setup; speech for the voice-first visitor. One Venice key per organization, one bill of materials to show a funder.</p>
+      </div>
+      <div class="bcard alt">
+        <span class="tag">The multiplier</span>
+        <h3>One trust layer, five sectors</h3>
+        <p>Domestic violence is the launch market and the channel. Then legal aid (900+ LSC offices), immigration (420+ CLINIC affiliates), reproductive health (3,954 Title X sites) and substance use disorder, where 42&nbsp;CFR&nbsp;Part&nbsp;2 makes zero retention a legal feature. A new sector is a topic pack and a card, not a rewrite.</p>
+      </div>
+    </div>
+    <p class="buildnote reveal" style="text-wrap:balance">An organization that must promise confidentiality cannot put a logging chatbot on its site. That is the ground Venice’s private models hold.</p>
+  </section>
+
   <!-- ================= OFFER ================= -->
   <section id="offer" class="rel">
     <div class="reveal">
-      <p class="slabel"><span>03</span> Pricing</p>
+      <p class="slabel"><span>04</span> Pricing</p>
       <h2>Free to self-host. <em>Under $2,500 managed.</em></h2>
     </div>
     <div class="build reveal">
@@ -497,7 +514,7 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
   <!-- ================= MARKET ================= -->
   <section id="market" class="rel">
     <div class="reveal">
-      <p class="slabel"><span>04</span> The market</p>
+      <p class="slabel"><span>05</span> The market</p>
       <h2>One trust layer. <em>Three sectors that must forget.</em></h2>
     </div>
     <div class="build three reveal">
@@ -523,7 +540,7 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
   <!-- ================= FUND ================= -->
   <section class="fund reveal" id="fund" aria-label="What the fund changes">
     <div>
-      <p class="slabel"><span>05</span> The ask</p>
+      <p class="slabel"><span>06</span> The ask</p>
       <h2>What the Venice Incentive Fund <em>changes.</em></h2>
       <p>~$25k in inference credits (the free tier for every U.S. program is $0.17 per program a month) and ~$20k for <span style="white-space:nowrap">10–20</span> pilots, onboarding and outreach. In return, Venice becomes the private layer under a sector that already promises confidentiality: 56 coalitions, 2,893 programs, and the first answers visibly encrypted by an attested enclave.</p>
     </div>
@@ -537,7 +554,7 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
   <!-- ================= SOURCES ================= -->
   <section class="sources" id="sources">
     <div class="reveal">
-      <p class="slabel"><span>06</span> Sources</p>
+      <p class="slabel"><span>07</span> Sources</p>
       <h2 style="font-size:clamp(24px,3vw,36px)">Every claim, numbered.</h2>
     </div>
     <details class="reveal">
@@ -574,6 +591,7 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
 </div>
 </main>
 
+<script src="https://cipherline-demo.grahamwork.workers.dev/widget.js" data-cipherline data-mode="inline" data-target="#hero-widget" data-org="Susan B. Anthony Project" data-hotline="860-482-7133" data-locale="northwest Connecticut"></script>
 <script>
 (function(){
   var nav = document.querySelector('.nav');

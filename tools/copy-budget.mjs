@@ -9,6 +9,7 @@ const BUDGETS = {
   HERO: 680,     // label + h1 + lede + 3 trust bullets + 4 stat tiles (demo mock excluded)
   PROBLEM: 990,  // 2 paragraphs + comparison table + one record line
   HOW: 1080,     // headline + inspect line + why Venice + snapshot + 3 steps
+  'WHY VENICE': 1250, // three cards + closing line
   OFFER: 960,    // two plans + one contrast line
   MARKET: 600,   // three tiles + closing line
   FUND: 500,     // one paragraph + CTAs
