@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// copy-budget.mjs — counts visible copy per landing-page block against the DISTILL budgets.
+// copy-budget.mjs: counts visible copy per landing-page block against the DISTILL budgets.
 // Usage: node tools/copy-budget.mjs [site/public/index.html] [--json]
 // Reference blocks (SOURCES, footer, demo mock) are reported but not budgeted.
 
@@ -107,11 +107,11 @@ if (json) {
   console.log(JSON.stringify({ file, blocks, summed: sum, budgetSum: bsum, total }, null, 2))
 } else {
   const pad = (s, n) => String(s).padEnd(n)
-  console.log(`\n copy budget — ${file}\n`)
+  console.log(`\n copy budget · ${file}\n`)
   console.log(` ${pad('BLOCK', 10)} ${pad('CHARS', 6)} ${pad('BUDGET', 7)} ${pad('WORDS', 6)} ${pad('W/SENT', 6)} FLESCH  STATUS`)
   for (const b of blocks) {
     const status = b.exempt ? 'reference' : b.budget == null ? '-' : b.ok ? 'under' : `OVER +${b.over}`
-    const budgetStr = b.exempt ? 'exempt' : b.budget != null ? String(b.budget) : '—'
+    const budgetStr = b.exempt ? 'exempt' : b.budget != null ? String(b.budget) : '-'
     console.log(` ${pad(b.name, 10)} ${pad(b.chars, 6)} ${pad(budgetStr, 7)} ${pad(b.words, 6)} ${pad(b.wordsPerSentence, 6)} ${pad(b.flesch, 6)} ${status}${b.visualChars ? `  (mock ${b.visualChars} excluded)` : ''}`)
   }
   console.log(`\n body copy ${sum} / budget ${bsum} (${Math.round((sum / bsum) * 100)}% of budget) · whole page incl. sources ${total}`)

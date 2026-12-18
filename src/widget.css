@@ -1,4 +1,4 @@
-/* Cipherline widget — all selectors scoped under .cl so it can live on any host page */
+/* Cipherline widget: all selectors scoped under .cl so it can live on any host page */
 .cl{--cl-ink:#0a1613;--cl-body:#3b4744;--cl-muted:#5c6965;--cl-line:rgba(10,22,19,.11);--cl-line-2:rgba(10,22,19,.06);
   --cl-green:#0c5a4e;--cl-green-2:#073d35;--cl-mint:#e2f2eb;--cl-mint-2:#c9e9dd;--cl-surface:#fffdf9;--cl-wash:#faf8f2;--cl-ok:#1aa36b;--cl-bad:#a23a2e;
   --cl-sans:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;

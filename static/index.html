@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cipherline — live demo · private site assistant</title>
+<title>Cipherline: live demo · private site assistant</title>
 <meta name="description" content="Ask a domestic-violence program's website a question. Cipherline answers from the program's own pages, encrypted in your browser to a Venice attested enclave, and stores nothing.">
 <meta name="theme-color" content="#f3f0e8">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Cipherline — live demo · private site assistant">
+<meta property="og:title" content="Cipherline: live demo · private site assistant">
 <meta property="og:description" content="Ask a domestic-violence program’s site a question: answers from its own pages, encrypted in your browser to a Venice attested enclave, never stored.">
 <meta property="og:url" content="https://cipherline-demo.grahamwork.workers.dev/">
 <meta property="og:image" content="https://cipherline-demo.grahamwork.workers.dev/og.png">
@@ -174,7 +174,7 @@ aside.side{display:flex;flex-direction:column;gap:10px}
       <a class="call" href="#">☎ 24/7 · 860-482-7133</a>
     </div>
     <section class="hero">
-      <h1>Healing, safety and support — <em>free, confidential, 24/7.</em></h1>
+      <h1>Healing, safety and support, <em>free, confidential, 24/7.</em></h1>
       <p>Crisis and support services to victims and survivors of domestic and sexual violence across northwest Connecticut.</p>
       <span class="free">All services free and confidential</span>
     </section>
@@ -186,7 +186,7 @@ aside.side{display:flex;flex-direction:column;gap:10px}
     </div>
     </div>
     <p class="sitenote"><b>One script tag.</b> This is a real program’s published site, sbaproject.org, with Cipherline added. Ask anything in the panel: answers come from its own pages, are encrypted in this tab to a Venice attested enclave, and are never stored.</p>
-    <p class="caveat">Demo rebuilt from 52 published pages, crawled 12 Dec 2026. Informational only — not legal advice. Widget, relay and corpus builder are open source (Apache-2.0): <a href="https://github.com/ty-graham/cipherline">ty-graham/cipherline</a>.</p>
+    <p class="caveat">Demo rebuilt from 52 published pages, crawled 12 Dec 2026. Informational only, not legal advice. Widget, relay and corpus builder are open source (Apache-2.0): <a href="https://github.com/ty-graham/cipherline">ty-graham/cipherline</a>.</p>
   </main>
 
   <aside class="side">
@@ -201,7 +201,7 @@ aside.side{display:flex;flex-direction:column;gap:10px}
           <dt>Enclave</dt><dd><span id="attstate">checking</span></dd>
           <dt>Signer</dt><dd id="attaddr">…</dd>
           <dt>Model</dt><dd id="model">e2ee-glm-5-3-flash</dd>
-          <dt>Ciphertext</dt><dd id="cipherbytes">—</dd>
+          <dt>Ciphertext</dt><dd id="cipherbytes">…</dd>
         </dl>
         <p class="note">Key generated in this tab, held in memory, never sent to a server. Enclave attestation verified against a fresh nonce before the first question.</p>
       </div>
@@ -209,7 +209,7 @@ aside.side{display:flex;flex-direction:column;gap:10px}
       <h2>Retrieved from</h2>
       <div class="panel"><div id="sources"><span class="muted">nothing asked yet</span></div></div>
 
-      <p class="foot">What is <em>not</em> encrypted: the passage lookup runs in your browser over a downloaded copy of the site, so the question never leaves the tab in clear. Tool calls and search would be the exception — this demo uses neither. Channel: secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM.</p>
+      <p class="foot">What is <em>not</em> encrypted: the passage lookup runs in your browser over a downloaded copy of the site, so the question never leaves the tab in clear. Tool calls and search would be the exception; this demo uses neither. Channel: secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM.</p>
     </details>
   </aside>
 

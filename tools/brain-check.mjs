@@ -36,6 +36,6 @@ await Promise.all(Array.from({ length: 4 }, worker));
 results.sort((a, b) => a.url.localeCompare(b.url));
 const failed = results.filter((r) => !r.ok && !r.blocked);
 const blocked = results.filter((r) => r.blocked);
-console.log(`\n${results.length - failed.length}/${results.length} sources reachable (${blocked.length} bot-blocked 403 — spot-check in a browser)`);
+console.log(`\n${results.length - failed.length}/${results.length} sources reachable (${blocked.length} bot-blocked 403; spot-check in a browser)`);
 if (process.argv.includes('--json')) console.log(JSON.stringify({ checked_at: new Date().toISOString(), results }, null, 2));
 process.exit(failed.length ? 1 : 0);

@@ -12,7 +12,7 @@ file updates every widget on its next page load.
 
 An organisation's own pages answer only some visitor questions (mean 45% in our
 10-site audit). The general brain fills the gap with sourced, national guidance
-for definitions, options, and what to expect — while the prompt still prefers
+for definitions, options, and what to expect, while the prompt still prefers
 the organisation's own pages for anything local.
 
 ## Entry schema
@@ -30,11 +30,11 @@ the organisation's own pages for anything local.
 }
 ```
 
-- `t` title — phrased the way a visitor asks it; used for title boosting.
+- `t` title: phrased the way a visitor asks it; used for title boosting.
 - `s` source name, `u` exact source URL, linked from "Retrieved from".
 - `x` the answer text. 300–560 characters. Set in the widget's prompt as a
-  `(General — source)` passage.
-- `k` retrieval keywords (English) — synonyms and alternate phrasings. Indexed
+  `(General · source)` passage.
+- `k` retrieval keywords (English): synonyms and alternate phrasings. Indexed
   alongside title + text, with title-level boost.
 - `cat` category (below), `rev` date this entry was last verified by a human.
 
@@ -61,14 +61,14 @@ threshold 2.4, at least 1 matched term. Site passages get a 1.18× boost.
 
 ## Source hierarchy (use these, in order)
 
-1. **Federal agencies** — CDC, HHS/SAMHSA, DOJ OVW, HUD, USCIS.
-2. **National DV/SA organisations and their research arms** — National Domestic
+1. **Federal agencies**: CDC, HHS/SAMHSA, DOJ OVW, HUD, USCIS.
+2. **National DV/SA organisations and their research arms**: National Domestic
    Violence Hotline (thehotline.org), NNEDV and Safety Net (techsafety.org),
    WomensLaw.org, RAINN, love is respect, StrongHearts, Duluth Model (DAIP),
    Maryland Network Against Domestic Violence (LAP).
-3. **Named, peer-reviewed tools** — Danger Assessment (Jacquelyn Campbell,
+3. **Named, peer-reviewed tools**: Danger Assessment (Jacquelyn Campbell,
    Johns Hopkins) via dangerassessment.org; Campbell's risk-factor research.
-4. **State coalitions** — only for state-specific help lines (e.g.
+4. **State coalitions**: only for state-specific help lines (e.g.
    CTSafeConnect for Connecticut).
 5. Nothing else. No blogs, no content farms, no AI-generated summaries, no
    listicles. If a source is not on this list, add it to this file and
@@ -95,9 +95,9 @@ threshold 2.4, at least 1 matched term. Site passages get a 1.18× boost.
    authoring copy) or `static/base.json` directly. Bump `rev` on changed
    entries.
 2. `npm run build` is not needed for base.json (it builds the site corpus).
-   Run `npm run brain:eval` — quality bar: **54/54 questions hit the expected
+   Run `npm run brain:eval`; quality bar: **54/54 questions hit the expected
    topic in the top 5, top-1 ≥ 75%**.
-3. Run `npm run brain:check` — every source URL must be reachable (403 from
+3. Run `npm run brain:check`: every source URL must be reachable (403 from
    bot protection is flagged as `bot` and should be spot-checked in a browser).
 4. Add any new URL to `data/brain-sources.json`.
 5. `npm run build:web` if `src/widget.js` changed; deploy the widget; rebuild

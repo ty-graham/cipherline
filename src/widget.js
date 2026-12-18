@@ -31,7 +31,7 @@ if (ATTRS.starters) {
 }
 
 const S = {
-  greeting: { en: 'Hi — ask about shelter, hours, or what to bring. I answer from this site’s own pages, and nothing you type is saved.', es: 'Hola — pregunta por el refugio, el horario o qué llevar. Respondo con las páginas de este sitio y nada de lo que escribes se guarda.' },
+  greeting: { en: 'Hi. Ask about shelter, hours, or what to bring. I answer from this site’s own pages, and nothing you type is saved.', es: 'Hola. Pregunta por el refugio, el horario o qué llevar. Respondo con las páginas de este sitio y nada de lo que escribes se guarda.' },
   trylabel: { en: 'Try asking', es: 'Prueba preguntar' },
   placeholder: { en: 'Ask a question…', es: 'Escribe tu pregunta…' },
   langnote: { en: 'Answering in English', es: 'Respondiendo en español' },
@@ -39,7 +39,7 @@ const S = {
   langAria: { en: 'Switch to Spanish', es: 'Switch to English' },
   lockTitle: { en: 'End-to-end encrypted', es: 'Cifrado de extremo a extremo' },
   lockTxt: { en: 'Encrypted', es: 'Cifrado' },
-  promise: { en: 'Nothing you type is saved — not by this site, not by us, not by the model host.', es: 'Nada de lo que escribes se guarda — ni por este sitio, ni por nosotros, ni por el proveedor del modelo.' },
+  promise: { en: 'Nothing you type is saved: not by this site, not by us, not by the model host.', es: 'Nada de lo que escribes se guarda: ni por este sitio, ni por nosotros, ni por el proveedor del modelo.' },
   launch: { en: 'Ask a question', es: 'Haz una pregunta' },
   exit: { en: 'Exit', es: 'Salir' },
   exitAria: { en: 'Quick exit. Clears this session and leaves the site.', es: 'Salida rápida. Borra esta sesión y sale del sitio.' },
@@ -263,12 +263,12 @@ async function startSession() {
     const nonce = [...crypto.getRandomValues(new Uint8Array(32))].map((x) => x.toString(16).padStart(2, '0')).join('');
     try {
       const r = await fetch(api(`api/attest?nonce=${nonce}`), { cache: 'no-store' });
-      if (r.status === 429) continue; // Venice rate limit — back off and try the next slot
+      if (r.status === 429) continue; // Venice rate limit: back off and try the next slot
       const j = await r.json();
       if (j && j.verified && (j.request_nonce || j.nonce) === nonce && (j.signing_public_key || j.signing_key)) { a = j; saveAttest(a); break; }
     } catch {}
   }
-  if (!a) throw new Error('secure enclave check is busy — try again');
+  if (!a) throw new Error('secure enclave check is busy. Try again.');
   state.attest = a;
   state.modelPub = a.signing_public_key || a.signing_key;
   emit('session', { state: 'verified', keyfp: state.keys.publicKeyHex.slice(2, 10).toUpperCase(), address: a.signing_address || '' });
@@ -290,14 +290,15 @@ function beginSession() {
 const SYSTEM = (lang) => `You are the website assistant for ${ORG === 'Ask this site' ? 'this organization' : ORG}, a domestic-violence services agency${LOCALE ? ` serving ${LOCALE}` : ''}.
 
 The CONTEXT contains two kinds of passages:
-- "(This site — ...)" passages come from the organization's own pages.
-- "(General — ...)" passages are general US domestic-violence information, true across organizations.
+- "(This site · ...)" passages come from the organization's own pages.
+- "(General · ...)" passages are general US domestic-violence information, true across organizations.
 
 Rules:
-- For anything about this organization — hours, address, phone, services, cost, eligibility, who is served, shelter details — answer from THIS SITE passages first.
+- For anything about this organization (hours, address, phone, services, cost, eligibility, who is served, shelter details), answer from THIS SITE passages first.
 - Use GENERAL passages for definitions, options and what to expect anywhere in the US. When you answer from general information, make clear it is general (for example "In general…" or "In most places…") and say the local advocates can confirm the details. Never use general information to override this site on a local fact.
 - If the context does not contain the answer, say you do not have that on this site and give the 24-hour crisis line ${HOTLINE}. Never guess about eligibility, hours, or procedure.
 - Be short: 1-3 sentences, plain language, no preamble, no markdown headings.
+- Never use em dashes. Use a period, comma, colon or semicolon instead.
 - ${lang === 'es' ? 'Answer in Spanish (neutral Latin American). Keep phone numbers as digits.' : 'Answer in English, 6th-grade reading level.'}
 - Never give legal advice; say "the advocates can confirm" where it applies.`;
 
@@ -337,7 +338,7 @@ async function ask(q, searchQ) {
   }
   emit('sources', hits.map((h, i) => ({
     n: i + 1,
-    title: h.c.scope === 'base' ? `${h.c.t} — ${h.c.s}` : h.c.t.replace(/ [—|-] .*$/, ''),
+    title: h.c.scope === 'base' ? `${h.c.t} · ${h.c.s}` : h.c.t.replace(/ [\u2014|-] .*$/, ''),
     url: (() => { try { return new URL(h.c.u, BASE).href; } catch { return h.c.u; } })(),
     scope: h.c.scope,
   })));
@@ -358,8 +359,8 @@ async function ask(q, searchQ) {
   }
 
   const context = hits.map((h, i) => {
-    const tag = h.c.scope === 'base' ? `General — ${h.c.s}` : 'This site';
-    return `[${i + 1}] (${tag} — ${h.c.t}) ${h.c.x}`;
+    const tag = h.c.scope === 'base' ? `General · ${h.c.s}` : 'This site';
+    return `[${i + 1}] (${tag} · ${h.c.t}) ${h.c.x}`;
   }).join('\n\n');
   const messages = [
     { role: 'system', content: SYSTEM(state.lang) },
@@ -486,7 +487,7 @@ const composerBlock = `<form class="cl-composer" novalidate>
   <input class="cl-input" type="text" placeholder="Ask a question…" autocomplete="off" enterkeyhint="send" aria-label="Ask a question" data-en-ph="Ask a question…" data-es-ph="Escribe tu pregunta…">
   <button class="cl-send" type="submit" aria-label="Send question" data-en-aria="Send question" data-es-aria="Enviar pregunta">${SEND_SVG}</button>
 </form>`;
-const promiseBlock = `<p class="cl-promise">${LOCK_SVG(11)}<span data-en="Nothing you type is saved — not by this site, not by us, not by the model host." data-es="Nada de lo que escribes se guarda — ni por este sitio, ni por nosotros, ni por el proveedor del modelo."></span></p>`;
+const promiseBlock = `<p class="cl-promise">${LOCK_SVG(11)}<span data-en="Nothing you type is saved: not by this site, not by us, not by the model host." data-es="Nada de lo que escribes se guarda: ni por este sitio, ni por nosotros, ni por el proveedor del modelo."></span></p>`;
 const lockBlock = `<span class="cl-lock" title="End-to-end encrypted" data-en-title="End-to-end encrypted" data-es-title="Cifrado de extremo a extremo">${LOCK_SVG(10)}<span class="cl-lock-t" data-en="Encrypted" data-es="Cifrado"></span></span>`;
 const langBlock = `<button class="cl-lang" type="button" data-en="Español" data-es="English" aria-label="Switch to Spanish" data-en-aria="Switch to Spanish" data-es-aria="Switch to English">Español</button>`;
 
