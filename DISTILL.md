@@ -61,6 +61,11 @@ Budgets were set from the spine and confirmed against the applied copy:
 4,735 ≈ 780 words ≈ 3.9 minutes. Down from 7,180; page copy with the mock 8,360 → 5,915.
 None of the 12 citations is lost; every load-bearing number is kept.
 
+**Update 2026-12-18 (story pass, for the Venice Incentive Fund link).** §03 Why Venice added
+(1,149 chars, budget 1,250) and sections renumbered 01–07; the hero chat mock was replaced by
+the live widget embedded in the same frame (real answers, real attestation, no click needed);
+body 5,877 / 6,060, gate passes. Argument and link decision in `STORY.md`.
+
 **Step 3. Cut in a fixed order.** Do not start by "tightening sentences".
 1. *Duplicates first.* Each number gets one home — its stat tile. The prose repeats the
    claim, not the digits.
