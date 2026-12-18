@@ -102,7 +102,7 @@ async function loadCorpus() {
 }
 
 const SYN = {
-  call: ['hotline', 'crisis', 'phone', 'line', '860-482-7133'],
+  call: ['hotline', 'crisis', 'phone', 'line', '860-555-0140'],
   phone: ['hotline', 'call', 'number'],
   hotline: ['call', 'crisis', 'line', 'phone'],
   id: ['identification', 'documents', 'bring', 'intake'],

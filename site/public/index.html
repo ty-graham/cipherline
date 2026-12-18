@@ -117,6 +117,7 @@ h1 em{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:
 .winbar i{width:10px;height:10px;border-radius:50%;background:rgba(10,22,19,.14)}
 .winbar .url{margin-left:10px;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:5px 10px;font-size:11px;color:var(--muted);font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .winbar .url b{font-weight:560;color:var(--ink)}
+@media (max-width:600px){.winbar .live{display:none}.winbar .url{flex:1 1 auto;min-width:0;margin-right:10px}.winbar .url b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 .winbar .live{margin-left:auto;font-size:11px;font-weight:560;color:var(--green);background:var(--mint);border-radius:999px;padding:5px 9px;white-space:nowrap}
 .winbody{display:grid;grid-template-columns:.9fr 1.1fr;min-height:400px}
 .win-page{padding:26px 26px 22px;border-right:1px solid var(--line-2);background:linear-gradient(180deg,#fffdf9,#fbf9f3);display:flex;flex-direction:column}
@@ -138,6 +139,7 @@ h1 em{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:
 .showcase .win-chat .cl-head{padding:18px 20px 13px 22px;background:transparent}
 .showcase .win-chat .cl-thread{max-height:330px;min-height:290px;background:transparent}
 .showcase .win-chat .cl-promise{padding:10px 22px 15px}
+@media (max-width:640px){.showcase .win-chat .cl-head{padding:10px 12px 10px 14px}}
 @media (max-width:820px){.winbody{grid-template-columns:1fr}.win-page{display:none}.win-chat{border-left:0}}
 .wc-head{display:flex;align-items:center;gap:8px;margin-bottom:16px}
 .wc-head .dot{width:8px;height:8px;border-radius:50%;background:#1aa36b;box-shadow:0 0 0 3px rgba(26,163,107,.14)}
@@ -359,18 +361,18 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
       <div class="window" aria-label="Cipherline assistant live on a domestic-violence organization's site">
         <div class="winbar">
           <i></i><i></i><i></i>
-          <span class="url"><b>sbaproject.org</b><span class="urlsub"> · private site assistant</span></span>
+          <span class="url"><b>aldergrove.grahamwork.workers.dev</b><span class="urlsub"> · private site assistant</span></span>
           <span class="live">Live demo</span>
         </div>
         <div class="winbody">
           <div class="win-page">
             <div class="orgbar">
-              <span class="mark">SBA</span>
-              <b>Susan B. Anthony Project<small>Northwest Connecticut</small></b>
-              <span class="call">24/7 · 860-482-7133</span>
+              <span class="mark">AG</span>
+              <b>Alder Grove<small>Alder Valley, Connecticut</small></b>
+              <span class="call">24/7 · 860-555-0140</span>
             </div>
-            <div class="mockh">Healing, safety and support, <em>24/7.</em></div>
-            <p>Crisis and support services for survivors of domestic and sexual violence across northwest Connecticut.</p>
+            <div class="mockh">Safety, shelter and support, <em>24/7.</em></div>
+            <p>Crisis and support services for survivors of domestic and sexual violence across the Alder Valley.</p>
             <span class="win-pill">No cost · No judgment · No records kept</span>
             <div class="win-tiles">
               <div class="win-tile"><b>24-hour crisis line</b>An advocate answers, day or night.</div>
@@ -384,7 +386,7 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
           </div>
         </div>
       </div>
-      <p class="showcase-cap">It is live: click a question or type one. The widget answers from Susan B. Anthony Project’s published pages through a Venice attested enclave, and nothing you type is stored.</p>
+      <p class="showcase-cap">It is live: click a question or type one. The widget answers from Alder Grove’s example pages through a Venice attested enclave, and nothing you type is stored.</p>
     </div>
 
     <!-- stats -->
@@ -573,7 +575,7 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
         <li id="s11">Poveda, Lanter, Antoniuk, Mazurek &amp; Freed, <a href="https://doi.org/10.1145/3805689.3812260">“CHAT WITH ME below as if I were a human”: Insights from Auditing AI Chatbots for Survivors of Domestic Violence</a>, ACM FAccT 2026 (25 June 2026): 36 DV chatbots in 22 countries; 16 had no privacy policy, 7 had one specific to the chatbot; 9 web chatbots audited in English or Spanish.</li>
         <li id="s12">The Parasol Cooperative, <a href="https://github.com/parasolcooperative/legal/blob/main/Website%20Privacy%20Policy.md">privacy policy</a> (3 Oct 2025): Ruth conversation data is stored on AWS in the US for 3 days for quality assurance, then deleted; Ruth+ organizations set their own collection practices. <a href="https://www.thehotline.org/ai-ruth-faq/">Ruth FAQ</a> (National Domestic Violence Hotline).</li>
       </ol>
-      <p class="method">Prices and figures are as published at the dates cited. Site coverage is a BM25 retrieval floor, not an LLM ceiling. The managed tier is onboarding its first pilot programs; the demo answers from Susan B. Anthony Project’s published pages (crawled 12 Dec 2026).</p>
+      <p class="method">Prices and figures are as published at the dates cited. Site coverage is a BM25 retrieval floor, not an LLM ceiling. The managed tier is onboarding its first pilot programs; the demo answers from Alder Grove’s example pages (written for this demo, 18 Dec 2026).</p>
     </details>
   </section>
 
@@ -586,12 +588,12 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
         <a href="#sources">Sources</a>
       </div>
     </div>
-    <p>Cipherline: private answers for domestic-violence and crisis programs. The demo answers from Susan B. Anthony Project’s published pages. Informational only; not legal advice.</p>
+    <p>Cipherline: private answers for domestic-violence and crisis programs. The demo answers from Alder Grove’s example pages; Alder Grove is a fictional program. Informational only; not legal advice.</p>
   </footer>
 </div>
 </main>
 
-<script src="https://cipherline-demo.grahamwork.workers.dev/widget.js" data-cipherline data-mode="inline" data-target="#hero-widget" data-org="Susan B. Anthony Project" data-hotline="860-482-7133" data-locale="northwest Connecticut"></script>
+<script src="https://cipherline-demo.grahamwork.workers.dev/widget.js" data-cipherline data-mode="inline" data-target="#hero-widget" data-org="Alder Grove" data-hotline="860-555-0140" data-locale="the Alder Valley, Connecticut"></script>
 <script>
 (function(){
   var nav = document.querySelector('.nav');
