@@ -186,6 +186,14 @@ p{margin:0 0 14px;max-width:68ch}
 .ul li:last-child{margin-bottom:0}
 .note{font-size:12.5px;line-height:1.55;color:var(--muted);max-width:64ch}
 .card .note{max-width:none}
+.cmpwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px;padding:0 2px}
+.cmp{width:100%;border-collapse:collapse;font-size:13px;line-height:1.4}
+.cmp th,.cmp td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line-2);vertical-align:top}
+.cmp thead th{font-family:var(--display);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 8px 8px;border-bottom:1px solid var(--line)}
+.cmp tbody th{font-weight:450;color:var(--muted);padding-left:0;white-space:nowrap}
+.cmp td:last-child{color:var(--ink);font-weight:560}
+.cmp tbody tr:last-child th,.cmp tbody tr:last-child td{border-bottom:0}
+@media (max-width:380px){.cmp{font-size:12px}.cmp th,.cmp td{padding:8px 5px}}
 .kicker{font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
 .statpair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 
@@ -403,26 +411,25 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
       <div class="reveal">
         <p class="slabel"><span>01</span> The problem</p>
         <h2>She has three questions. The site answers <em>almost none of them.</em></h2>
-        <p>Where are you? Is there parking? Can I bring my kids? A survivor deciding whether to leave tonight opens a program’s website on a shared phone. Across a national sample of 85 domestic-violence websites, the median site could answer <strong>5% of the twenty questions</strong> visitors actually ask; 44% answered none. The median site had one page of extractable text.<a class="fn" href="#s4">4</a> A June 2026 audit of the field found 36 domestic-violence chatbots across 22 countries — 16 with no privacy policy at all.<a class="fn" href="#s11">11</a></p>
-        <p>The phone isn’t absorbing the gap. The National Domestic Violence Hotline received 742,430 contacts in 2024 and answered 432,970 — <strong>309,460 went unanswered</strong>.<a class="fn" href="#s3">3</a> On one day in 2025, U.S. programs served 84,146 people and could not meet 13,018 requests for help — 58% of them for housing.<a class="fn" href="#s1">1</a></p>
-        <p>And every question leaves a mark: a shared phone, browser history, IP logs. VAWA confidentiality already covers information “encoded, encrypted, hashed” — so a transcript is a record the program has to protect. Encryption alone is not compliance. <strong>What matters is what is collected, held and shared.</strong><a class="fn" href="#s7">7</a></p>
+        <p>Where are you? Is there parking? Can I bring my kids? Across 85 domestic-violence websites, the median answered <strong>5% of the 20 questions</strong> visitors ask — 44% answered none.<a class="fn" href="#s4">4</a> The national hotline left <strong>309,460 contacts unanswered</strong> in 2024: 42% of all calls.<a class="fn" href="#s3">3</a> Of 36 chatbots in the field, 16 have no privacy policy at all.<a class="fn" href="#s11">11</a></p>
+        <p>Every question still leaves a mark on a shared phone. VAWA confidentiality covers information “encoded, encrypted, hashed” — <strong>a transcript is a record.</strong><a class="fn" href="#s7">7</a></p>
       </div>
       <div class="reveal">
         <div class="card">
           <div class="kicker">What the others keep</div>
-          <h3>Hope Chat: up to $13,000 in year one</h3>
-          <ul class="ul">
-            <li>Priced by operating budget: $2,500 under $100k, $5,000 at the median program, $13,000 at $2M+.<a class="fn" href="#s6">6</a></li>
-            <li>Answers from 1,200 national articles and its own directory — the program’s services are a form you configure, not its pages — and links go back to its directory.<a class="fn" href="#s6">6</a></li>
-            <li><em>“Your conversations will be used to train Hope Chat further.”</em> No encryption claim; the privacy policy has no section on chat.<a class="fn" href="#s6">6</a></li>
-            <li>The page that hosts it runs Google Analytics, Google Ads and Hotjar session recording.<a class="fn" href="#s6">6</a></li>
-            <li>Ruth, the Hotline’s free bot, is the best of the rest — and its privacy policy keeps conversations on AWS for three days.<a class="fn" href="#s12">12</a></li>
-          </ul>
-        </div>
-        <div class="card" style="margin-top:12px">
-          <div class="kicker">What a record costs</div>
-          <p class="note" style="font-size:13.5px;color:var(--body);margin-bottom:8px">More than 4,000 recorded victim statements, with addresses and locations, were left in an open S3 bucket in 2020. In December 2026, a Microsoft dashboard exposed domestic-violence lethality assessments.<a class="fn" href="#s8">8</a></p>
-          <p class="note" style="margin:0">Three minutes, three days or three years — a retention window is still a record, and a record still needs protecting.</p>
+          <div class="cmpwrap">
+            <table class="cmp">
+              <thead><tr><th></th><th>Hope Chat<a class="fn" href="#s6">6</a></th><th>Cipherline</th></tr></thead>
+              <tbody>
+                <tr><th>Price, year one</th><td>$2,500–$13,000 by budget</td><td>Free · under $2,500 managed</td></tr>
+                <tr><th>Answers from</th><td>national articles, its directory</td><td>the program’s own pages</td></tr>
+                <tr><th>Trains on chats</th><td>Yes</td><td>No</td></tr>
+                <tr><th>Host page tracks</th><td>Analytics, Ads, Hotjar</td><td>Nothing kept</td></tr>
+                <tr><th>Retention</th><td>3 days (Ruth)<a class="fn" href="#s12">12</a></td><td>None</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note" style="margin:14px 0 0">What a record costs: 4,000+ victim statements sat in an open S3 bucket; DV lethality assessments exposed on a Microsoft dashboard, Dec 2026.<a class="fn" href="#s8">8</a></p>
         </div>
       </div>
     </div>
@@ -437,31 +444,27 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
           <div>
             <p class="slabel"><span>02</span> How it works</p>
             <h2>Nothing kept. Not by the program, not by us, <em>not by the model host.</em></h2>
-            <p>The claim is inspectable, not a footer sentence: the widget shows the key fingerprint held in this tab, the enclave signer address checked against a fresh nonce, and the ciphertext it sent.</p>
+            <p>The claim is inspectable, not a footer sentence.</p>
           </div>
           <div>
             <div class="card" style="padding:22px 24px">
               <div class="kicker">Why Venice</div>
-              <p style="margin:0;color:#d7e8e4;font-size:14px">Venice is the reason the door can promise to forget: an attested enclave, private models that store no prompt or reply, and one key for chat, page extraction and speech.<a class="fn" href="#s10">10</a> Cipherline is the trust layer that carries it into this sector.</p>
+              <p style="margin:0;color:#d7e8e4;font-size:14px">Attested enclave, private models that store no prompt or reply, one key for chat, extraction and speech.<a class="fn" href="#s10">10</a> Cipherline carries it into this sector.</p>
+            </div>
+            <div class="card mono" style="padding:22px 24px;margin-top:12px">
+              <span>Session snapshot</span>
+              key&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 08f3…c41a · in this tab<br>
+              enclave&nbsp;&nbsp; verified · nonce fresh<br>
+              signer&nbsp;&nbsp;&nbsp; 0x3b75…a0c<br>
+              ciphertext&nbsp; 1 KB sent
             </div>
           </div>
         </div>
         <ol class="steps reveal">
-          <li><b>Crawl, drop, draft the card</b>Setup reads the whole site — sitemap, links, PDFs — plus every document the program adds to its own folder: handbook, shelter rules, policies, translated flyers. It drafts the Answer Card: the twenty facts a visitor asks, each field with its source. Staff review and correct; they never fill a blank form.</li>
-          <li><b>Encrypt in the tab</b>One script tag. The passage search runs over the site’s text in the browser; the question is sealed to the Venice enclave before it leaves the tab, and the reply is decrypted in the tab.</li>
-          <li><b>Keep nothing</b>No transcript is kept by the program, the widget or the model host — not for three years, not for three days, not for three minutes. Exit and Escape wipe the session and leave the site. 82 sourced topics ship in the box, so a thin site still answers — and says when the answer is general.</li>
+          <li><b>Crawl, drop, draft the card</b>Setup reads the site (sitemap, links, PDFs) plus the program’s own folder: handbook, shelter rules, policies. It drafts the Answer Card — the twenty facts visitors ask, each with its source. Staff correct; no blank form.</li>
+          <li><b>Encrypt in the tab</b>One script tag. Search runs over the site’s text in the browser; the question is sealed to the Venice enclave before it leaves the tab.</li>
+          <li><b>Keep nothing</b>No transcript is kept by the program, the widget or the model host — not for three years, not for three days, not for three minutes. 82 sourced topics ship in the box, so a thin site still answers — and says when the answer is general.</li>
         </ol>
-        <div class="darkgrid reveal">
-          <blockquote class="quote"><span>“A website assistant for this sector should <em>keep nothing at all.</em>”</span><cite>The design rule behind Cipherline</cite></blockquote>
-          <div class="card mono" style="padding:22px 24px">
-            <span>Session snapshot</span>
-            key&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 08f3…c41a · in this tab<br>
-            enclave&nbsp;&nbsp; verified · nonce fresh<br>
-            signer&nbsp;&nbsp;&nbsp; 0x3b75…a0c<br>
-            ciphertext&nbsp; 1 KB sent
-          </div>
-        </div>
-        <p class="note" style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);max-width:none">The widget, relay and corpus builder are Apache-2.0 — run them as one Cloudflare Worker or a small Node process, on your own key.</p>
       </div>
     </div>
   </div>
@@ -477,17 +480,18 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
       <div class="bcard">
         <span class="tag">Free · Apache-2.0 · live today</span>
         <h3>Self-hosted widget</h3>
-        <p>The widget, relay and corpus builder, on the program’s own Venice key — one Cloudflare Worker or a small Node process. Drop the handbook, policies and FAQs in a folder and rebuild: they become answerable, with citations. Quick exit, the 82-topic knowledge base, and a Session panel that shows the encryption working.</p>
+        <p>The widget, relay and corpus builder on the program’s own Venice key — one Cloudflare Worker or a small Node process. Drop the handbook, policies and FAQs in a folder and rebuild: they become answerable, with citations. Quick exit; a Session panel shows the encryption working.</p>
         <a class="link" href="https://github.com/ty-graham/cipherline">github.com/ty-graham/cipherline →</a>
       </div>
       <div class="bcard alt">
         <span class="tag">Managed · first pilot programs</span>
         <h3>Verified answers, hosted — flat under $2,500 a year</h3>
-        <p>We crawl the site and draft the Answer Card; a named advocate confirms and dates it. Signed, verifiable answers, hosting and onboarding, and a usage report a funder can read. <strong>One flat price, not scaled to your operating budget</strong> — the same under $2,500 whether the program runs on $50k or $20M. Below the $15,000 micro-purchase threshold, a director signs without a bid.</p>
+        <p>We crawl the site and draft the Answer Card; a named advocate confirms and dates it. Signed, verifiable answers, hosting, onboarding, and a usage report a funder can read.</p>
+        <p><strong>One flat price</strong> — the same for a $50k program and a $20M one, under the $15,000 micro-purchase limit, so a director signs without a bid.</p>
         <a class="link" href="https://cipherline-demo.grahamwork.workers.dev/">See the live demo →</a>
       </div>
     </div>
-    <p class="buildnote reveal">Hope Chat prices by operating budget: $5,000 first year at the median program, $13,000 at $2M+ — a $10,000+ saving in year one for the largest programs. It answers from national articles, not the program’s own pages, and trains on the conversations.<a class="fn" href="#s6">6</a></p>
+    <p class="buildnote reveal">Hope Chat prices by operating budget: $5,000 at the median program, $13,000 at $2M+ — and trains on the conversations.<a class="fn" href="#s6">6</a></p>
   </section>
 
   <!-- ================= MARKET ================= -->
@@ -500,20 +504,20 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
       <div class="bcard">
         <span class="tag">Launch · domestic violence</span>
         <h3>2,893 programs</h3>
-        <p>Active U.S. family-violence nonprofits. 26% report $2M or more in revenue; 49% of those with known size are under $50k.<a class="fn" href="#s5">5</a> 56 state coalitions<a class="fn" href="#s2">2</a> are the channel: the free tier covers the tail, the managed tier lands the top quartile.</p>
+        <p>Active U.S. family-violence nonprofits. 56 coalitions are the channel<a class="fn" href="#s2">2</a>: free tier for the tail (49% under $50k), managed for the top quartile (26% at $2M+).<a class="fn" href="#s5">5</a></p>
       </div>
       <div class="bcard alt">
         <span class="tag">Next · legal aid</span>
         <h3>900+ offices</h3>
-        <p>LSC-funded legal aid helped 1.8M people in closed cases and 1.4M more with information in 2025. The same confidentiality duty, the same thin websites, eviction and family questions that arrive after hours.<a class="fn" href="#s9">9</a></p>
+        <p>3.2M people helped in 2025. Same confidentiality duty, same thin websites.<a class="fn" href="#s9">9</a></p>
       </div>
       <div class="bcard alt">
         <span class="tag">Next · immigration</span>
         <h3>500,000+ clients</h3>
-        <p>CLINIC’s 420+ affiliates across 49 states serve over 500,000 immigrants a year. The visitor may be hiding status from an abuser, an employer or ICE; attorney-client privilege and confidentiality rules apply.<a class="fn" href="#s9">9</a></p>
+        <p>420+ affiliates across 49 states. Many clients hide their status from an abuser or ICE.<a class="fn" href="#s9">9</a></p>
       </div>
     </div>
-    <p class="buildnote reveal">The mechanism never changes — crawl, card, enclave, no record. Only the topic pack and the program’s card change.</p>
+    <p class="buildnote reveal">The mechanism never changes — crawl, card, enclave, no record. Only the topic pack changes.</p>
   </section>
 
   <!-- ================= FUND ================= -->
@@ -521,7 +525,7 @@ footer p{font-size:12px;color:var(--muted);max-width:72ch;margin:0}
     <div>
       <p class="slabel"><span>05</span> The ask</p>
       <h2>What the Venice Incentive Fund <em>changes.</em></h2>
-      <p>We are asking for ~$25k in inference credits — the free tier for every U.S. program is about $0.17 per program a month at 60 sessions — and ~$20k for <span style="white-space:nowrap">10–20</span> pilot programs, onboarding and outreach. In return, Venice becomes the private layer under a sector that already promises confidentiality: 56 coalitions, 2,893 programs, and the first website answers visibly encrypted by an attested enclave.</p>
+      <p>~$25k in inference credits — the free tier for every U.S. program is $0.17 per program a month — and ~$20k for <span style="white-space:nowrap">10–20</span> pilots, onboarding and outreach. In return, Venice becomes the private layer under a sector that already promises confidentiality: 56 coalitions, 2,893 programs, and the first answers visibly encrypted by an attested enclave.</p>
     </div>
     <div class="factions">
       <a href="https://cipherline-demo.grahamwork.workers.dev/">Try the live demo <span>30 seconds, no signup</span></a>
