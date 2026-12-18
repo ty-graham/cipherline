@@ -55,8 +55,8 @@ to buy it."
   (`cipherline-demo.grahamwork.workers.dev/widget.js`, inline mode) mounted in the same
   browser-window frame. Click a starter or type: real answer from Susan B. Anthony Project's
   published pages through the Venice TEE, with the real attestation. No click needed to see it
-  work. CSS overrides keep the widget borderless inside the frame; mobile keeps a fixed 430px
-  panel via the widget's own height rule.
+  work. CSS overrides keep the widget borderless inside the frame; on a 390px screen the site
+  mock hides and the widget runs full width inside the window with no page overflow.
 - **New §03 Why Venice** (before pricing): headline "Where a transcript is a liability,
   attestation is the product." Three cards: proof a visitor can check / one key, three jobs /
   one trust layer, five sectors. Closing line: an organization that must promise
