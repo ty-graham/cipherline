@@ -46,6 +46,7 @@ const S = {
   exitTitle: { en: 'Quick exit (Esc): clears this session and leaves the site', es: 'Salida rápida (Esc): borra esta sesión y sale del sitio' },
   close: { en: 'Close', es: 'Cerrar' },
   send: { en: 'Send question', es: 'Enviar pregunta' },
+  sources: { en: 'Sources', es: 'Fuentes' },
 };
 
 /* ---------- tiny DOM helpers ---------- */
@@ -242,6 +243,38 @@ function search(q, k = 5) {
   return scored.sort((a, b2) => b2.s - a.s).slice(0, k).filter((x) => x.s > 2.4 && x.c.matched >= 1);
 }
 
+/* ---------- answer sources ---------- */
+function sourceItems(hits, max = 5) {
+  const seen = new Set(), site = [], gen = [];
+  for (const h of hits) {
+    let url = '';
+    try { url = new URL(h.c.u, BASE).href; } catch { url = h.c.u || ''; }
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    const item = {
+      title: h.c.scope === 'base' ? `${h.c.t} · ${h.c.s}` : h.c.t.replace(/ [\u2014|-] .*$/, ''),
+      url, scope: h.c.scope, s: h.s || 0,
+    };
+    (h.c.scope === 'base' ? gen : site).push(item);
+  }
+  site.sort((a, b) => b.s - a.s); gen.sort((a, b) => b.s - a.s);
+  return [...site, ...gen].slice(0, max);
+}
+function addSources(body, items) {
+  if (!items.length) return;
+  const box = el('div', 'cl-srcbox');
+  const lab = el('span', 'cl-srclabel');
+  biling(lab, S.sources);
+  box.append(lab);
+  items.forEach((it, i) => {
+    const a = el('a', 'cl-src', `${i + 1}. ${it.title}`);
+    a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
+    box.append(a);
+  });
+  body.append(box);
+  applyLang();
+}
+
 /* ---------- encryption session ---------- */
 const ATTEST_CACHE = 'cl_attest';
 function cachedAttest() {
@@ -254,6 +287,19 @@ function cachedAttest() {
 function saveAttest(a) {
   try { sessionStorage.setItem(ATTEST_CACHE, JSON.stringify({ a, exp: Date.now() + 10 * 60 * 1000 })); } catch {}
 }
+// The TDX reportData is 40 hex of signer address, 24 hex of padding, then the 32-byte client nonce.
+function attestBound(j, nonce) {
+  if (!j || j.verified !== true) return false;
+  if (!(j.signing_public_key || j.signing_key)) return false;
+  const n = String(nonce || '').toLowerCase();
+  const echo = String(j.request_nonce || j.nonce || '').toLowerCase();
+  if (!n || echo !== n) return false;
+  const rd = String((j.server_verification && j.server_verification.tdx && j.server_verification.tdx.reportData) || '').toLowerCase();
+  if (!rd) return false;
+  const addr = String(j.signing_address || '').toLowerCase().replace(/^0x/, '');
+  if (addr && rd.slice(0, addr.length) !== addr) return false;
+  return rd.slice(64, 128) === n;
+}
 async function startSession() {
   state.keys = newSessionKeys();
   let a = cachedAttest();
@@ -265,13 +311,14 @@ async function startSession() {
       const r = await fetch(api(`api/attest?nonce=${nonce}`), { cache: 'no-store' });
       if (r.status === 429) continue; // Venice rate limit: back off and try the next slot
       const j = await r.json();
-      if (j && j.verified && (j.request_nonce || j.nonce) === nonce && (j.signing_public_key || j.signing_key)) { a = j; saveAttest(a); break; }
+      if (attestBound(j, nonce)) { a = j; saveAttest(a); break; }
     } catch {}
   }
   if (!a) throw new Error('secure enclave check is busy. Try again.');
   state.attest = a;
   state.modelPub = a.signing_public_key || a.signing_key;
-  emit('session', { state: 'verified', keyfp: state.keys.publicKeyHex.slice(2, 10).toUpperCase(), address: a.signing_address || '' });
+  emit('session', { state: 'verified', keyfp: state.keys.publicKeyHex.slice(2, 10).toUpperCase(), address: a.signing_address || '', model: a.model || a.model_name || '' });
+  updateProof();
   fetch(api('api/session'), { method: 'POST' }).catch(() => {});
 }
 let sessionPending = null;
@@ -336,12 +383,8 @@ async function ask(q, searchQ) {
     const f = state.corpus.find((c) => c.scope === 'base' && /hotline|getting help|shelter near you/i.test(c.t));
     if (f) hits = [{ c: f, s: 0 }];
   }
-  emit('sources', hits.map((h, i) => ({
-    n: i + 1,
-    title: h.c.scope === 'base' ? `${h.c.t} · ${h.c.s}` : h.c.t.replace(/ [\u2014|-] .*$/, ''),
-    url: (() => { try { return new URL(h.c.u, BASE).href; } catch { return h.c.u; } })(),
-    scope: h.c.scope,
-  })));
+  const srcItems = sourceItems(hits, 5);
+  emit('sources', srcItems.map((h, i) => ({ n: i + 1, title: h.title, url: h.url, scope: h.scope })));
   const body = bubble('bot');
   body.innerHTML = '<span class="cl-dots"><i></i><i></i><i></i></span>';
 
@@ -371,13 +414,25 @@ async function ask(q, searchQ) {
   try {
     const payload = messages.map((m) => ({ role: m.role, content: encrypt(m.content, state.modelPub) }));
     state.ctl = new AbortController();
-    const r = await fetch(api('api/ask'), {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ messages: payload, clientPub: state.keys.publicKeyHex, modelPub: state.modelPub }),
-      signal: state.ctl.signal,
-    });
-    if (!r.ok) throw new Error(`upstream ${r.status}`);
+    let r, attempt = 0;
+    for (;;) {
+      r = await fetch(api('api/ask'), {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ messages: payload, clientPub: state.keys.publicKeyHex, modelPub: state.modelPub }),
+        signal: state.ctl.signal,
+      });
+      if (r.ok) break;
+      if (r.status === 429 && attempt === 0) {
+        const ra = Math.min(15, Math.max(1, Number(r.headers.get('retry-after')) || 4));
+        body.textContent = `Busy right now. Trying again in ${ra}s.`;
+        await new Promise((res) => setTimeout(res, ra * 1000 + 200));
+        body.textContent = '';
+        attempt++;
+        continue;
+      }
+      throw new Error(r.status === 429 ? 'busy' : `upstream ${r.status}`);
+    }
 
     const reader = r.body.getReader();
     const dec2 = new TextDecoder();
@@ -401,9 +456,14 @@ async function ask(q, searchQ) {
         scrollEnd();
       }
     }
-    if (acc) linkifyPhones(body, acc);
+    if (acc) { linkifyPhones(body, acc); addSources(body, srcItems.slice(0, 3)); }
   } catch (e) {
-    if (e.name !== 'AbortError') { console.error(e); body.textContent = `Couldn't reach the model. Ask again in a moment, or call ${HOTLINE}.`; }
+    if (e.name !== 'AbortError') {
+      console.error(e);
+      body.textContent = e.message === 'busy'
+        ? `The assistant is busy right now. Ask again in a minute, or call ${HOTLINE}.`
+        : `Couldn't reach the model. Ask again in a moment, or call ${HOTLINE}.`;
+    }
   }
   state.ctl = null;
   emit('bytes', state.bytes);
@@ -439,13 +499,18 @@ function applyLang() {
 
 /* ---------- quick exit ---------- */
 function clearStorage() {
-  try { localStorage.clear(); } catch {}
-  try { sessionStorage.clear(); } catch {}
-  try {
-    document.cookie.split(';').forEach((c) => {
-      document.cookie = c.replace(/^ +/, '').replace(/=.*/, `=;expires=${new Date(0).toUTCString()};path=/`);
-    });
-  } catch {}
+  // Widget-owned state only; host cookies, localStorage and caches are left alone.
+  try { sessionStorage.removeItem(ATTEST_CACHE); } catch {}
+  try { if (window.caches && caches.keys) caches.keys().then((ks) => ks.filter((k) => /^cl[-_]/.test(k)).forEach((k) => caches.delete(k))); } catch {}
+  if (ATTRS.clear === 'all') {
+    try { localStorage.clear(); } catch {}
+    try { sessionStorage.clear(); } catch {}
+    try {
+      document.cookie.split(';').forEach((c) => {
+        document.cookie = c.replace(/^ +/, '').replace(/=.*/, `=;expires=${new Date(0).toUTCString()};path=/`);
+      });
+    } catch {}
+  }
 }
 function nuke() {
   try { if (state.ctl) state.ctl.abort(); } catch {}
@@ -478,6 +543,10 @@ function freshThread() {
   R.thread.classList.add('empty');
   const g = el('div', 'cl-msg bot');
   biling(g, S.greeting);
+  if (ORG && ORG !== 'Ask this site') {
+    g.dataset.en = `Hi. Ask about shelter, hours, or what to bring. I answer from ${ORG}’s own pages, and nothing you type is saved.`;
+    g.dataset.es = `Hola. Pregunta por el refugio, el horario o qué llevar. Respondo con las páginas de ${ORG} y nada de lo que escribes se guarda.`;
+  }
   R.thread.append(g, buildStarters());
   applyLang();
 }
@@ -488,7 +557,18 @@ const composerBlock = `<form class="cl-composer" novalidate>
   <button class="cl-send" type="submit" aria-label="Send question" data-en-aria="Send question" data-es-aria="Enviar pregunta">${SEND_SVG}</button>
 </form>`;
 const promiseBlock = `<p class="cl-promise">${LOCK_SVG(11)}<span data-en="Nothing you type is saved: not by this site, not by us, not by the model host." data-es="Nada de lo que escribes se guarda: ni por este sitio, ni por nosotros, ni por el proveedor del modelo."></span></p>`;
-const lockBlock = `<span class="cl-lock" title="End-to-end encrypted" data-en-title="End-to-end encrypted" data-es-title="Cifrado de extremo a extremo">${LOCK_SVG(10)}<span class="cl-lock-t" data-en="Encrypted" data-es="Cifrado"></span></span>`;
+const lockBlock = `<button class="cl-lock" type="button" aria-expanded="false" aria-label="Encrypted. Show the enclave check." data-en-aria="End-to-end encrypted. Show the enclave check." data-es-aria="Cifrado de extremo a extremo. Ver la comprobación del enclave." title="End-to-end encrypted" data-en-title="End-to-end encrypted" data-es-title="Cifrado de extremo a extremo">${LOCK_SVG(10)}<span class="cl-lock-t" data-en="Encrypted" data-es="Cifrado"></span></button>`;
+const proofBlock = `<div class="cl-proof" hidden><b data-en="Enclave report checked in this tab" data-es="Informe del enclave comprobado en esta pestaña"></b><span class="cl-proof-l"></span></div>`;
+function updateProof() {
+  if (!R || !R.proof) return;
+  const a = state.attest;
+  const line = R.proof.querySelector('.cl-proof-l');
+  if (!a || !line) return;
+  const addr = String(a.signing_address || '');
+  const short = addr.length > 16 ? addr.slice(0, 10) + '…' + addr.slice(-4) : addr;
+  const model = a.model || a.model_name || '';
+  line.textContent = (short ? ` · signer ${short}` : '') + (model ? ` · ${model}` : '');
+}
 const langBlock = `<button class="cl-lang" type="button" data-en="Español" data-es="English" aria-label="Switch to Spanish" data-en-aria="Switch to Spanish" data-es-aria="Switch to English">Español</button>`;
 
 function mountInline(host) {
@@ -499,6 +579,7 @@ function mountInline(host) {
       <span class="cl-t"><span class="cl-org-inline"></span><small class="cl-langnote" data-en="Answering in English" data-es="Respondiendo en español"></small></span>
       ${lockBlock}${langBlock}<button class="cl-exit" type="button" data-en="Exit" data-es="Salir" aria-label="Quick exit. Clears this session and leaves the site." data-en-aria="Quick exit. Clears this session and leaves the site." data-es-aria="Salida rápida. Borra esta sesión y sale del sitio" title="Quick exit (Esc): clears this session and leaves the site" data-en-title="Quick exit (Esc): clears this session and leaves the site" data-es-title="Salida rápida (Esc): borra esta sesión y sale del sitio">Exit</button>
     </div>
+    ${proofBlock}
     ${threadBlock}${composerBlock}${promiseBlock}
   </section>`;
   host.appendChild(root);
@@ -611,6 +692,8 @@ function init() {
     sheet: root.querySelector('.cl-sheet'),
     close: root.querySelector('.cl-close'),
     exit: root.querySelector('.cl-exit'),
+    lock: root.querySelector('.cl-lock'),
+    proof: root.querySelector('.cl-proof'),
   };
 
   root.querySelectorAll('.cl-org, .cl-org-inline').forEach((n) => { n.textContent = ORG; });
@@ -627,6 +710,12 @@ function init() {
   if (R.launch) R.launch.addEventListener('click', openSheet);
   if (R.close) R.close.addEventListener('click', () => closeSheet(false));
   if (R.exit) R.exit.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); nuke(); });
+  if (R.lock && R.proof) R.lock.addEventListener('click', () => {
+    const open = R.proof.hidden;
+    R.proof.hidden = !open;
+    R.lock.setAttribute('aria-expanded', String(open));
+    emit('proof', { open });
+  });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { nuke(); return; }

@@ -5,39 +5,37 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cipherline: live demo · private site assistant</title>
 <meta name="description" content="Ask a domestic-violence program's website a question. Cipherline answers from the program's own pages, encrypted in your browser to a Venice attested enclave, and stores nothing.">
-<meta name="theme-color" content="#f3f0e8">
+<meta name="theme-color" content="#f7f5ed">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Cipherline: live demo · private site assistant">
 <meta property="og:description" content="Ask a domestic-violence program’s site a question: answers from its own pages, encrypted in your browser to a Venice attested enclave, never stored.">
 <meta property="og:url" content="https://cipherline-demo.grahamwork.workers.dev/">
 <meta property="og:image" content="https://cipherline-demo.grahamwork.workers.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='6' fill='%230c5a4e'/%3E%3Cpath d='M7.6 12.2a4.4 4.4 0 1 1 1.5 3.3' stroke='%23eaf4f1' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='12' cy='12' r='1.6' fill='%23eaf4f1'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='6' fill='%232e3f5c'/%3E%3Cpath d='M7.6 12.2a4.4 4.4 0 1 1 1.5 3.3' stroke='%23eaf4f1' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='12' cy='12' r='1.6' fill='%23eaf4f1'/%3E%3C/svg%3E">
 <style>
 
-@font-face{font-family:'Inter';src:url('/fonts/inter-latin.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
-@font-face{font-family:'Inter Tight';src:url('/fonts/inter-tight-latin.woff2') format('woff2');font-weight:400 800;font-style:normal;font-display:swap}
-@font-face{font-family:'Instrument Serif';src:url('/fonts/instrument-serif-latin.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Instrument Serif';src:url('/fonts/instrument-serif-italic-latin.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:'Lato';src:url('/fonts/lato-400-latin.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Lato';src:url('/fonts/lato-700-latin.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Lato';src:url('/fonts/lato-900-latin.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:'Lato';src:url('/fonts/lato-400-italic-latin.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
 
 :root{
-  --bg:#f3f0e8; --surface:#fffdf9; --wash:#faf8f2;
-  --ink:#0a1613; --body:#3b4744; --muted:#5c6965;
-  --line:rgba(10,22,19,.11); --line-2:rgba(10,22,19,.06);
-  --green:#0c5a4e; --green-2:#073d35; --mint:#e2f2eb; --mint-2:#c9e9dd;
-  --ok:#1aa36b; --bad:#a23a2e;
-  --sans:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  --display:'Inter Tight','Inter',-apple-system,BlinkMacSystemFont,sans-serif;
-  --serif:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --bg:#f7f5ed; --surface:#fffefc; --wash:#fbf9f2;
+  --ink:#1c2a38; --body:#2c3e52; --muted:#4a5a6a;
+  --line:rgba(28, 42, 56,.11); --line-2:rgba(28, 42, 56,.06);
+  --green:#2e3f5c; --green-2:#233248; --mint:#e6eef6; --mint-2:#c5d8e8;
+  --ok:#6a8a7a; --bad:#8b4a4a;
+  --sans:'Lato',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --display:'Lato',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serif:'Lato',Georgia,'Times New Roman',serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable;scrollbar-color:rgba(10,22,19,.24) transparent}
+html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable;scrollbar-color:rgba(28, 42, 56,.24) transparent}
 body{min-height:100vh;overflow-x:clip;background:
-  radial-gradient(820px 440px at 88% -8%, rgba(154,229,200,.42), transparent 62%),
-  radial-gradient(700px 420px at 4% -12%, rgba(247,224,183,.5), transparent 62%),
+  radial-gradient(820px 440px at 88% -8%, rgba(128, 176, 220,.42), transparent 62%),
+  radial-gradient(700px 420px at 4% -12%, rgba(228, 214, 190,.5), transparent 62%),
   var(--bg);
   color:var(--body);font:15.5px/1.55 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:var(--green)}
@@ -45,7 +43,7 @@ button,input{font:inherit}
 ::selection{background:var(--mint-2);color:var(--ink)}
 :focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:8px}
 html::-webkit-scrollbar,#thread::-webkit-scrollbar{width:10px;height:10px}
-html::-webkit-scrollbar-thumb{background:rgba(10,22,19,.2);border-radius:999px;border:3px solid transparent;background-clip:content-box}
+html::-webkit-scrollbar-thumb{background:rgba(28, 42, 56,.2);border-radius:999px;border:3px solid transparent;background-clip:content-box}
 html::-webkit-scrollbar-track{background:transparent}
 
 /* ---------- top pill nav ---------- */
@@ -53,14 +51,14 @@ html::-webkit-scrollbar-track{background:transparent}
 @media (max-width:980px){.topwrap{padding:0 16px}}
 @media (max-width:460px){.topwrap{top:8px;padding:0 12px}}
 .topin{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:1132px;margin:0 auto;min-height:56px;padding:7px 8px 7px 16px;padding-top:calc(7px + env(safe-area-inset-top,0px));
-  background:rgba(255,253,249,.76);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
-  border:1px solid rgba(10,22,19,.09);border-radius:999px;box-shadow:0 14px 40px -24px rgba(8,40,35,.45)}
-.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-family:var(--display);font-weight:660;font-size:16px;letter-spacing:-.015em;white-space:nowrap}
+  background:rgba(255, 254, 252,.76);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid rgba(28, 42, 56,.09);border-radius:999px;box-shadow:0 14px 40px -24px rgba(20, 34, 50,.45)}
+.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:-.015em;white-space:nowrap}
 .brand svg{flex:none}
-.demo-pill{font-family:var(--display);font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--green-2);background:var(--mint);border:1px solid var(--mint-2);border-radius:999px;padding:5px 9px;white-space:nowrap}
+.demo-pill{font-family:var(--display);font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--green-2);background:var(--mint);border:1px solid var(--mint-2);border-radius:999px;padding:5px 9px;white-space:nowrap}
 .topnav{margin-left:auto;display:flex;gap:4px;align-items:center}
-.topnav a{text-decoration:none;color:var(--body);font-size:13.5px;font-weight:500;padding:8px 12px;border-radius:999px;white-space:nowrap;transition:background .15s,color .15s}
-.topnav a:hover{background:rgba(10,22,19,.055);color:var(--ink)}
+.topnav a{text-decoration:none;color:var(--body);font-size:13.5px;font-weight:700;padding:8px 12px;border-radius:999px;white-space:nowrap;transition:background .15s,color .15s}
+.topnav a:hover{background:rgba(28, 42, 56,.055);color:var(--ink)}
 #exit-slot{display:flex;align-items:center;margin-left:4px}
 @media (max-width:860px){.topnav{display:none} #exit-slot{margin-left:auto}}
 @media (max-width:460px){.demo-pill{display:none}.topin{padding-left:12px;gap:6px}}
@@ -70,7 +68,7 @@ html::-webkit-scrollbar-track{background:transparent}
 .stage>*{min-width:0}
 .col-left{min-width:0}
 .sitenote{margin:16px 4px 0;font-size:13px;line-height:1.6;color:var(--muted)}
-.sitenote b{color:var(--body);font-weight:600}
+.sitenote b{color:var(--body);font-weight:700}
 .caveat{margin:7px 4px 0;padding:0;font-size:11.5px;color:var(--muted);line-height:1.6}
 .caveat a{color:var(--green);text-decoration:none;border-bottom:1px solid var(--mint-2)}
 @media (max-width:980px){
@@ -81,31 +79,31 @@ html::-webkit-scrollbar-track{background:transparent}
 @media (max-width:480px){.chrome .urlsub{display:none}.chrome .url{margin-left:4px}}
 
 /* ---------- example org site ---------- */
-.site{background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 34px 80px -46px rgba(6,35,30,.45),0 2px 0 rgba(255,255,255,.7) inset}
-.chrome{display:flex;align-items:center;gap:7px;padding:13px 18px;background:rgba(250,248,242,.92);border-bottom:1px solid var(--line-2);font-size:11px;color:var(--muted)}
-.chrome i{width:9px;height:9px;border-radius:50%;background:rgba(10,22,19,.14);display:inline-block}
-.chrome .url{margin-left:8px;background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:5px 10px;font-weight:500;font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chrome .url b{color:var(--ink);font-weight:560}
+.site{background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 34px 80px -46px rgba(18, 32, 48,.45),0 2px 0 rgba(255,255,255,.7) inset}
+.chrome{display:flex;align-items:center;gap:7px;padding:13px 18px;background:rgba(251, 249, 242,.92);border-bottom:1px solid var(--line-2);font-size:11px;color:var(--muted)}
+.chrome i{width:9px;height:9px;border-radius:50%;background:rgba(28, 42, 56,.14);display:inline-block}
+.chrome .url{margin-left:8px;background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:5px 10px;font-weight:700;font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chrome .url b{color:var(--ink);font-weight:700}
 .site .demoline{display:none;font-size:12px;color:var(--muted);padding:12px 18px 0;margin:0}
 @media (max-width:980px){.site .demoline{display:block}}
 .site .bar{display:flex;align-items:center;gap:11px;padding:20px 24px 0}
-.mark{width:36px;height:36px;border-radius:50%;background:linear-gradient(140deg,#12705f,#093f36);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.02em;flex:none;box-shadow:0 6px 14px -8px rgba(6,35,30,.6)}
-.site .org{font-family:var(--display);font-weight:640;color:var(--ink);font-size:14.5px;line-height:1.2}
-.site .org small{display:block;font-weight:500;font-family:var(--sans);color:var(--muted);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
-.site .call{margin-left:auto;background:var(--ink);color:#fff;text-decoration:none;padding:9px 13px;border-radius:999px;font-size:12px;font-weight:560;white-space:nowrap;transition:background .15s}
+.mark{width:36px;height:36px;border-radius:50%;background:linear-gradient(140deg,#3a5170,#22304a);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.02em;flex:none;box-shadow:0 6px 14px -8px rgba(18, 32, 48,.6)}
+.site .org{font-family:var(--display);font-weight:700;color:var(--ink);font-size:14.5px;line-height:1.2}
+.site .org small{display:block;font-weight:700;font-family:var(--sans);color:var(--muted);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
+.site .call{margin-left:auto;background:var(--ink);color:#fff;text-decoration:none;padding:9px 13px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;transition:background .15s}
 .site .call:hover{background:var(--green)}
-.hero{position:relative;padding:28px 24px 24px;background:linear-gradient(180deg,rgba(255,253,249,0),rgba(226,242,235,.35))}
-.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(300px 160px at 92% 0%,rgba(196,247,220,.5),transparent 70%);pointer-events:none}
+.hero{position:relative;padding:28px 24px 24px;background:linear-gradient(180deg,rgba(255, 254, 252,0),rgba(230, 238, 246,.35))}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(300px 160px at 92% 0%,rgba(197, 216, 232,.5),transparent 70%);pointer-events:none}
 .hero>*{position:relative}
-.hero h1{font-family:var(--display);font-weight:630;font-size:clamp(26px,3.1vw,38px);line-height:1.04;letter-spacing:-.04em;color:var(--ink);margin:0 0 12px;max-width:16ch}
+.hero h1{font-family:var(--display);font-weight:700;font-size:clamp(26px,3vw,36px);line-height:1.12;letter-spacing:-.015em;color:var(--ink);margin:0 0 12px;max-width:18ch}
 .hero h1 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.015em;color:var(--green)}
 .hero p{margin:0 0 16px;max-width:46ch;font-size:14px;line-height:1.6;color:var(--body)}
-.hero .free{display:inline-block;font-size:11.5px;font-weight:560;color:var(--green-2);background:var(--mint);border:1px solid var(--mint-2);border-radius:999px;padding:6px 11px}
+.hero .free{display:inline-block;font-size:11.5px;font-weight:700;color:var(--green-2);background:var(--mint);border:1px solid var(--mint-2);border-radius:999px;padding:6px 11px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:4px 24px 24px}
 @media (max-width:520px){.cards{grid-template-columns:1fr}}
 .card{border:1px solid var(--line-2);border-radius:15px;padding:13px 14px;background:#fff;transition:border-color .15s,transform .15s,box-shadow .15s}
-.card:hover{border-color:var(--mint-2);transform:translateY(-1px);box-shadow:0 14px 24px -20px rgba(6,35,30,.35)}
-.card b{display:block;color:var(--ink);font-family:var(--display);font-size:13.5px;margin-bottom:2px;font-weight:620;letter-spacing:-.01em}
+.card:hover{border-color:var(--mint-2);transform:translateY(-1px);box-shadow:0 14px 24px -20px rgba(18, 32, 48,.35)}
+.card b{display:block;color:var(--ink);font-family:var(--display);font-size:13.5px;margin-bottom:2px;font-weight:700;letter-spacing:-.01em}
 .card{transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .2s,box-shadow .25s}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 .card span{font-size:12.5px;color:var(--muted);line-height:1.45}
@@ -119,38 +117,40 @@ html::-webkit-scrollbar-track{background:transparent}
 /* ---------- assistant column ---------- */
 aside.side{display:flex;flex-direction:column;gap:10px}
 .side-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:2px 4px 0}
-.side-head h2{margin:0;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.side-head h2{margin:0;font-family:var(--display);font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 #status{font-size:11.5px;color:var(--muted)}
 /* proof / session */
 .proof{margin-top:4px}
-.proof>summary{display:flex;align-items:center;min-height:46px;cursor:pointer;font-size:12.5px;font-weight:560;line-height:1.4;color:var(--ink);list-style:none;padding:0 16px;background:rgba(255,253,249,.72);border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(8px);gap:6px}
+.proof>summary{display:flex;align-items:center;min-height:46px;cursor:pointer;font-size:12.5px;font-weight:700;line-height:1.4;color:var(--ink);list-style:none;padding:0 16px;background:rgba(255, 254, 252,.72);border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(8px);gap:6px}
 .proof>summary::-webkit-details-marker{display:none}
 .proof>summary::after{content:"";flex:none;width:6px;height:6px;margin-left:2px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
 .proof[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
-.proof[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent;background:rgba(255,253,249,.9)}
+.proof[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent;background:rgba(255, 254, 252,.9)}
 .proof>summary .side-status{margin-left:auto;padding-left:10px;font:400 11.5px/1.4 var(--sans);letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%;min-width:0;display:block;flex:none}
-.proof h2{font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:14px 4px 0}
+.proof h2{font-family:var(--display);font-size:10.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:14px 4px 0}
 .proof .panel{margin-top:7px;box-shadow:none;border-radius:18px}
 .proof[open]>summary+.panel{margin-top:0;border-top-left-radius:0;border-top-right-radius:0;border-top:0}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;padding:14px 15px;font-size:12px;margin:0}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;word-break:break-all;overflow-wrap:anywhere}
-.ok{color:var(--ok);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
 .proof .note{padding:0 15px 14px;margin:0;font-size:11.5px;color:var(--muted);line-height:1.55}
 #sources{padding:12px 15px;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.45}
-.src{color:var(--green);text-decoration:none;border-bottom:1px dotted #b9c9c6;word-break:break-word}
+.src{color:var(--green);text-decoration:none;border-bottom:1px dotted #b6c4d2;word-break:break-word}
 .src:hover{color:var(--green-2)}
 .muted{color:var(--muted);font-size:12px}
 .proof .foot{font-size:11px;color:var(--muted);padding:0 4px 4px;line-height:1.6;margin:10px 0 0}
 @media (max-width:640px){#exit-site .exit-kbd{display:none}}
 </style>
+<link rel="preload" href="/fonts/lato-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/lato-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
 
 <div class="topwrap">
   <header class="topin">
     <a class="brand" href="https://cipherline.grahamwork.workers.dev/" aria-label="Cipherline">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6.5" fill="#0c5a4e"/><path d="M7.6 12.2a4.4 4.4 0 1 1 1.5 3.3" stroke="#eaf4f1" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="#eaf4f1"/></svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6.5" fill="#2e3f5c"/><path d="M7.6 12.2a4.4 4.4 0 1 1 1.5 3.3" stroke="#e8eff6" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="#e8eff6"/></svg>
       Cipherline
     </a>
     <span class="demo-pill">Live demo</span>
@@ -158,7 +158,7 @@ aside.side{display:flex;flex-direction:column;gap:10px}
       <a href="https://cipherline.grahamwork.workers.dev/">Why Cipherline</a>
       <a href="https://github.com/ty-graham/cipherline">Source</a>
     </nav>
-    <span id="exit-slot"><button id="exit-site" type="button" title="Quick exit (Esc): clears this session and leaves the site" aria-label="Quick exit. Clears this session and leaves the site." style="background:#b3261e;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:0 15px;font-family:Inter,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,sans-serif;font-weight:560;font-size:13px;letter-spacing:.005em;cursor:pointer;box-shadow:0 10px 22px -14px rgba(120,24,16,.75),inset 0 1px 0 rgba(255,255,255,.18);min-height:44px">Exit site<span class="exit-kbd" style="margin-left:7px;font-size:10px;font-weight:600;line-height:1;letter-spacing:.03em;background:rgba(0,0,0,.32);border-radius:5px;padding:3px 5px;vertical-align:1px">Esc</span></button></span>
+    <span id="exit-slot"><button id="exit-site" type="button" title="Quick exit (Esc): clears this session and leaves the site" aria-label="Leave the demo. Clears this session and leaves the site." style="background:#356e9f;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:0 15px;font-family:'Lato',-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,sans-serif;font-weight:700;font-size:13px;letter-spacing:.005em;cursor:pointer;box-shadow:0 10px 22px -14px rgba(30, 50, 75,.75),inset 0 1px 0 rgba(255,255,255,.18);min-height:44px">Leave demo<span class="exit-kbd" style="margin-left:7px;font-size:10px;font-weight:700;line-height:1;letter-spacing:.03em;background:rgba(0,0,0,.32);border-radius:5px;padding:3px 5px;vertical-align:1px">Esc</span></button></span>
   </header>
 </div>
 
@@ -192,7 +192,7 @@ aside.side{display:flex;flex-direction:column;gap:10px}
   <aside class="side">
     <div id="cipherline-widget"></div>
 
-    <details id="proof" class="proof">
+    <details id="proof" class="proof" open>
       <summary>Session &amp; sources <span id="status" class="side-status"></span></summary>
 
       <div class="panel">
@@ -203,10 +203,10 @@ aside.side{display:flex;flex-direction:column;gap:10px}
           <dt>Model</dt><dd id="model">e2ee-glm-5-3-flash</dd>
           <dt>Ciphertext</dt><dd id="cipherbytes">…</dd>
         </dl>
-        <p class="note">Key generated in this tab, held in memory, never sent to a server. Enclave attestation verified against a fresh nonce before the first question.</p>
+        <p class="note">Key generated in this tab, held in memory, never sent to a server. The enclave report is checked in this tab: signer and fresh nonce bound before the first question.</p>
       </div>
 
-      <h2>Retrieved from</h2>
+      <h2>Retrieved passages</h2>
       <div class="panel"><div id="sources"><span class="muted">nothing asked yet</span></div></div>
 
       <p class="foot">What is <em>not</em> encrypted: the passage lookup runs in your browser over a downloaded copy of the site, so the question never leaves the tab in clear. Tool calls and search would be the exception; this demo uses neither. Channel: secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM.</p>

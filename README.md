@@ -100,7 +100,7 @@ wrangler secret put VENICE_API_KEY --name cipherline-demo
 cd site && wrangler deploy     # worker name: cipherline
 ```
 
-Fonts (Inter, Inter Tight, Instrument Serif) are self-hosted in `static/fonts/` and `site/public/fonts/` under the SIL Open Font License 1.1; see `LICENSE.txt` in each folder. The social preview card is generated from `site/public/og.html` and committed as `og.png` at each asset root.
+Font (Lato: 400, 700, 900 and 400 italic) is self-hosted in `static/fonts/` and `site/public/fonts/` under the SIL Open Font License 1.1; see `LICENSE.txt` in each folder. The social preview card is generated from `site/public/og.html` and committed as `og.png` at each asset root.
 
 The app Worker serves `static/` and exposes the same `/api/attest`, `/api/ask`, `/api/session` and `/api/stats` routes; `VENICE_API_KEY` is a Worker secret, never in the page. Set `MODEL` as a var in the Worker config to change the default model. The landing page is a static Worker with no API. Point a custom domain at it first, and `demo.<domain>` at the app Worker when a domain is available.
 
@@ -130,18 +130,18 @@ The general knowledge base in `static/base.json` ships with the widget. It is a 
 Also change the parts that are specific to the demo:
 
 - The crisis line defaults to the National Domestic Violence Hotline (`1-800-799-7233`) and should be set per page with `data-hotline`; it appears in the system prompt and fallback text. Set `data-locale` (for example `data-locale="northwest Connecticut"`) so the model introduces the organization as serving that area; otherwise the prompt stays generic.
-- Quick exit (button in the panel header plus the Escape key) wipes the tab's storage and navigates to `data-exit` (default `https://www.google.com/`).
+- Quick exit (button in the panel header plus the Escape key) drops the widget's own tab state and navigates to `data-exit` (default `https://www.google.com/`).
 - `static/index.html` (and `static/embed.html`) contain a mock org page for the demo, with its own copy, styles and crisis number. Replace the text and contact details with yours.
 - Check the synonym table in `src/widget.js` (`SYN`); it was tuned for the demo site's vocabulary and may need terms from your services.
 
 ## Safety checklist for self-hosters
 
-- **Quick exit is always on.** The widget adds an "Exit site" button (top right) and answers the Escape key. It aborts any streaming request, wipes the transcript and sources from the page, drops the in-memory keys and corpus, clears localStorage, sessionStorage and cookies for the origin, asks the Cache API to delete caches, and then `location.replace()`s to google.com, so the page does not stay in the tab's back button. In launcher mode the sheet header carries an Exit pill and the Escape key exits from anywhere. Change `EXIT_URL` in `src/widget.js` (or pass `data-exit`) if you want a different landing page. It cannot clear history entries earlier than your page, nor what the browser itself keeps outside the page (autofill, screenshots, downloads).
+- **Quick exit is always on.** The widget adds an "Exit" button (panel header) and answers the Escape key. It aborts any streaming request, wipes the transcript and sources from the page, drops the in-memory keys and corpus, removes `cl_attest` from sessionStorage, deletes Cache API entries named `cl-*`, and then `location.replace()`s to google.com, so the page does not stay in the tab's back button. Host cookies, host localStorage and host caches are left alone; add `data-clear="all"` to the script tag for the old full-origin wipe. In launcher mode the sheet header carries an Exit pill and the Escape key exits from anywhere. Change `EXIT_URL` in `src/widget.js` (or pass `data-exit`) if you want a different landing page. It cannot clear history entries earlier than your page, nor what the browser itself keeps outside the page (autofill, screenshots, downloads).
 - Serve the widget over HTTPS only. Do not expose the relay over plain HTTP on the public internet.
 - Never commit keys. Keep `VENICE_API_KEY` in the environment or a `.env` that is gitignored and readable only by the service user. Rotate it if a host or backup leaks.
 - Do not log request bodies. Keep the relay's no-body-logging behavior if you modify it; debug logging of `/api/ask` payloads captures visitor questions.
 - Restrict or remove `/api/stats`. It exposes session and question counts to anyone who can reach the relay; put it behind a private path or delete the route if you do not need it.
-- Verify attestation in the browser. The widget fetches `/api/attest` with a fresh nonce and checks the verified flag, nonce and signing key before asking anything. Do not weaken or skip those checks.
+- Verify attestation in the browser. The widget fetches `/api/attest` with a fresh nonce and checks the verified flag, nonce, signing key, and that `server_verification.tdx.reportData` binds the signing address and the nonce (40 hex address, 24 hex padding, 64 hex nonce) before asking anything. Two hex comparisons; do not weaken or skip them.
 - Keep the corpus current. Re-crawl and rebuild when hours, services or eligibility change. Stale text produces confidently stale answers.
 - Review what you crawl and drop in `org/`. The corpus is served publicly from `static/corpus.json` and `static/org/`. Do not include internal pages, staff notes, client stories or anything not meant for visitors.
 
@@ -153,4 +153,4 @@ The code in this repository is licensed under Apache-2.0; see `LICENSE`. The Cip
 
 See `SECURITY.md` for the threat model, what the relay can and cannot see, and how to report a problem privately.
 
-Worker environment variables (demo/relay): `ALLOWED_ORIGINS` (comma-separated origins allowed to call `/api/*`; leave unset for any origin, which is what self-hosters want), `RATE_LIMIT` (asks per IP per 10 minutes, default 30), `ATTEST_LIMIT` (attest calls per IP per 10 minutes, default 60), `MAX_TOKENS` (completion cap, default 450). The limiter uses the colo Cache API (shared across isolates in that colo, not atomic) with an in-memory fallback; pair it with a Cloudflare Rate Limiting rule for a hard global edge limit. `/api/ask` also validates message shape/length/keys and caps completion `max_tokens`.
+Worker environment variables (demo/relay): `ALLOWED_ORIGINS` (comma-separated origins allowed to call `/api/*`; leave unset for any origin, which is what self-hosters want), `RATE_LIMIT` (asks per IP per 10 minutes, default 30), `ATTEST_LIMIT` (attest calls per IP per 10 minutes, default 60), `MAX_TOKENS` (completion cap, default 450), `DAILY_CAP` (asks per day across all IPs, default 5000). The limiter uses the colo Cache API (shared across isolates in that colo, not atomic) with an in-memory fallback; pair it with a Cloudflare Rate Limiting rule for a hard global edge limit. `/api/ask` also validates message shape/length/keys and caps completion `max_tokens`.

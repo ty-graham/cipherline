@@ -10,6 +10,8 @@
     "run_worker_first": true
   },
   "vars": {
-    "ALLOWED_ORIGINS": "https://cipherline-demo.grahamwork.workers.dev,https://cipherline.grahamwork.workers.dev"
+    "ALLOWED_ORIGINS": "https://cipherline-demo.grahamwork.workers.dev,https://cipherline.grahamwork.workers.dev",
+    "RATE_LIMIT": "60",
+    "DAILY_CAP": "5000"
   }
 }

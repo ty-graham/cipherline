@@ -6,6 +6,7 @@
 //   RATE_LIMIT       /api/ask requests per IP per 10 minutes (default 30)
 //   ATTEST_LIMIT     /api/attest requests per IP per 10 minutes (default 60)
 //   MAX_TOKENS       cap on the upstream completion (default 450)
+//   DAILY_CAP        /api/ask requests per day across all IPs (default 5000)
 // Rate counts use the colo Cache API (shared across isolates in that colo,
 // not atomic) and fall back to memory. Add a Cloudflare Rate Limiting rule
 // for a hard global edge limit.
@@ -87,6 +88,22 @@ async function rateLimit(key, limit) {
   return { ok: e.count <= limit, retry_s: Math.max(1, Math.ceil((e.reset - now) / 1000)), remaining: Math.max(0, limit - e.count) };
 }
 
+// Demo-wide daily ceiling so an IP-hopping run cannot drain the credits.
+async function underDailyCap(env) {
+  const cap = Number(env.DAILY_CAP || 5000);
+  if (!(typeof caches !== 'undefined' && caches.default)) return true;
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    const ck = `https://rate-limit.cipherline.internal/day/${day}`;
+    const prev = await caches.default.match(ck);
+    const count = (prev ? Number(await prev.text()) || 0 : 0) + 1;
+    await caches.default.put(ck, new Response(String(count), { headers: { 'content-type': 'text/plain', 'cache-control': 'max-age=93600' } }));
+    return count <= cap;
+  } catch {
+    return true;
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -143,6 +160,7 @@ async function handle(request, env) {
   if (url.pathname === '/api/ask' && request.method === 'POST') {
     const rl = await rateLimit(await rateKey(ip, env, 'ask'), Number(env.RATE_LIMIT || 30));
     if (!rl.ok) return json({ error: 'rate limited' }, 429, { 'retry-after': String(rl.retry_s), 'x-ratelimit-remaining': '0' });
+    if (!(await underDailyCap(env))) return json({ error: 'daily cap reached' }, 429, { 'retry-after': '3600' });
 
     let body;
     try { body = await request.json(); } catch { return json({ error: 'invalid json' }, 400); }
@@ -186,5 +204,10 @@ async function handle(request, env) {
   headers.set('x-content-type-options', 'nosniff');
   headers.set('referrer-policy', 'no-referrer');
   headers.set('permissions-policy', 'geolocation=(), camera=(), microphone=()');
+  headers.set('strict-transport-security', 'max-age=31536000');
+  if ((res.headers.get('content-type') || '').includes('text/html')) {
+    headers.set('content-security-policy',
+      "default-src 'self'; script-src 'self' 'sha256-E2A1cqVSa1pTfRMiXwNsa/pCrKyd1wcswlyUE0KTSRc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'");
+  }
   return new Response(res.body, { status: res.status, headers });
 }
