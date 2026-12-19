@@ -424,12 +424,14 @@ async function ask(q, searchQ) {
       });
       if (r.ok) break;
       if (r.status === 429 && attempt === 0) {
-        const ra = Math.min(15, Math.max(1, Number(r.headers.get('retry-after')) || 4));
-        body.textContent = `Busy right now. Trying again in ${ra}s.`;
-        await new Promise((res) => setTimeout(res, ra * 1000 + 200));
-        body.textContent = '';
-        attempt++;
-        continue;
+        const wait = Number(r.headers.get('retry-after')) || 4;
+        if (wait <= 20) {
+          body.textContent = `Busy right now. Trying again in ${Math.ceil(wait)}s.`;
+          await new Promise((res) => setTimeout(res, wait * 1000 + 200));
+          body.textContent = '';
+          attempt++;
+          continue;
+        }
       }
       throw new Error(r.status === 429 ? 'busy' : `upstream ${r.status}`);
     }
