@@ -1,0 +1,24 @@
+{
+  "name": "privatelantern-demo",
+  "main": "worker/edge.js",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "none",
+    "run_worker_first": true
+  },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://privatelantern.com,https://www.privatelantern.com,https://demo.privatelantern.com,https://aldergrove.privatelantern.com,https://tylergraham.com",
+    "RATE_LIMIT": "60",
+    "DAILY_CAP": "12000"
+  },
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "demo.privatelantern.com",
+      "custom_domain": true
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+Lato — SIL Open Font License 1.1 — https://www.latofonts.com/
+Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic (team@latofonts.com) with Reserved Font Name "Lato".
+
+Files: lato-400-latin.woff2, lato-700-latin.woff2, lato-900-latin.woff2, lato-400-italic-latin.woff2 (latin subset).
+Full license text in OFL-Lato.txt.

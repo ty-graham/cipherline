@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PrivateLantern: live demo · private site assistant</title>
+<meta name="description" content="Ask a domestic-violence program's website a question. PrivateLantern answers from the program's own pages, encrypted in your browser to a Venice attested enclave, and stores nothing.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F2F5F2">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PrivateLantern: live demo · private site assistant">
+<meta property="og:description" content="Ask a domestic-violence program’s site a question: answers from its own pages, encrypted in your browser to a Venice attested enclave, never stored.">
+<meta property="og:url" content="https://demo.privatelantern.com/">
+<meta property="og:image" content="https://demo.privatelantern.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='5' fill='%231B2723'/%3E%3Cpath d='M7.6 12.2a4.4 4.4 0 1 1 1.5 3.3' stroke='%23F2F5F2' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='12' cy='12' r='1.6' fill='%23F2F5F2'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/lato-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/lato-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Lato';src:url('/fonts/lato-400-latin.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Lato';src:url('/fonts/lato-700-latin.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Lato';src:url('/fonts/lato-900-latin.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:'Lato';src:url('/fonts/lato-400-italic-latin.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+
+/* Alder Grove: warm-neutral, one humanist sans. PrivateLantern's own ink, amber and
+   Archivo live only inside the widget panel that opens from this page. */
+:root{
+  --ag-paper:#F2F5F2; --ag-surface:#FFFDFB; --ag-ink:#1B2723;
+  --ag-body:#33443D; --ag-muted:#465450; --ag-accent:#2F5D50; --ag-accent-2:#23463C;
+  --ag-rule:rgba(27,39,35,.16); --ag-rule-2:rgba(27,39,35,.08); --ag-wash:#E8EFEA;
+  --r:4px; --r-pill:999px;
+  --ok:#1D6B4F; --bad:#8B2E2E;
+  --sans:'Lato',system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:96px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;min-height:100vh;background:var(--ag-paper);color:var(--ag-body);font:17px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--ag-accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--ag-accent);outline-offset:3px;border-radius:2px}
+::selection{background:var(--ag-wash);color:var(--ag-ink)}
+.skip{position:absolute;left:-9999px;top:0;z-index:100;background:var(--ag-ink);color:var(--ag-paper);padding:14px 18px;font-weight:700;font-size:15px;line-height:1.2;text-decoration:underline}
+.skip:focus{left:0}
+#main:focus{outline:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- PrivateLantern demo band: names the demo and links home ---------- */
+.demobar{background:var(--ag-ink);color:var(--ag-paper);font-size:13.5px;line-height:1.4}
+.demoin{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center;padding:8px 24px}
+.demoin b{font-weight:700}
+.demoin a{color:var(--ag-paper);font-weight:700;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:36px;margin-left:auto}
+@media (max-width:640px){.demoin{padding:8px 16px;font-size:13px}.demoin a{margin-left:0}}
+
+/* ---------- Alder Grove top bar: phone largest, always-visible quick exit ---------- */
+.top{position:sticky;top:0;z-index:60;background:var(--ag-surface);border-bottom:1px solid var(--ag-rule)}
+.topin{max-width:1180px;margin:0 auto;display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;padding:10px 24px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--ag-ink);font-weight:700;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.brand .mark{width:34px;height:34px;border-radius:var(--r);background:var(--ag-ink);color:var(--ag-paper);display:grid;place-items:center;font-weight:900;font-size:12px;letter-spacing:.02em;flex:none}
+.contact{display:flex;align-items:center;gap:14px;min-width:0}
+.ph{font-weight:900;font-size:clamp(19px,2.1vw,26px);line-height:1;color:var(--ag-ink);letter-spacing:-.01em;white-space:nowrap}
+.ph small{display:block;font-weight:400;font-size:11.5px;color:var(--ag-muted);letter-spacing:.02em;margin-top:4px}
+.topactions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+.call,.ask,.leave{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:var(--r);font-weight:700;font-size:14.5px;line-height:1;white-space:nowrap;text-decoration:none;cursor:pointer}
+.call{background:var(--ag-accent);color:var(--ag-paper);border:1px solid var(--ag-accent)}
+.call:hover{background:var(--ag-accent-2)}
+.ask{background:var(--ag-ink);color:var(--ag-paper);border:1px solid var(--ag-ink);font-size:15px;min-height:48px;padding:0 20px;gap:8px}
+.leave{background:transparent;color:var(--ag-ink);border:1px solid var(--ag-ink);font-size:14px}
+.ask:hover{background:var(--ag-accent);border-color:var(--ag-accent);color:var(--ag-paper)}
+.leave:hover{background:var(--ag-wash)}
+@media (max-width:900px){
+  .topin{padding:8px 16px;gap:8px 12px}
+  .topactions{margin-left:0;width:100%}
+  .contact{gap:10px}
+}
+@media (max-width:460px){.ph{font-size:19px}.call,.ask,.leave{padding:0 12px;font-size:14px}}
+
+/* ---------- stage ---------- */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.9fr);gap:26px;max-width:1180px;margin:0 auto;padding:24px 24px calc(46px + env(safe-area-inset-bottom,0px));align-items:start}
+.stage>*{min-width:0}
+@media (max-width:980px){.stage{grid-template-columns:minmax(0,1fr);gap:20px;padding:18px 16px calc(40px + env(safe-area-inset-bottom,0px))}}
+
+/* the Alder Grove site */
+.site{background:var(--ag-surface);border:1px solid var(--ag-rule);border-radius:6px;overflow:hidden}
+.chrome{display:flex;align-items:center;gap:6px;padding:11px 16px;border-bottom:1px solid var(--ag-rule-2);font:500 12px/1.4 var(--mono);color:var(--ag-muted)}
+.chrome b{color:var(--ag-ink);font-weight:600}
+.chrome span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero{padding:26px 22px 18px}
+.hero h1{margin:0 0 12px;font-weight:900;font-size:clamp(26px,3.2vw,38px);line-height:1.12;letter-spacing:-.015em;color:var(--ag-ink);max-width:22ch;text-wrap:balance}
+.hero h1 em{font-style:italic;font-weight:700;color:var(--ag-accent)}
+.hero p{margin:0 0 14px;max-width:52ch;font-size:17px;line-height:1.6;color:var(--ag-body)}
+.free{display:inline-flex;align-items:center;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--ag-accent-2);background:var(--ag-wash);border:1px solid var(--ag-rule);border-radius:var(--r-pill);padding:7px 12px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 22px 22px}
+.card{border:1px solid var(--ag-rule);border-top:2px solid var(--ag-accent);border-radius:var(--r);padding:14px 15px;background:var(--ag-surface)}
+.card b{display:block;color:var(--ag-ink);font-size:15px;margin-bottom:3px;font-weight:700}
+.card span{font-size:14.5px;color:var(--ag-body);line-height:1.5}
+.safe{margin:0 22px 24px;padding:14px 18px;border-left:3px solid var(--ag-accent);background:var(--ag-wash);border-radius:0 var(--r) var(--r) 0}
+.safe h2{margin:0 0 5px;font-size:15.5px;font-weight:700;color:var(--ag-ink)}
+.safe p{margin:0;font-size:14.5px;line-height:1.55;color:var(--ag-body)}
+@media (max-width:560px){
+  .hero{padding:20px 16px 14px}
+  .cards{grid-template-columns:1fr;padding:4px 16px 18px}
+  .safe{margin:0 16px 18px}
+}
+.sitenote{margin:16px 2px 0;font-size:15px;line-height:1.6;color:var(--ag-body);max-width:70ch}
+.wiped{margin:14px 2px 0;padding:13px 16px;border-left:3px solid var(--ag-ink);background:var(--ag-wash);border-radius:0 var(--r) var(--r) 0;font-size:15px;line-height:1.55;color:var(--ag-ink);max-width:76ch}
+.wiped b{color:var(--ag-ink)}
+.sitenote b{color:var(--ag-ink)}
+.caveat{margin:8px 2px 0;font-size:13.5px;line-height:1.6;color:var(--ag-muted);max-width:78ch}
+.demolinks{display:flex;flex-wrap:wrap;gap:0 22px;margin:8px 2px 0;font-size:14px}
+.demolinks a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+
+/* ---------- the panel: PrivateLantern lives here ---------- */
+aside.side{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--ag-surface);border:1px solid var(--ag-rule);border-radius:6px}
+.embed{padding:16px 18px}
+.embed h2{margin:0 0 10px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ag-muted)}
+.embed pre{margin:0;padding:11px 12px;background:var(--ag-paper);border:1px solid var(--ag-rule-2);border-radius:var(--r);overflow-x:auto;font:600 12px/1.55 var(--mono);color:var(--ag-ink);white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}
+.embed p{margin:10px 0 0;font-size:13px;line-height:1.55;color:var(--ag-muted)}
+details.proof{border:1px solid var(--ag-rule);border-radius:6px;background:var(--ag-surface);overflow:hidden}
+.proof>summary{display:flex;align-items:center;gap:8px;min-height:50px;cursor:pointer;font-size:14px;font-weight:700;line-height:1.4;color:var(--ag-ink);list-style:none;padding:8px 16px}
+.proof>summary::-webkit-details-marker{display:none}
+.proof>summary::after{content:"";flex:none;width:7px;height:7px;margin-left:2px;border-right:1.5px solid var(--ag-muted);border-bottom:1.5px solid var(--ag-muted);transform:rotate(45deg) translateY(-2px)}
+.proof[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
+.proof>summary .side-status{margin-left:auto;font-size:12px;font-weight:400;letter-spacing:0;color:var(--ag-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%;min-width:0}
+.proof .panel{border:0;border-top:1px solid var(--ag-rule-2);border-radius:0}
+.proof h2{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ag-muted);margin:14px 16px 0}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;padding:14px 16px;margin:0;font-size:13px}
+.kv dt{color:var(--ag-muted)}
+.kv dd{margin:0;color:var(--ag-ink);font-family:var(--mono);font-size:12px;word-break:break-all;overflow-wrap:anywhere}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.note{padding:0 16px 14px;margin:0;font-size:13px;color:var(--ag-muted);line-height:1.55}
+#sources{padding:12px 16px;display:flex;flex-direction:column;gap:7px;font-size:13px;line-height:1.45}
+.srcrow{display:flex;flex-direction:column;gap:1px}
+.srct{color:var(--ag-ink);word-break:break-word}
+.srcu{font-family:var(--mono);font-size:11px;color:var(--ag-muted);word-break:break-word}
+.muted{color:var(--ag-muted);font-size:13px}
+.foot{font-size:12.5px;color:var(--ag-muted);padding:0 16px 14px;line-height:1.6;margin:6px 0 0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="demobar">
+  <div class="demoin">
+    <span><b>PrivateLantern</b> · live demo on a fictional program’s site</span>
+    <a href="https://privatelantern.com/">privatelantern.com <span aria-hidden="true">→</span></a>
+  </div>
+</div>
+
+<header class="top">
+  <div class="topin">
+    <a class="brand" href="/" aria-label="Alder Grove home"><span class="mark" aria-hidden="true">AG</span>Alder Grove</a>
+    <div class="contact">
+      <span class="ph">(860) 555-0140<small>24/7 · free · confidential</small></span>
+      <a class="call" href="tel:8605550140">Call now</a>
+    </div>
+    <div class="topactions">
+      <button id="open-chat" class="ask" type="button">Ask the demo <span aria-hidden="true">→</span></button>
+      <button id="leave-site" class="leave" type="button">Leave this site quickly</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="stage">
+
+  <div class="col-left">
+    <div class="site">
+      <div class="chrome"><b>aldergrove.privatelantern.com</b><span>· example organization site</span></div>
+      <section class="hero">
+        <h1>Safety, shelter and support, <em>free, confidential, 24/7.</em></h1>
+        <p>Crisis and support services for survivors of domestic and sexual violence across the Alder Valley.</p>
+        <span class="free">All services free and confidential</span>
+      </section>
+      <div class="cards">
+        <div class="card"><b>24-hour crisis line</b><span>An advocate answers, day or night.</span></div>
+        <div class="card"><b>Emergency shelter</b><span>Safe housing when staying home isn't safe.</span></div>
+        <div class="card"><b>Counseling &amp; advocacy</b><span>Court help and one-to-one support.</span></div>
+        <div class="card"><b>Technology safety</b><span>Stalkerware, location, account access.</span></div>
+      </div>
+      <section class="safe" aria-labelledby="safe-h">
+        <h2 id="safe-h">How to leave this site safely</h2>
+        <p>Use the “Leave this site quickly” button at the top of any page, or press Escape. If you share a device, clear your browser history after visiting.</p>
+      </section>
+    </div>
+    <p class="sitenote"><b>One script tag.</b> This is Alder Grove’s site, aldergrove.privatelantern.com, with PrivateLantern added. Alder Grove is a fictional example program. Click <b>Ask the demo</b> in the top bar or the chat button at the bottom right: answers come from its own pages, are encrypted in this tab to a Venice attested enclave, and are never stored. <b>This is Alder Grove’s site. The panel is ours.</b></p>
+    <p class="wiped"><b>Exit wipes it.</b> Click <b>Exit</b> in the chat and the conversation is gone: transcript, session keys and the enclave check are cleared from this tab. Nothing of what you asked was written to a cookie, localStorage or a server log, so a standard browser is left with no trace. The one thing a page cannot cover is outside it: someone recording your screen, or monitoring software already on the device.</p>
+    <p class="caveat">Demo built from 26 example pages written for this demo, 18 Dec 2026. Informational only, not legal advice. In danger now? Call 911. Widget, relay, signed KB builder and verifier are open source (Apache-2.0): <a href="https://github.com/ty-graham/privatelantern">ty-graham/privatelantern</a>.</p>
+    <nav class="demolinks" aria-label="PrivateLantern demo links">
+      <a href="https://privatelantern.com/">Why PrivateLantern</a>
+      <a href="/verify">Verify this release</a>
+      <a href="https://github.com/ty-graham/privatelantern">Source (Apache-2.0)</a>
+    </nav>
+  </div>
+
+  <aside class="side" aria-label="PrivateLantern panel: the live demo installer and session proof">
+    <section class="embed" aria-label="Install snippet">
+      <h2>The whole install</h2>
+      <pre><code>&lt;script src="https://demo.privatelantern.com/c/aldergrove.js" async&gt;&lt;/script&gt;</code></pre>
+      <p>The same line runs on aldergrove.privatelantern.com and on this page. One script tag, no layout changes: it mounts the sandboxed button at the bottom right and reads settings from the signed profile.</p>
+    </section>
+
+    <details id="proof" class="proof" open>
+      <summary>Session <span id="status" class="side-status"></span></summary>
+
+      <div class="panel">
+        <dl class="kv">
+          <dt>Key</dt><dd id="keyfp">…</dd>
+          <dt>Enclave</dt><dd><span id="attstate">checking</span></dd>
+          <dt>Signer</dt><dd id="attaddr">…</dd>
+          <dt>Model</dt><dd id="model">e2ee-glm-5-3-flash</dd>
+          <dt>Knowledge base</dt><dd id="kbinfo">checking</dd>
+          <dt>Ciphertext</dt><dd id="cipherbytes">…</dd>
+        </dl>
+        <p class="note">Key generated in this tab, held in memory, never sent to a server. The enclave report is relay-attested; the signer key and fresh nonce binding are re-checked here before the first question. The signed release manifest and every dataset hash are checked before indexing.</p>
+      </div>
+
+      <h2>Sources</h2>
+      <div class="panel"><p class="note">Source rows stay inside the chat panel, so this host page does not learn what you asked about.</p></div>
+
+      <p class="foot">What is <em>not</em> encrypted: the passage lookup runs in your browser over a downloaded copy of the site, so the question never leaves the tab in clear. Tool calls and search would be the exception; this demo uses neither. Channel: secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM.</p>
+    </details>
+  </aside>
+
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  function leave(){ try { window.location.replace('https://www.google.com/'); } catch(e){} }
+  const leaveBtn = $('leave-site');
+  if (leaveBtn) leaveBtn.addEventListener('click', leave);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) leave(); });
+  const openChat = $('open-chat');
+  if (openChat) openChat.addEventListener('click', () => { if (window.PrivateLantern) window.PrivateLantern.open(); });
+  window.addEventListener('privatelantern:status', (e) => { const n = $('status'); const k = $('kbinfo'); if (n) n.textContent = e.detail.site + ' passages · ' + e.detail.base + ' general topics' + (e.detail.release ? ' · KB r' + e.detail.release : ''); if (k && e.detail.release) k.textContent = 'r' + e.detail.release + ' · signed ' + String(e.detail.built_at || '').slice(0, 10); });
+  window.addEventListener('privatelantern:session', (e) => {
+    const d = e.detail || {}; const n = $('attstate'), k = $('keyfp'), a = $('attaddr');
+    if (d.state === 'verifying') { if (n) { n.textContent = 'verifying…'; n.className = ''; } }
+    else if (d.state === 'verified') { if (n) { n.textContent = 'verified'; n.className = 'ok'; } if (k) k.textContent = d.keyfp; if (a) a.textContent = d.address; }
+    else if (d.state === 'error') { if (n) { n.textContent = d.message; n.className = 'bad'; } }
+    else if (d.state === 'idle') { if (n) { n.textContent = 'cleared'; n.className = ''; } if (k) k.textContent = '…'; if (a) a.textContent = '…'; }
+  });
+  window.addEventListener('privatelantern:bytes', (e) => { const n = $('cipherbytes'); if (n) n.textContent = Math.round((e.detail || 0) / 1024) + ' KB'; });
+  fetch('/api/stats').then((r) => r.ok ? r.json() : null).then((d) => { const n = $('model'); if (n && d && d.model) n.textContent = d.model; }).catch(() => {});
+})();
+</script>
+<script src="https://demo.privatelantern.com/c/aldergrove.js" async></script>
+</body>
+</html>

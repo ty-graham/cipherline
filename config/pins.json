@@ -1,0 +1,9 @@
+{
+  "e2ee-glm-5-3-flash": {
+    "signing_address": "0x3b753b4406613c5e70ae640508632b600424fa0c",
+    "model_name": "z-ai/glm-5.3-flash",
+    "tee": "intel-tdx",
+    "provider": "near-ai",
+    "pinned_at": "2026-12-20"
+  }
+}

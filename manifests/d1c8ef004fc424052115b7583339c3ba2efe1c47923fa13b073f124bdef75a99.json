@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "release": 4,
+  "built_at": "2026-12-20T22:02:51.526Z",
+  "prev": "ce7e9b81af21a045bfb2fe23de952e0978f854a8fe2599c4eca3ee9f552825cf",
+  "edge": "https://cipherline-demo.grahamwork.workers.dev",
+  "datasets": [
+    {
+      "id": "directory",
+      "path": "/d/fe93e54ec34cc7f6d0831eec4282fd5d18794e3a175a5665385e6ef428853967.json",
+      "sha256": "fe93e54ec34cc7f6d0831eec4282fd5d18794e3a175a5665385e6ef428853967",
+      "entries": 2893,
+      "built_at": "2026-12-20T22:02:51.526Z",
+      "title": "U.S. family-violence organizations (IRS L41)",
+      "publisher": "IRS Exempt Organizations Business Master File"
+    },
+    {
+      "id": "national",
+      "path": "/d/0c4ea4278993d94b8b97fbf5023c2c87a2701af445202346ba37f959315f629e.json",
+      "sha256": "0c4ea4278993d94b8b97fbf5023c2c87a2701af445202346ba37f959315f629e",
+      "entries": 82,
+      "built_at": "2026-12-20T22:02:51.526Z",
+      "title": "Cipherline national knowledge base",
+      "publisher": "Cipherline (sourced to CDC, DOJ, NNEDV and others)"
+    },
+    {
+      "id": "org:aldergrove",
+      "path": "/d/3f2d02388813100f572f41ff96e8c87b7ebc2ef129d08b3067a9cc8e1609062f.json",
+      "sha256": "3f2d02388813100f572f41ff96e8c87b7ebc2ef129d08b3067a9cc8e1609062f",
+      "entries": 37,
+      "built_at": "2026-12-20T22:02:51.526Z",
+      "title": "Alder Grove site pack",
+      "publisher": "Alder Grove"
+    }
+  ],
+  "profiles": {
+    "aldergrove": "e5b4d937620ba6a217e665b530d270c08ec8431ab882142a038319abb83a8df4"
+  },
+  "widget": {
+    "version": "0.1.0",
+    "path": "/w/cf85f85c19f812cc/widget.js",
+    "sha256": "cf85f85c19f812cc9572f2096e0fbc76bb05dc88ca1f55bef5c002ea3d91d599",
+    "sri": "sha256-z4X4XBn4EsyVcvIJbg+8drsF3IjKH1W+9cAC6j2R1Zk=",
+    "bytes": 104575
+  },
+  "model_pins": {
+    "e2ee-glm-5-3-flash": "0x3b753b4406613c5e70ae640508632b600424fa0c"
+  },
+  "key_id": "release-1",
+  "sig": "314060641092b29722dfc62293b1e8796d74bafac9e1a573fb733a34730d6924c890c9ec6e3478858d1b26f9b20d361ffc83f24f5ad8cfb42933e26c37ac8300"
+}

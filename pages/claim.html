@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='6' fill='%2316202B'/%3E%3Cpath d='M12 4.6c2.5 2.7 3.8 4.8 3.8 7a3.8 3.8 0 0 1-7.6 0c0-2.2 1.3-4.3 3.8-7z' fill='%23E8963C'/%3E%3Cpath d='M9.2 19.4h5.6' stroke='%23E8963C' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="description" content="Review and approve the Answer Card for {{NAME}}.">
+<style>
+@font-face{font-family:'Lato';src:url('/fonts/lato-400-latin.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Lato';src:url('/fonts/lato-700-latin.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Lato';src:url('/fonts/lato-900-latin.woff2') format('woff2');font-weight:900;font-display:swap}
+:root{--bg:#f7f5ed;--surface:#fffefc;--ink:#1c2a38;--body:#2c3e52;--muted:#4a5a6a;--line:rgba(28,42,56,.14);--ok:#2f6b4f;--bad:#8b3a3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.6 'Lato',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:#2e3f5c}
+.wrap{max-width:820px;margin:0 auto;padding:28px 22px 60px}
+.top{display:flex;align-items:center;gap:12px;padding:6px 0 22px;border-bottom:1px solid var(--line)}
+.mark{width:32px;height:32px;border-radius:9px;background:#2e3f5c;color:#e8eff6;display:grid;place-items:center;font:700 12px/1 sans-serif;letter-spacing:.04em}
+.brand{font-weight:900;color:var(--ink);font-size:18px;text-decoration:none}
+.top nav{margin-left:auto;display:flex;gap:16px;font-size:13px;flex-wrap:wrap}
+h1{font-size:clamp(28px,4vw,38px);line-height:1.1;letter-spacing:-.02em;color:var(--ink);margin:26px 0 8px}
+.lede{max-width:64ch;margin:0 0 22px;font-size:17px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:0 0 16px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:8px 0;border-top:1px solid rgba(28,42,56,.08);vertical-align:top}
+tr:first-child td{border-top:0}
+td:first-child{width:28%;font-weight:700;color:var(--ink);padding-right:14px}
+.src{font-size:12px;color:var(--muted)}
+.badge{display:inline-block;font:700 11px/1.7 'Lato',sans-serif;letter-spacing:.06em;padding:1px 9px;border-radius:999px;background:#eef0f2;color:#4a5a6a;text-transform:uppercase}
+.badge.demo{background:#e6eef6;color:#2e3f5c}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+input[type=email],input[type=text]{flex:1 1 220px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+button{padding:10px 16px;border:0;border-radius:10px;background:#2e3f5c;color:#fff;font:700 14px 'Lato',sans-serif;cursor:pointer}
+button[disabled]{opacity:.55;cursor:default}
+#result{font-size:14px;margin-top:10px}
+#result.ok{color:var(--ok)} #result.bad{color:var(--bad)}
+pre{background:#1c2a38;color:#e8eff6;padding:12px 14px;border-radius:10px;overflow:auto;font-size:12px;line-height:1.5}
+.muted{color:var(--muted);font-size:13px}
+.foot{margin-top:22px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="mark">CL</span>
+    <a class="brand" href="/">PrivateLantern</a>
+    <nav><a href="/">Live demo</a><a href="/verify">Verify</a><a href="https://github.com/ty-graham/privatelantern">Repo</a></nav>
+  </div>
+  <h1>{{NAME}} · your Answer Card</h1>
+  <p class="lede">This is the card the widget answers from, plus the public pages it cites. If every line is right, approve it: we email you a 6-digit code, then commit the approval to the public repo with the card's hash, the release and a hash of your email (not your address).</p>
+
+  <section>
+    <h2>Card</h2>
+    <table id="facts"><tr><td>loading…</td><td></td></tr></table>
+  </section>
+
+  <section>
+    <h2>Approve</h2>
+    <p class="muted" id="cardhash">Card hash: …</p>
+    <div class="row">
+      <input id="email" type="email" placeholder="Work email" autocomplete="email" required>
+      <button id="sendcode" type="button">Send code</button>
+    </div>
+    <div class="row" id="coderow" hidden>
+      <input id="code" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code from your email" autocomplete="one-time-code">
+      <button id="approve" type="button">Verify and record</button>
+    </div>
+    <div id="result" role="status"></div>
+  </section>
+
+  <section>
+    <h2>Add the widget to your site</h2>
+    <p class="muted">Paste this before <span class="mono">&lt;/body&gt;</span>. It loads one sandboxed iframe; no cookies, no host-page access, no storage.</p>
+    <pre><code id="snippet">&lt;script src="…/c/{{SLUG}}.js" async&gt;&lt;/script&gt;</code></pre>
+    <p class="muted" id="embedlink"></p>
+  </section>
+
+  <p class="foot">The card is a plain JSON file in the public repo under <span class="mono">profiles/</span>. The widget verifies its hash against the signed release manifest before indexing it.</p>
+</div>
+<script src="/claim.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "slug": "aldergrove",
+  "name": "Alder Grove",
+  "status": "demo",
+  "site_url": "https://aldergrove.privatelantern.com/",
+  "domain": "aldergrove.privatelantern.com",
+  "hotline": "(860) 555-0140",
+  "hotline_digits": "8605550140",
+  "locale": "the Alder Valley, Connecticut",
+  "exit_url": "https://www.google.com/",
+  "langs": ["en", "es"],
+  "starters": [
+    { "en": "What happens when I call the hotline?", "es": "¿Qué pasa cuando llamo a la línea de crisis?" },
+    { "en": "Do I need to bring ID to shelter?", "es": "¿Necesito llevar identificación al refugio?" },
+    { "en": "How do I check if my car is tracked?", "es": "¿Cómo sé si mi carro está rastreado?" }
+  ],
+  "datasets": ["org:aldergrove"],
+  "source": { "raw": "data/raw.json", "docs": "org", "pages": "data/pages.json" },
+  "facts": [
+    { "label": "24-hour crisis line", "value": "(860) 555-0140 (call or text)", "source": "https://aldergrove.privatelantern.com/crisis-line/" },
+    { "label": "Office", "value": "(860) 555-0132, Monday to Friday, 9:00am to 4:00pm", "source": "https://aldergrove.privatelantern.com/contact/" },
+    { "label": "Address", "value": "214 Larkspur Avenue, Alder Valley, Connecticut 06000", "source": "https://aldergrove.privatelantern.com/contact/" },
+    { "label": "Cost", "value": "Every service is free, including shelter, counseling, groups and legal advocacy", "source": "https://aldergrove.privatelantern.com/faq/" },
+    { "label": "Shelter ID", "value": "No ID required to stay at the shelter", "source": "https://aldergrove.privatelantern.com/faq/" },
+    { "label": "Children and pets", "value": "Children of any age and small pets are welcome at the shelter", "source": "https://aldergrove.privatelantern.com/faq/" }
+  ],
+  "description": "Alder Grove is a fictional family-violence program used for the live PrivateLantern demo.",
+  "claim": { "state": "demo", "approved_at": null, "approved_by": null }
+}

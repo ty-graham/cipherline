@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+.wrangler/
+keys/*.seed
+dist/
+.widget.bundle.js
+.verify.bundle.js

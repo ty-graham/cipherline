@@ -1,0 +1,25 @@
+{
+  "name": "privatelantern-widget",
+  "version": "1.0.0",
+  "description": "Private, verifiable chat for crisis programs: answers from the program's own pages, encrypted to a Venice attested enclave, nothing stored.",
+  "main": "server.js",
+  "private": false,
+  "scripts": {
+    "start": "node server.js",
+    "build": "node build.mjs",
+    "build:web": "esbuild src/widget.js --bundle --minify --format=iife --loader:.css=text --outfile=static/widget.js",
+    "brain:eval": "node tools/brain-eval.mjs",
+    "brain:check": "node tools/brain-check.mjs"
+  },
+  "keywords": ["privacy", "domestic-violence", "e2ee", "venice-ai", "cloudflare-workers", "attestation"],
+  "author": "",
+  "license": "Apache-2.0",
+  "type": "commonjs",
+  "dependencies": {
+    "@noble/ciphers": "^1.3.0",
+    "@noble/curves": "^1.9.7",
+    "@noble/hashes": "^1.8.2",
+    "@noble/secp256k1": "^2.3.0",
+    "esbuild": "^0.28.2"
+  }
+}

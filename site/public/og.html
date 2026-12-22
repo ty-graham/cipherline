@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PrivateLantern · Open Graph card</title>
+<style>
+@font-face{font-family:'Archivo';src:url('/fonts/archivo-var-latin.woff2') format('woff2');font-weight:600 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Newsreader';src:url('/fonts/newsreader-400-italic-latin.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:'Lato';src:url('/fonts/lato-400-latin.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Lato';src:url('/fonts/lato-700-latin.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{background:#F6F3EA;color:#16202B;font-family:'Lato',sans-serif;-webkit-font-smoothing:antialiased;position:relative}
+.grain{position:absolute;inset:0;opacity:.55;
+  background-image:radial-gradient(rgba(22,32,43,.08) 1px,transparent 1px);background-size:4px 4px}
+.wrap{position:relative;height:100%;display:grid;grid-template-columns:1fr 430px;gap:44px;padding:44px 56px 46px;align-items:center}
+.brand{position:absolute;top:40px;left:56px;display:flex;align-items:center;gap:10px}
+.wm{font-family:'Archivo';font-weight:800;font-size:23px;letter-spacing:-.02em;color:#16202B;line-height:1}
+.wm em{font-family:'Newsreader',Georgia,serif;font-style:italic;font-weight:400;font-size:1.06em;letter-spacing:-.01em}
+.wm i{font-style:normal;color:#9C520F}
+.left{padding-top:56px;max-width:600px}
+.stamp{font-family:'Archivo';font-weight:800;font-size:34px;line-height:1;letter-spacing:-.02em;color:#9C520F;margin:0 0 12px}
+h1{font-family:'Archivo';font-weight:800;font-size:60px;line-height:.99;letter-spacing:-.03em;margin:0 0 22px;color:#16202B}
+h1 em{font-family:'Newsreader',Georgia,serif;font-style:italic;font-weight:400;font-size:1.02em;letter-spacing:-.015em}
+p.lede{margin:0;font-size:18px;line-height:1.55;color:#2B3A4A;max-width:46ch}
+.url{margin-top:28px;display:flex;align-items:center;gap:14px;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#404E5D}
+.url b{font-weight:600;color:#16202B}
+.url span{width:26px;height:1px;background:#9C520F;display:inline-block}
+
+.receipt{position:relative;align-self:center;margin-top:26px;background:#12100E;color:#F1EDE4;border-radius:6px;padding:30px 28px 26px;overflow:hidden;box-shadow:10px 10px 0 #16202B}
+.receipt:before{content:"";position:absolute;right:-70px;top:-80px;width:300px;height:260px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(232,150,60,.30),rgba(232,150,60,0));filter:blur(7px)}
+.receipt header{display:flex;justify-content:space-between;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:#B7AE9F;padding-bottom:15px;border-bottom:1px dashed rgba(241,237,228,.22);position:relative}
+.receipt header b{color:#E8963C;font-weight:600}
+.r{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:1px dashed rgba(241,237,228,.16);font-family:ui-monospace,Menlo,monospace;font-size:16px;position:relative}
+.r:last-of-type{border-bottom:0}
+.r b{color:#A79E90;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.r span{color:#F1EDE4}
+.r span.ok{color:#E8963C}
+.cap{margin:18px 0 0;font-size:14px;line-height:1.5;color:#B7AE9F;position:relative}
+.cap em{font-family:'Newsreader',Georgia,serif;font-style:italic;font-size:1.08em;color:#E8963C}
+</style>
+<link rel="preload" href="/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader-400-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/lato-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<div class="grain"></div>
+<div class="wrap">
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#16202B"/><circle cx="12" cy="5.1" r="1.4" fill="none" stroke="#E8963C" stroke-width="1.5"/><path d="M7.2 6.8h9.6l-1.7 2.6H8.9z" fill="#E8963C"/><rect x="7.7" y="9.4" width="8.6" height="7.8" rx="2" fill="none" stroke="#E8963C" stroke-width="1.9"/><circle cx="12" cy="13.3" r="2.2" fill="#E8963C"/><path d="M9 17.2h6l1.4 2.7H7.6z" fill="#E8963C"/></svg>
+    <span class="wm">Private<em>Lantern</em><i>.</i></span>
+  </div>
+  <div class="left">
+    <p class="stamp">12:45 a.m.</p>
+    <h1>Someone can’t call. <em>Answer them anyway.</em></h1>
+    <p class="lede">Private answers for domestic-violence programs: sourced from the program’s own pages, encrypted to a Venice attested enclave, with no record they were there.</p>
+    <div class="url"><span></span><b>privatelantern.com</b> · free to self-host</div>
+  </div>
+  <div class="receipt">
+    <header><span>Session snapshot · example</span><b>sealed</b></header>
+    <div class="r"><b>key</b><span>08f3…c41a</span></div>
+    <div class="r"><b>enclave</b><span class="ok">relay-attested · nonce fresh</span></div>
+    <div class="r"><b>signer</b><span>0x3b75…a0c</span></div>
+    <div class="r"><b>ciphertext</b><span>1 KB sent</span></div>
+    <p class="cap">Nothing stored. <em>Not for three minutes.</em></p>
+  </div>
+</div>
+</body>
+</html>

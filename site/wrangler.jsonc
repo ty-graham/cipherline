@@ -1,0 +1,29 @@
+{
+  "name": "privatelantern",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": true
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "tyler@tylergraham.com"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "privatelantern.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.privatelantern.com",
+      "custom_domain": true
+    }
+  ],
+  "workers_dev": false
+}

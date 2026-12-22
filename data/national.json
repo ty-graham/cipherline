@@ -1,0 +1,822 @@
+[
+{
+"t": "What is domestic violence?",
+"s": "CDC",
+"u": "https://www.cdc.gov/intimate-partner-violence/about/index.html",
+"x": "Domestic violence, also called intimate partner violence (IPV), is a pattern of behavior one partner uses to gain or keep power and control over the other. It can happen between current or former partners, in any kind of relationship, and to people of any gender, age, or income. It is not only physical: it can be emotional, sexual, financial, or digital. It is never the survivor's fault. Abuse often gets worse over time.",
+"scope": "base",
+"cat": "basics",
+"k": "domestic violence domestic abuse intimate partner violence ipv define definition what is",
+"rev": "2026-12-17"
+},
+{
+"t": "Types of abuse",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/",
+"x": "Abuse can be physical (hitting, pushing, blocking exits), sexual (forced or pressured sex), emotional (put-downs, threats, humiliation, control), financial (taking wages, controlling money, ruining credit), or digital (tracking a phone, reading messages, posting intimate images). Stalking and threats also count. Many survivors live with several kinds at once, and abuse can happen even if nobody has been hit.",
+"scope": "base",
+"cat": "basics",
+"k": "types of abuse kinds verbal emotional physical sexual financial digital stalking coercion",
+"rev": "2026-12-17"
+},
+{
+"t": "What is coercive control?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/identify-abuse/power-and-control/",
+"x": "Coercive control is a pattern of actions that isolates, monitors, and micro-manages a partner so they become dependent and afraid. It can include tracking where you go, checking your phone, controlling money, deciding who you see, put-downs, and threats. It often works without physical violence and may be a warning sign of escalation. You do not need bruises for control to be abuse.",
+"scope": "base",
+"cat": "basics",
+"k": "coercive control controlling behavior isolation monitoring micro manage power control",
+"rev": "2026-12-17"
+},
+{
+"t": "What is the Power and Control Wheel?",
+"s": "Domestic Abuse Intervention Programs (Duluth)",
+"u": "https://theduluthmodel.org/wheels/understanding-power-control-wheel/",
+"x": "The Power and Control Wheel is a widely used teaching tool from Duluth's Domestic Abuse Intervention Programs. Its outer ring is physical and sexual violence; its spokes are the tactics that support control: intimidation, emotional abuse, isolation, minimizing and blaming, using children, using male privilege, economic abuse, and coercion and threats. Advocates and educators use it to describe a pattern of abuse rather than single incidents.",
+"scope": "base",
+"cat": "basics",
+"k": "duluth power control wheel tactics spokes abuse teaching tool",
+"rev": "2026-12-17"
+},
+{
+"t": "What is the cycle of violence?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/types-of-abuse/",
+"x": "The cycle of violence is an early model that described abuse in three phases: tension building, an acute incident, and a calm or honeymoon period. Many relationships follow this pattern, but not all do; some abuse is constant or unpredictable. The model can help survivors notice a pattern but should not be treated as a rule. An advocate can help you map your own experience.",
+"scope": "base",
+"cat": "basics",
+"k": "cycle of violence tension honeymoon phases walker pattern",
+"rev": "2026-12-17"
+},
+{
+"t": "Why is leaving hard?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/support-others/why-people-stay-in-an-abusive-relationship/",
+"x": "Leaving is a process, not one moment, and it is not a simple choice. People stay for many reasons: safety, love, children, money, housing, immigration status, pets, faith, family pressure, or because they have nowhere to go. Leaving can also be the most dangerous time, so planning helps. It is okay to call a hotline, get support, and take steps at your own pace, even if you are not ready to leave today.",
+"scope": "base",
+"cat": "basics",
+"k": "why stay leaving hard dont just leave reasons barriers process",
+"rev": "2026-12-17"
+},
+{
+"t": "Is leaving the most dangerous time?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/support-others/why-people-stay-in-an-abusive-relationship/",
+"x": "Leaving or separating can be the most dangerous period in an abusive relationship because the abuser may feel they are losing control and may try to stop you. Risk can stay high for a while after separation, especially with stalking or threats. That does not mean you should stay; it means planning with an advocate can help, including how and when to leave and who knows your plans.",
+"scope": "base",
+"cat": "basics",
+"k": "separation danger most dangerous time leaving risk retaliation",
+"rev": "2026-12-17"
+},
+{
+"t": "What is gaslighting?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/what-is-gaslighting/",
+"x": "Gaslighting is a form of emotional abuse where someone makes you doubt your memory, perception, or sanity. They may deny things they said, twist events, or tell you that you are too sensitive or imagining things. Over time you may stop trusting yourself. Keeping a private written record can help; you are not crazy, and an advocate can listen and take you seriously.",
+"scope": "base",
+"cat": "basics",
+"k": "gaslighting doubt memory crazy crazy making deny manipulate",
+"rev": "2026-12-17"
+},
+{
+"t": "Is it abuse if nobody hits me?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/what-is-emotional-abuse/",
+"x": "Yes. Emotional or psychological abuse includes threats, humiliation, put-downs, constant criticism, intimidation, isolating you from friends and family, and controlling what you do. It can be just as harmful as physical violence and often happens alongside it. If you feel afraid, small, or have to manage someone else's moods, you can talk it through with an advocate.",
+"scope": "base",
+"cat": "basics",
+"k": "emotional abuse no hitting psychological verbal threats humiliation isolation",
+"rev": "2026-12-17"
+},
+{
+"t": "What does a healthy relationship look like?",
+"s": "love is respect",
+"u": "https://www.loveisrespect.org/dating-basics-for-healthy-relationships/warning-signs-of-abuse/",
+"x": "Healthy relationships are built on respect, trust, honesty, support, and open communication. Both people can have their own friends, interests, and opinions, and either can say no without fear. Feeling controlled, put down, or scared is not normal. If you are unsure whether something is healthy, love is respect has quizzes and advocates you can talk to.",
+"scope": "base",
+"cat": "basics",
+"k": "healthy relationship signs respect trust communication green flags",
+"rev": "2026-12-17"
+},
+{
+"t": "What is consent?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/what-is-healthy-consent/",
+"x": "Consent is a clear, freely given yes to a sexual activity, and it can be withdrawn at any time. It is not valid if someone is pressured, scared, asleep, drunk, or has no real choice. Agreeing once does not mean agreeing every time. Sexual contact without consent is sexual assault, including between partners or spouses.",
+"scope": "base",
+"cat": "basics",
+"k": "consent sexual yes permission pressure assault",
+"rev": "2026-12-17"
+},
+{
+"t": "What are trauma responses (fight, flight, freeze, fawn)?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/types-of-abuse/",
+"x": "Trauma can push the body into automatic survival responses: fight, flight, freeze, or fawn (trying to please to stay safe). These reactions are not choices, and they can explain why someone seems calm, confused, or unable to act during or after abuse. Memory can also be affected. You are not weak or indecisive; your body is responding to threat.",
+"scope": "base",
+"cat": "basics",
+"k": "trauma response fight flight freeze fawn survival stress body",
+"rev": "2026-12-17"
+},
+{
+"t": "What is reproductive coercion?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/reproductive-coercion/",
+"x": "Reproductive coercion is when a partner controls or interferes with your reproductive choices. Examples include hiding or tampering with birth control, removing condoms without agreement, pressuring or forcing sex to cause pregnancy, forbidding abortion, or pressuring someone to continue or end a pregnancy. In a 2011 Hotline survey, 25% of people who contacted the hotline reported experiencing it. A doctor or advocate can help you plan.",
+"scope": "base",
+"cat": "basics",
+"k": "reproductive coercion birth control condom pregnancy sabotage forced",
+"rev": "2026-12-17"
+},
+{
+"t": "What is financial abuse?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/financialabuse/",
+"x": "Financial abuse is controlling a partner's money or ability to earn, so they must depend on the abuser. Examples: taking your paycheck, giving an allowance, hiding accounts, ruining your credit, stopping you from working or going to school, or making you ask for money. It is one of the most common forms of abuse; an advocate can help with money safety planning.",
+"scope": "base",
+"cat": "basics",
+"k": "financial economic abuse money control credit work wages",
+"rev": "2026-12-17"
+},
+{
+"t": "What is stalking?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/stalking-safety-planning/",
+"x": "Stalking is a pattern of repeated unwanted attention that makes a reasonable person afraid for their safety. It can include following you, waiting outside, repeated calls or messages, showing up, gifts, watching your home, or tracking your phone or car. It is a crime in every state and often continues after a relationship ends. Keep a dated record, tell an advocate, and consider a protection order.",
+"scope": "base",
+"cat": "basics",
+"k": "stalking stalker following unwanted attention watched monitored pattern",
+"rev": "2026-12-17"
+},
+{
+"t": "What are the warning signs of serious danger?",
+"s": "Danger Assessment (Jacquelyn Campbell)",
+"u": "https://www.dangerassessment.org/DA.aspx",
+"x": "Risk factors strongly linked to intimate partner homicide include strangulation or choking, threats to kill, owning or access to a gun, prior threats with a weapon, violence that is getting worse or more frequent, stalking, extreme jealousy or control, forced sex, assault during pregnancy, and recent separation. These do not predict the future, but more factors mean more reason to plan with an advocate.",
+"scope": "base",
+"cat": "risk",
+"k": "warning signs danger lethality risk homicide kill choke strangulation gun threats separation",
+"rev": "2026-12-17"
+},
+{
+"t": "What is the Danger Assessment?",
+"s": "Danger Assessment (Jacquelyn Campbell)",
+"u": "https://www.dangerassessment.org/DA.aspx",
+"x": "The Danger Assessment is a research-based tool created by nurse-scientist Jacquelyn Campbell to help a survivor see how many known risk factors for intimate partner homicide apply to them. It asks 20 yes/no questions, including strangulation, threats to kill, guns, jealousy, stalking, forced sex, and assault during pregnancy. An advocate or nurse should go through it with you; the result is a conversation starter, not a prediction.",
+"scope": "base",
+"cat": "risk",
+"k": "danger assessment campbell lethality risk tool questions score",
+"rev": "2026-12-17"
+},
+{
+"t": "What is a lethality assessment?",
+"s": "Maryland Network Against Domestic Violence (LAP)",
+"u": "https://www.mnadv.org/wp-content/uploads/2021/02/LAP-Effectiveness-Position-Paper.pdf",
+"x": "A lethality assessment is a short set of questions used by advocates, police, or health workers to identify high-risk situations and connect survivors quickly to a local domestic violence program. One widely used version is the Lethality Assessment Program (LAP), which police and advocates use at the scene. It is not a test you pass or fail; it helps open the door to safety planning and services sooner.",
+"scope": "base",
+"cat": "risk",
+"k": "lethality assessment lap high risk police screen questions",
+"rev": "2026-12-17"
+},
+{
+"t": "Strangulation or choking: why is it so dangerous?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/the-dangers-of-strangulation/",
+"x": "If a partner has ever put hands, an arm, or an object around your neck, or put you in a hold that cut off breathing, that is strangulation. It is one of the most lethal forms of abuse: unconsciousness can come in seconds and death in minutes, and someone can look fine and die weeks later from internal injury. Survivors who have been strangled are at about 10 times higher risk of being killed by that partner. Seek medical evaluation and tell an advocate, even if there are no marks.",
+"scope": "base",
+"cat": "risk",
+"k": "strangulation choking neck hands throat breathing choke hold sleeper",
+"rev": "2026-12-17"
+},
+{
+"t": "What is a traumatic brain injury (TBI) from abuse?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/effects-of-traumatic-brain-injuries/",
+"x": "Hits to the head, being shoved or made to fall, shaking, and strangulation can cause traumatic brain injury (TBI). Symptoms can be mild or severe: headaches, dizziness, blurred vision, ringing ears, memory or concentration trouble, mood changes, sleep changes, or vomiting. TBI may not show on an X-ray or CT scan. Tell a doctor about any blow to the head or choking, and ask for a medical evaluation.",
+"scope": "base",
+"cat": "risk",
+"k": "traumatic brain injury tbi head hit concussion memory dizziness",
+"rev": "2026-12-17"
+},
+{
+"t": "Guns and domestic violence",
+"s": "WomensLaw.org",
+"u": "https://www.womenslaw.org/laws/federal/federal-gun-laws/guns-and-orders-protection",
+"x": "Under federal law, a person generally may not have a gun while subject to a qualifying final protection order or after a conviction for a misdemeanor domestic violence crime. The order has to meet specific conditions (issued after a hearing with notice, and include certain language). State laws can be stricter, and temporary ex parte orders may not qualify under federal law. Tell the judge if the abuser has guns or threatened you with one, and ask for a gun surrender order.",
+"scope": "base",
+"cat": "risk",
+"k": "gun firearms weapon pistol surrender protection order federal 922",
+"rev": "2026-12-17"
+},
+{
+"t": "Pregnancy and abuse",
+"s": "Danger Assessment (Jacquelyn Campbell)",
+"u": "https://www.dangerassessment.org/DA.aspx",
+"x": "Abuse can start or get worse during pregnancy, and being assaulted while pregnant is a risk factor for serious harm. It can include being hit, pushed, forced to have sex, or prevented from getting prenatal care. If you are pregnant and afraid, tell your doctor or midwife privately and call a hotline; they can help with safety planning and connect you to services. You do not have to wait until after the baby is born to get help.",
+"scope": "base",
+"cat": "risk",
+"k": "pregnancy pregnant assault prenatal baby",
+"rev": "2026-12-17"
+},
+{
+"t": "If you are in immediate danger",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/",
+"x": "If you are in immediate danger, call 911. If you can, get to a room with a way out, away from weapons and the kitchen, and call for help. Call the 24/7 hotline at 1-800-799-7233 if you are not sure what to do. A safety plan can help ahead of time: know where you would go, keep your phone charged, and keep keys and important items where you can grab them.",
+"scope": "base",
+"cat": "risk",
+"k": "immediate danger emergency 911 right now escape leave now",
+"rev": "2026-12-17"
+},
+{
+"t": "Safety planning",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/what-is-a-safety-plan/",
+"x": "A safety plan is a simple, personal plan for staying safer while you are with an abuser, preparing to leave, or after you leave. It can include where you would go in an emergency, a packed bag, money, medicines, a spare phone charger, important documents and keys, a code word for children or friends, and a plan for pets. It also means thinking about the safest time to leave, because leaving can be dangerous, and who knows your plan. An advocate can build one with you at any time, even if you are not ready to leave.",
+"scope": "base",
+"cat": "safety",
+"k": "safety plan safety planning escape plan code word bag documents",
+"rev": "2026-12-17"
+},
+{
+"t": "Safety plan while staying at home",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/plan-for-safety/create-your-personal-safety-plan/",
+"x": "If you are staying for now, a safety plan can still help. Identify a room with an exit and a phone, keep your phone charged, and keep keys, ID, medicines, and some cash where you can grab them. Tell a trusted neighbor or friend a code word, agree on a place to meet, and plan for children and pets. Think about how to leave quickly if a fight starts, and remember you do not have to wait to call 911.",
+"scope": "base",
+"cat": "safety",
+"k": "stay staying home safety plan exit room code word neighbor",
+"rev": "2026-12-17"
+},
+{
+"t": "Plan for the day you leave",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/plan-for-safety/create-your-personal-safety-plan/",
+"x": "For leaving day: pack a go-bag with ID, documents, medicines, chargers, cash, keys, and a change of clothes, and leave it with someone you trust. Choose a time and route the abuser is less likely to expect, and tell only one or two safe people. Bring children and pets if it is safe, and leave before a fight starts if you can. If leaving feels dangerous, call a hotline; an advocate can plan it with you.",
+"scope": "base",
+"cat": "safety",
+"k": "leaving day escape plan go bag pack leave when how",
+"rev": "2026-12-17"
+},
+{
+"t": "Safety after you leave",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/plan-for-safety/create-your-personal-safety-plan/",
+"x": "After leaving, safety planning continues: change locks or address if possible, tell work or school who may come for you, vary routines, keep a protection order on you, and save evidence of any contact. Be careful with location sharing, social media, and shared phone or cloud accounts. Planning can help with the higher-risk period right after separation. An advocate can help you update your plan as things change.",
+"scope": "base",
+"cat": "safety",
+"k": "after leaving separation safety plan new home routine",
+"rev": "2026-12-17"
+},
+{
+"t": "Safety plan for children",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/plan-for-safety/supporting-your-children/",
+"x": "A children's safety plan can teach kids what to do if violence starts: where to go, who to call, and not to get between adults. Agree on a code word, practice it, and keep a bag with their medicines, comfort item, and documents. Tell their school or daycare who may pick them up. Keep age in mind; very young children need simpler steps. An advocate can help you plan with your children.",
+"scope": "base",
+"cat": "safety",
+"k": "children kids child safety plan code word school daycare",
+"rev": "2026-12-17"
+},
+{
+"t": "Safety at work or school",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/plan-for-safety/create-your-personal-safety-plan/",
+"x": "Work and school safety can include telling a trusted supervisor, HR, or campus office so they can screen calls, change your schedule or entrance, and walk you to your car. Keep a photo of a protection order with you, save security and HR numbers, and ask about changing email or phone extensions. Some states have safe-leave laws; an advocate or the local coalition can tell you what applies where you live.",
+"scope": "base",
+"cat": "safety",
+"k": "work school workplace job boss hr safety plan leave",
+"rev": "2026-12-17"
+},
+{
+"t": "Documenting abuse",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/plan-for-safety/",
+"x": "Keeping records can help later with a protection order, police report, or custody. If it is safe, save texts, voicemails, photos of injuries or damage, and notes with dates, times and what happened. Keep copies somewhere the abuser cannot get to, such as with a trusted person or a password-protected account. You do not have to document everything perfectly: what you have is enough to start.",
+"scope": "base",
+"cat": "safety",
+"k": "documenting evidence proof record log photos screenshots court",
+"rev": "2026-12-17"
+},
+{
+"t": "Is my phone being tracked? Technology safety",
+"s": "NNEDV Safety Net Project",
+"u": "https://www.techsafety.org/resources-survivors/technology-safety-plan",
+"x": "Abusers often use technology: location sharing, shared cloud or Google accounts, an AirTag or Tile, spy or monitoring apps, shared phone plans, or access to email and passwords. To check, look at who shares your location, review app and account settings, and think about any device the abuser set up. Change passwords on a safe device, not one they may watch. A local advocate can help you plan for safer communication; sometimes a new prepaid phone is the simplest step.",
+"scope": "base",
+"cat": "tech",
+"k": "phone tracked tracking location sharing gps airtag spy app tech safe",
+"rev": "2026-12-17"
+},
+{
+"t": "How do I check if my car is tracked?",
+"s": "NNEDV Safety Net Project",
+"u": "https://www.techsafety.org/connected-cars",
+"x": "Cars can be tracked through built-in navigation or safety services (like OnStar), a device plugged in under the dashboard (OBD-II), a hidden GPS or Bluetooth tracker, or a car app someone else controls. Look for an unfamiliar dongle near the pedals, check the car's app and who else has access, and ask a mechanic or the dealer to search for trackers. Document anything you find before removing it, because cutting off tracking can trigger escalation; plan with an advocate.",
+"scope": "base",
+"cat": "tech",
+"k": "car tracked gps vehicle tracker obd onstar airtag mechanic",
+"rev": "2026-12-17"
+},
+{
+"t": "AirTags and Bluetooth trackers",
+"s": "NNEDV Safety Net Project",
+"u": "https://www.techsafety.org/location-tracking",
+"x": "Small Bluetooth trackers such as AirTags, Tiles, or pet trackers can be hidden in a bag, car, coat, or gift and run for months without charging. If you suspect one, check your bag, car, and belongings, and check your phone for tracker alerts (iPhones and Android now warn about unknown trackers). Do not assume alerts catch all of them. Document the tracker and plan before removing it, since the abuser may notice and escalate.",
+"scope": "base",
+"cat": "tech",
+"k": "airtag tile tracker bluetooth apple find my hidden location",
+"rev": "2026-12-17"
+},
+{
+"t": "What is stalkerware or spyware?",
+"s": "NNEDV Safety Net Project",
+"u": "https://www.techsafety.org/spyware-and-stalkerware-phone-surveillance",
+"x": "Stalkerware is an app or program that secretly monitors a phone: messages, calls, photos, location, web activity, sometimes even the microphone or camera. It usually needs physical access to install. Signs can include fast battery drain, unusual data use, or the other person knowing too much. It can be hard to find. If you suspect it, use a safer device for sensitive calls, and talk with an advocate before removing it.",
+"scope": "base",
+"cat": "tech",
+"k": "stalkerware spyware monitoring app phone surveillance detect",
+"rev": "2026-12-17"
+},
+{
+"t": "Shared accounts, passwords, and safe devices",
+"s": "NNEDV Safety Net Project",
+"u": "https://www.techsafety.org/resources-survivors/technology-safety-plan",
+"x": "Shared or linked accounts can reveal location, messages, and contacts: family sharing, shared cloud storage, shared phone plans, email recovery addresses, and saved passwords. Create new accounts with a password the other person does not know, use two-factor authentication, and check recovery email and phone numbers. Make changes from a device the abuser has not had access to, such as a friend's phone or a library computer, and do not access the new accounts from the monitored device.",
+"scope": "base",
+"cat": "tech",
+"k": "password account shared apple google cloud family safe device two factor",
+"rev": "2026-12-17"
+},
+{
+"t": "Smart home devices, cameras, and doorbells",
+"s": "NNEDV Safety Net Project",
+"u": "https://www.techsafety.org/location-tracking",
+"x": "Doorbell cameras, indoor cameras, smart speakers, thermostats, and connected locks can let someone watch or control your home from a phone. Check which devices are on your Wi-Fi and who has access to each app. If photos or recordings are stored in a shared account, the other person may be able to see them. If you are leaving, think about what the devices record and who can see it; an advocate can help you check before making changes.",
+"scope": "base",
+"cat": "tech",
+"k": "smart home camera doorbell ring nest wifi lock thermostat",
+"rev": "2026-12-17"
+},
+{
+"t": "Stalking safety and technology",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/stalking-safety-planning/",
+"x": "Stalking is a pattern of unwanted attention that makes you afraid: following, waiting, repeated calls or messages, gifts, or tracking. It often continues after a breakup. Keep a log with dates, times, and screenshots, and back it up somewhere safe. Vary routines, tell work and school, and consider a protection order. It can be very stressful; an advocate can help you plan, and police should be called if you are in immediate danger.",
+"scope": "base",
+"cat": "tech",
+"k": "stalking stalker following log evidence protection order routine",
+"rev": "2026-12-17"
+},
+{
+"t": "Safe browsing and quick exit",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/plan-for-safety/internet-safety/",
+"x": "Browser history, search history, and shared accounts can show what you looked at, and private or incognito mode is not fully private on a monitored device. Clear history after browsing if it is safe, or use a device the abuser cannot access, such as a library computer or a trusted friend's phone. Look for a quick-exit button on domestic violence websites, and remember that email and social media may be visible to someone with your password.",
+"scope": "base",
+"cat": "tech",
+"k": "browser history safe browsing incognito private mode clear exit",
+"rev": "2026-12-17"
+},
+{
+"t": "What is a protection order?",
+"s": "WomensLaw.org",
+"u": "https://www.womenslaw.org/laws/general/restraining-orders",
+"x": "A protection order (also called a restraining order, order of protection, or protective order) is a court order that tells the abuser to stay away from you and not contact you. It can also cover your children, your home, your school or workplace, and sometimes pets. Some orders include temporary custody, support, or a firearms requirement. A judge can issue an emergency or temporary order quickly, often the same day. Rules differ by state.",
+"scope": "base",
+"cat": "legal",
+"k": "protection order restraining order order of protection court stay away",
+"rev": "2026-12-17"
+},
+{
+"t": "How do I get a protection order?",
+"s": "WomensLaw.org",
+"u": "https://www.womenslaw.org/laws/general/restraining-orders",
+"x": "In most places you can ask for a protection order at your local courthouse, often without a lawyer. A court clerk or advocate can explain the forms. You usually need the abuser's name or a description, where they can be found, and what happened recently. A judge may give a temporary order the same day and set a hearing within days or weeks. Filing is usually free. Advocates can go with you and help you prepare.",
+"scope": "base",
+"cat": "legal",
+"k": "get protection order how apply courthouse forms free hearing",
+"rev": "2026-12-17"
+},
+{
+"t": "Do I need a lawyer for a protection order?",
+"s": "WomensLaw.org",
+"u": "https://www.womenslaw.org/laws/general/restraining-orders",
+"x": "You usually do not need a lawyer to request or get a protection order, and the process is designed for people representing themselves. Court clerks can explain the forms, and domestic violence advocates can help you prepare and often go to court with you. Advocates are not lawyers and cannot give legal advice. For custody, divorce, immigration, or complicated cases, ask about free legal aid or a lawyer.",
+"scope": "base",
+"cat": "legal",
+"k": "lawyer attorney protection order without lawyer legal aid advocate",
+"rev": "2026-12-17"
+},
+{
+"t": "What is an ex parte or temporary order?",
+"s": "WomensLaw.org",
+"u": "https://www.womenslaw.org/laws/general/restraining-orders",
+"x": "An ex parte or temporary protection order is issued by a judge quickly, often the same day, without the abuser present. It lasts until a full court hearing, where both sides can speak and the judge decides on a final order. Read the order carefully for its end date and hearing date, keep a copy with you, and ask the clerk or advocate what to do if the abuser violates it. Rules and names for these orders differ by state.",
+"scope": "base",
+"cat": "legal",
+"k": "ex parte temporary order emergency protection order hearing same day",
+"rev": "2026-12-17"
+},
+{
+"t": "Protection order violations",
+"s": "WomensLaw.org",
+"u": "https://www.womenslaw.org/laws/general/restraining-orders",
+"x": "Once a protection order is in place, the abuser must follow it. If they contact you, come near you, or break another term, that is a violation. Call the police and tell them you have a protection order; keep it with you or a photo of it on your phone. Write down the date, time and what happened. Ask the court or an advocate what happens next; violations can have consequences, including arrest.",
+"scope": "base",
+"cat": "legal",
+"k": "violation violated broke order contact police report consequence",
+"rev": "2026-12-17"
+},
+{
+"t": "Is a protection order from another state enforceable?",
+"s": "WomensLaw.org",
+"u": "https://www.womenslaw.org/laws/federal/statutes/18-usc-ss-2265-full-faith-and-credit-given-protection-orders",
+"x": "Yes. Under federal law (18 U.S.C. 2265), a valid protection order from one state, tribe, or territory must be enforced by courts and police in another. Keep a certified copy with you and tell police where it was issued. The order may need to meet basic requirements, and enforcement practices vary, so an advocate can help you confirm. If you move, ask about registering or getting a local order too.",
+"scope": "base",
+"cat": "legal",
+"k": "out of state another state enforceable full faith credit protection order move",
+"rev": "2026-12-17"
+},
+{
+"t": "What happens if I call the police?",
+"s": "WomensLaw.org",
+"u": "https://www.womenslaw.org/en/hotline/police/what-will-happen-if-i-call-police",
+"x": "When you call police about domestic violence, officers usually come, separate people to talk, and write a report. They may arrest someone if they have probable cause, and in some states they must arrest for certain crimes; in others they may give a citation. You can ask for an officer's name and badge number, a copy of the report number, and information about a protection order. Policies vary by state and department; an advocate can explain local practice.",
+"scope": "base",
+"cat": "legal",
+"k": "call police 911 report arrest officers what happens",
+"rev": "2026-12-17"
+},
+{
+"t": "Do I have to press charges?",
+"s": "WomensLaw.org",
+"u": "https://www.womenslaw.org/laws/general/restraining-orders",
+"x": "Not always. In many domestic violence cases the prosecutor decides whether to file charges, even if you do not want to, and in some places police can make an arrest without your consent. You can still tell the prosecutor what you want and ask about a victim advocate. You do not need to press charges to get a protection order, go to a shelter, or get other help. Ask local advocates how it works where you live.",
+"scope": "base",
+"cat": "legal",
+"k": "press charges prosecute prosecutor arrest report victim don't want",
+"rev": "2026-12-17"
+},
+{
+"t": "Getting legal help",
+"s": "WomensLaw.org",
+"u": "https://www.womenslaw.org/",
+"x": "Legal aid offices, domestic violence legal programs and bar association referral lines offer help to low-income survivors, often for free. Advocates can explain the court process, help with paperwork, and go with you to court; a lawyer can give legal advice on custody, divorce, housing, or immigration. You can call the local crisis line and ask for a legal referral, even if you have not decided to take legal action.",
+"scope": "base",
+"cat": "legal",
+"k": "legal help lawyer attorney free legal aid court referral",
+"rev": "2026-12-17"
+},
+{
+"t": "Children and custody",
+"s": "WomensLaw.org",
+"u": "https://www.womenslaw.org/",
+"x": "Children are often affected by domestic violence, and their needs matter too. A protection order can usually include your children, and a judge may order temporary custody, visitation or support. Courts decide custody based on the child's best interests, and domestic violence is one factor they consider. Most shelters welcome children; ask about school and childcare. Keep children's documents, school information and medicines with yours if you can. For custody and visitation questions, an advocate can explain the process and connect you to legal help.",
+"scope": "base",
+"cat": "legal",
+"k": "children custody visitation child court best interest kids",
+"rev": "2026-12-17"
+},
+{
+"t": "National 24/7 hotlines",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/",
+"x": "US hotlines that answer 24 hours a day: National Domestic Violence Hotline 1-800-799-7233 (TTY 1-800-787-3224), text START to 88788, or chat at thehotline.org. Deaf Hotline video phone 1-855-812-1001. National Sexual Assault Hotline (RAINN) 1-800-656-4673. love is respect for dating abuse 1-866-331-9474, text LOVEIS to 22522. StrongHearts Native Helpline 1-844-762-8483. Suicide and crisis line: call or text 988. National Human Trafficking Hotline 1-888-373-7888. In immediate danger, call 911.",
+"scope": "base",
+"cat": "services",
+"k": "hotline hotlines 24/7 national number call text crisis line phone",
+"rev": "2026-12-17"
+},
+{
+"t": "What happens when you call a hotline",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/what-to-expect-when-you-contact-us/",
+"x": "A hotline call is free and confidential. You can stay anonymous and do not have to give your name. A trained advocate listens, answers questions, and can help you think through options or connect you to local services. You do not have to be ready to leave or to do anything else. You can call just to ask a question, or for someone you are worried about. Everything you say is up to you to share.",
+"scope": "base",
+"cat": "services",
+"k": "call hotline what happens expect advocate anonymous confidential",
+"rev": "2026-12-17"
+},
+{
+"t": "What is an emergency shelter",
+"s": "National Network to End Domestic Violence",
+"u": "https://nnedv.org/",
+"x": "An emergency shelter is short-term, confidential housing for people leaving an abusive home, usually run by a local domestic violence program. Location is often kept private to keep residents safe. Most shelters are free, and many welcome children. Length of stay varies by program, commonly from a few weeks to several months. Some programs also offer longer-term or scattered-site housing. Space is not guaranteed, so call ahead if you can.",
+"scope": "base",
+"cat": "services",
+"k": "emergency shelter safe house housing stay confidential free",
+"rev": "2026-12-17"
+},
+{
+"t": "What to bring to a shelter",
+"s": "WomensLaw.org",
+"u": "https://www.womenslaw.org/",
+"x": "If you can take things safely, useful items include: an ID or driver's license, birth certificates and Social Security cards, immigration papers, insurance cards and medicines, keys, a phone and charger, some cash or a bank card, and a change of clothes. Bring children's records and comfort items too. If you cannot take everything, take what you can; most programs can still help you get documents later. Do not put yourself in danger to collect things.",
+"scope": "base",
+"cat": "services",
+"k": "bring shelter pack bag documents id what to take",
+"rev": "2026-12-17"
+},
+{
+"t": "Do I need ID to get help or stay at a shelter?",
+"s": "WomensLaw.org",
+"u": "https://www.womenslaw.org/",
+"x": "Usually no. Most domestic violence programs and shelters can help you even if you do not have an ID, and advocates can help you replace documents later. Some shelters ask for ID if you have it. Call the local crisis line and ask what they need. A police report is not required to go to a shelter, and you do not have to press charges to get help.",
+"scope": "base",
+"cat": "services",
+"k": "id identification documents shelter need no id papers",
+"rev": "2026-12-17"
+},
+{
+"t": "Are services free?",
+"s": "National Network to End Domestic Violence",
+"u": "https://nnedv.org/",
+"x": "Most domestic violence services are free and confidential. Crisis hotlines are free, emergency shelter is usually free, and advocacy, support groups and court help usually cost nothing. Some longer-term or transitional housing programs charge rent or a portion of income. Ask each program what, if anything, costs money. You do not need insurance to call a hotline or get help with a safety plan.",
+"scope": "base",
+"cat": "services",
+"k": "free cost money pay insurance charge services",
+"rev": "2026-12-17"
+},
+{
+"t": "Do programs serve men?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/men-can-be-victims-of-abuse-too/",
+"x": "Yes. Domestic violence happens to men too; the CDC estimates about 1 in 10 men has experienced rape, physical violence, or stalking by an intimate partner, and about 1 in 7 has experienced severe physical violence. Many programs serve men, though shelter space for men can be limited. Call the local hotline and ask what is available; a program may offer a hotel voucher or a referral. You deserve support and respect.",
+"scope": "base",
+"cat": "services",
+"k": "men male survivors man abuse victim serve men shelter",
+"rev": "2026-12-17"
+},
+{
+"t": "Do programs serve LGBTQ+ survivors?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/identify-abuse/abuse-and-cultural-context",
+"x": "Yes. Domestic violence happens in LGBTQ+ relationships too, and survivors can face extra barriers such as threats to out someone, isolation, or programs that are not set up for them. Many programs serve LGBTQ+ survivors; call ahead and ask about shelter options and staff training. You have the right to be treated with respect. If a program is not a good fit, an advocate can help you find another.",
+"scope": "base",
+"cat": "services",
+"k": "lgbtq gay lesbian bisexual trans queer survivor shelter serve",
+"rev": "2026-12-17"
+},
+{
+"t": "Finding a shelter near you",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/",
+"x": "Not near this organization, or its shelter is full? The National Domestic Violence Hotline, 1-800-799-7233 (text START to 88788), can refer you to a shelter or program anywhere in the United States. You can also call 211 in most states, or contact your state's domestic violence coalition, which knows every local program. A local program can often help even if you live outside its usual service area, or tell you who serves your town.",
+"scope": "base",
+"cat": "services",
+"k": "find shelter near me nearby location referral 211 coalition",
+"rev": "2026-12-17"
+},
+{
+"t": "Connecticut helplines (CT)",
+"s": "Connecticut Coalition Against Domestic Violence",
+"u": "https://ctsafeconnect.org/",
+"x": "For anyone in Connecticut, including Canton and the Hartford area: CT Safe Connect is the state's 24/7 domestic violence resource line. Call or text (888) 774-2900, or visit ctsafeconnect.org. Advocates can connect you to the nearest shelter or program in your town, anywhere in the state. You can also call 211 for shelter referrals.",
+"scope": "base",
+"cat": "services",
+"k": "connecticut ct hartford canton safe connect helpline number",
+"rev": "2026-12-17"
+},
+{
+"t": "What does a domestic violence advocate do?",
+"s": "National Network to End Domestic Violence",
+"u": "https://nnedv.org/",
+"x": "An advocate is a trained staff member who listens, explains options, and helps survivors make their own decisions. Advocates can help with safety planning, shelter, protection order paperwork, court accompaniment, and referrals to lawyers, housing, or counseling. They are usually free and confidential, and they are not lawyers. You can call a hotline just to talk, even if you are not sure what you want yet.",
+"scope": "base",
+"cat": "services",
+"k": "advocate advocacy help what does advocate do support",
+"rev": "2026-12-17"
+},
+{
+"t": "Who can I talk to if I'm not sure it's abuse?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/",
+"x": "You do not need a label or proof to reach out. If someone makes you feel afraid, controlled, or small, an advocate can talk it through with you and help you see your options. Call the 24/7 National Domestic Violence Hotline at 1-800-799-7233, text START to 88788, or chat at thehotline.org. Calls are free and confidential, and you can stay anonymous.",
+"scope": "base",
+"cat": "services",
+"k": "not sure is it abuse unsure confused talk someone question",
+"rev": "2026-12-17"
+},
+{
+"t": "How do I help a friend who is being abused?",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/getting-help-for-a-friend-in-need/",
+"x": "Listen and believe them, and let them make their own choices instead of telling them to leave. Say you are worried, ask what they need, and share the hotline number (1-800-799-7233). You can offer practical help like storing a bag, a place to go, or childcare. If you see abuse happening, the 5 D's of bystander intervention are: distract, delegate, document (safely), delay, and direct. Check in again later; support matters.",
+"scope": "base",
+"cat": "services",
+"k": "help friend support someone worried friend family bystander 5 ds",
+"rev": "2026-12-17"
+},
+{
+"t": "What is 988 or 211?",
+"s": "988 Suicide & Crisis Lifeline / United Way 211",
+"u": "https://988lifeline.org/",
+"x": "988 is the Suicide & Crisis Lifeline: call or text 988, 24/7, for suicidal thoughts, emotional distress, or substance use crisis. 211 is a community resource line in most of the US: call 211 or visit 211.org for help with housing, food, utilities, childcare, and local services. Both are free and confidential. In an immediate emergency, call 911.",
+"scope": "base",
+"cat": "services",
+"k": "988 211 crisis line mental health resources community help",
+"rev": "2026-12-17"
+},
+{
+"t": "Immigration status and abuse",
+"s": "U.S. Citizenship and Immigration Services",
+"u": "https://www.uscis.gov/humanitarian/abused-spouses-children-and-parents",
+"x": "An abuser may threaten to take away papers, a green card, or children. In the US, some survivors can get immigration protection without the abuser's help: VAWA for certain spouses, children and parents of US citizens or lawful permanent residents; the U visa for victims of certain crimes; and the T visa for trafficking survivors. A local advocate can connect you to free or low-cost immigration lawyers. Your immigration status does not have to stop you from getting safety help.",
+"scope": "base",
+"cat": "immigration",
+"k": "immigration status papers green card visa deport abuser threat",
+"rev": "2026-12-17"
+},
+{
+"t": "VAWA self-petition (green card without the abuser)",
+"s": "U.S. Citizenship and Immigration Services",
+"u": "https://www.uscis.gov/humanitarian/abused-spouses-children-and-parents",
+"x": "A VAWA self-petition lets certain abused spouses, children, and parents of US citizens or lawful permanent residents apply for a green card without the abuser's knowledge or participation. It is for people who were abused by a US citizen or green-card holder spouse or parent, or by a US citizen child. The abuser does not need to agree. Get help from a free immigration legal program; deadlines and evidence rules matter.",
+"scope": "base",
+"cat": "immigration",
+"k": "vawa self petition green card spouse abused without abuser immigrant",
+"rev": "2026-12-17"
+},
+{
+"t": "U visa for crime victims",
+"s": "U.S. Citizenship and Immigration Services",
+"u": "https://www.uscis.gov/humanitarian/victims-of-criminal-activity-u-nonimmigrant-status",
+"x": "The U visa is for people who were victims of certain crimes, including domestic violence, sexual assault, stalking, and trafficking, and who are willing to help law enforcement investigate or prosecute. It requires a law enforcement certification (Form I-918, Supplement B) and is capped at 10,000 principal visas per year, so backlogs are long. U visa holders can include spouses and children and can later apply for a green card. A free immigration lawyer or advocate can explain your options.",
+"scope": "base",
+"cat": "immigration",
+"k": "u visa uvisa crime victim immigrant certification law enforcement status",
+"rev": "2026-12-17"
+},
+{
+"t": "VAWA housing protections",
+"s": "U.S. Department of Housing and Urban Development (HUD)",
+"u": "https://www.hud.gov/hud-partners/fair-housing-vawa",
+"x": "Under the Violence Against Women Act (VAWA), people in federally assisted housing (public housing, Section 8 vouchers, and other HUD programs) cannot be denied housing or evicted just because they are survivors of domestic violence, dating violence, sexual assault, or stalking. Survivors can ask for an emergency transfer in some situations, and landlords must keep the documents they provide confidential. VAWA does not cover most private, market-rate rentals. Ask your housing office or an advocate for help with VAWA rights.",
+"scope": "base",
+"cat": "housing",
+"k": "vawa housing hud section 8 public housing eviction tenant rights",
+"rev": "2026-12-17"
+},
+{
+"t": "Housing help after leaving",
+"s": "National Network to End Domestic Violence",
+"u": "https://nnedv.org/",
+"x": "Besides emergency shelter, many areas have transitional housing, rapid re-housing, rental assistance and housing advocates. Survivors in federally assisted housing have special protections under the Violence Against Women Act. A local domestic violence program can tell you what housing help exists where you live and help with applications. If you are worried about a lease, a broken lease, or eviction, ask an advocate before acting.",
+"scope": "base",
+"cat": "housing",
+"k": "housing help rent lease eviction apartment after leaving",
+"rev": "2026-12-17"
+},
+{
+"t": "Keeping your job, money, and address private",
+"s": "WomensLaw.org",
+"u": "https://www.womenslaw.org/",
+"x": "You can get help with work, school, and privacy. Advocates can help you talk to an employer about time off or safety, and many states have address confidentiality programs that let you use a substitute address for mail and records. Courts and schools may have their own safety steps. If you are worried about being found, tell an advocate: confidentiality planning is part of safety planning. For money, ask about separate bank accounts and keeping your own ID and paychecks.",
+"scope": "base",
+"cat": "work",
+"k": "job work address private confidentiality address confidentiality program money",
+"rev": "2026-12-17"
+},
+{
+"t": "Money safety plan: getting your own money and credit",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/financialabuse/",
+"x": "Steps toward money safety can include opening a bank account in your own name at a bank the abuser does not use, keeping your ID and a little cash in a safe place, getting a copy of your credit report, and asking about free credit freezes. If you can, save paychecks or benefits somewhere the abuser cannot reach. An advocate can connect you to financial coaches or legal help. Do not do anything that could tip off the abuser without a safety plan.",
+"scope": "base",
+"cat": "money",
+"k": "money bank account credit financial safety cash income",
+"rev": "2026-12-17"
+},
+{
+"t": "Sexual assault: options after",
+"s": "RAINN",
+"u": "https://www.rainn.org/",
+"x": "After a sexual assault, you get to decide what happens next. You can get medical care, ask for a forensic exam, and talk to an advocate. You do not have to report to police to get medical care or an exam; an advocate can explain your options and time limits, which vary by state. Save clothes and messages if you can, but do not worry about doing everything perfectly. The 24/7 National Sexual Assault Hotline is 1-800-656-4673. It was not your fault.",
+"scope": "base",
+"cat": "health",
+"k": "sexual assault rape options after hotline medical exam police",
+"rev": "2026-12-17"
+},
+{
+"t": "What is a sexual assault forensic exam (rape kit)?",
+"s": "RAINN",
+"u": "https://rainn.org/2240/getting-a-sexual-assault-forensic-exam-safe/",
+"x": "A forensic exam (often called a rape kit) collects DNA evidence by a trained examiner, usually a SANE (Sexual Assault Nurse Examiner). In most cases DNA evidence should be collected within 72 hours, though other evidence may help later. You do not have to report to police, and under VAWA it should not cost you anything. You can take a support person and ask what happens before you decide. Call RAINN at 1-800-656-4673 for a local exam site.",
+"scope": "base",
+"cat": "health",
+"k": "rape kit forensic exam sane sexual assault dna 72 hours free",
+"rev": "2026-12-17"
+},
+{
+"t": "Mental health, trauma, and suicide support",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/",
+"x": "Abuse can affect mental health: anxiety, depression, trouble sleeping, PTSD-like symptoms, and thoughts of suicide are common. It is not your fault, and support can help. You can call or text 988 for the Suicide & Crisis Lifeline, or call the domestic violence hotline at 1-800-799-7233 just to talk. If you feel in immediate danger of hurting yourself, call 911. A doctor or counselor who understands trauma can help.",
+"scope": "base",
+"cat": "health",
+"k": "mental health depression anxiety ptsd suicide 988 counseling",
+"rev": "2026-12-17"
+},
+{
+"t": "Talking to a doctor about abuse",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/types-of-abuse/",
+"x": "You can tell a doctor, nurse, or midwife privately, even if the abuser is in the room; ask for a moment alone. They can check injuries, treat you, document what they see, and connect you with services. Health records can also be useful later. If you are on a shared insurance account, think about whether the visit or billing might be visible. You decide how much to share, and you can bring a trusted friend.",
+"scope": "base",
+"cat": "health",
+"k": "doctor nurse midwife medical provider tell private health records",
+"rev": "2026-12-17"
+},
+{
+"t": "Supporting children during abuse",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/plan-for-safety/supporting-your-children/",
+"x": "Children notice and are affected by abuse, even when they seem too young to understand. Keep routines and reassure them it is not their fault. A simple plan (where to go, who to call, a code word) can help them feel safer. Tell their school or daycare if you need to, and keep their documents and medicines with yours. An advocate can help you talk with your children and find counseling or childcare.",
+"scope": "base",
+"cat": "children",
+"k": "children kids supporting child affected exposure school routine",
+"rev": "2026-12-17"
+},
+{
+"t": "Dating violence and teens",
+"s": "love is respect",
+"u": "https://www.loveisrespect.org/resources/types-of-abuse/",
+"x": "Dating violence can happen to teens and young adults, including physical, emotional, sexual, and digital abuse such as checking a partner's phone or sharing private photos. Warning signs include jealousy, put-downs, isolation, and pressure for sex. Being scared, controlled, or repeatedly put down is not normal or okay. If it is happening to you or a friend, love is respect answers 24/7 at 1-866-331-9474, by text at LOVEIS to 22522, or at loveisrespect.org. Schools and local programs can help too.",
+"scope": "base",
+"cat": "children",
+"k": "dating violence teens teenager teen love is respect dating abuse",
+"rev": "2026-12-17"
+},
+{
+"t": "Domestic abuse in older adults",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/domestic-abuse-in-older-adults/",
+"x": "Domestic abuse can happen at any age, including to older adults. It may come from a partner or caregiver and include physical abuse, neglect, controlling money or medication, or isolation. Older survivors may face barriers like living on a fixed income, health needs, or generations of marriage. Programs and advocates can help; an advocate can talk through options. If someone is neglecting or abusing an older adult, Adult Protective Services in the area may also help.",
+"scope": "base",
+"cat": "communities",
+"k": "older adults elderly seniors aging elder abuse caregiver mom dad mother father parent",
+"rev": "2026-12-17"
+},
+{
+"t": "Disability and abuse",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/resources/people-with-disabilities-and-domestic-violence/",
+"x": "People with disabilities are at higher risk of abuse, and abusers may take advantage of care needs: withholding medicine, wheelchair, or communication aids, controlling benefits, or threatening to leave them without care. Shelters and programs should provide accommodations and accessible communication. You have the right to ask for what you need. An advocate can help you plan, including if the abuser is your caregiver or you need accessible housing.",
+"scope": "base",
+"cat": "communities",
+"k": "disability disabilities disabled wheelchair caregiver access accommodations",
+"rev": "2026-12-17"
+},
+{
+"t": "Native survivors: StrongHearts Native Helpline",
+"s": "StrongHearts Native Helpline",
+"u": "https://strongheartshelpline.org/",
+"x": "StrongHearts Native Helpline is a 24/7, confidential, culturally based domestic and dating violence helpline for Native Americans and Alaska Natives. Call or text 1-844-762-8483. Advocates can listen, help with safety planning, and connect you with tribal or local programs. You do not have to be enrolled in a tribe to call. The National Domestic Violence Hotline (1-800-799-7233) can also connect you with services.",
+"scope": "base",
+"cat": "communities",
+"k": "native american alaska native indigenous tribal stronghearts helpline",
+"rev": "2026-12-17"
+},
+{
+"t": "Core terms: domestic violence, IPV, survivor, victim",
+"s": "CDC",
+"u": "https://www.cdc.gov/intimate-partner-violence/about/index.html",
+"x": "Core terms used in the field: domestic violence (DV) and intimate partner violence (IPV) mean a pattern of coercive behavior between current or former partners; IPV is the broader public-health term. Survivor is often preferred for someone who has lived through abuse; victim is used in legal settings and is also valid. Coercive control names the pattern of (often non-physical) domination and isolation. Intimate partner homicide means a partner or ex-partner kills the other.",
+"scope": "base",
+"cat": "terms",
+"k": "terminology glossary terms definition domestic violence ipv survivor victim coercive control",
+"rev": "2026-12-17"
+},
+{
+"t": "Advocacy terms: advocate, survivor-defined, trauma-informed, harm reduction",
+"s": "SAMHSA",
+"u": "https://www.samhsa.gov/resource/dbhis/infographic-6-guiding-principles-trauma-informed-approach",
+"x": "Advocate: trained staff who support survivors and explain options without deciding for them. Survivor-defined advocacy: the survivor sets the goals and pace. Trauma-informed care follows six principles (safety; trustworthiness and transparency; peer support; collaboration and mutuality; empowerment, voice, and choice; and attention to culture and history). Harm reduction means meeting people where they are, without making help conditional on leaving. Universal education means sharing DV information with everyone, not only people who disclose.",
+"scope": "base",
+"cat": "terms",
+"k": "advocacy terminology glossary survivor defined trauma-informed samhsa harm reduction universal education",
+"rev": "2026-12-17"
+},
+{
+"t": "Assessment terms: safety plan, danger assessment, lethality, warm handoff",
+"s": "National Domestic Violence Hotline",
+"u": "https://www.thehotline.org/what-is-a-safety-plan/",
+"x": "Safety plan: a practical, personalized plan for staying safer, leaving, or after leaving. Risk assessment asks about factors linked to harm; the Danger Assessment (Jacquelyn Campbell) and Lethality Assessment Program (LAP) are the tools most often named. Lethality means the likelihood of being killed; strangulation, threats to kill, guns, and stalking are key indicators. A warm handoff is a direct, personal introduction to the next service (a call made with the survivor), rather than just handing over a phone number.",
+"scope": "base",
+"cat": "terms",
+"k": "terminology assessment safety plan danger assessment lethality warm handoff risk",
+"rev": "2026-12-17"
+},
+{
+"t": "Types of advocacy and service terms",
+"s": "National Network to End Domestic Violence",
+"u": "https://nnedv.org/",
+"x": "Common service terms: crisis line/hotline (24/7 phone, text, or chat support); shelter or emergency shelter (short-term safe housing); transitional housing (longer-term supportive housing); resident vs. non-resident services (housing vs. outreach); court advocacy (help with protection orders and court); and legal advocate (trained in court process, not a lawyer). Confidentiality means the program does not reveal you stayed or called. Address confidentiality program gives survivors a substitute mailing address.",
+"scope": "base",
+"cat": "terms",
+"k": "terminology service terms hotline shelter transitional housing court advocacy confidential address confidentiality",
+"rev": "2026-12-17"
+}
+]

@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "release": 21,
+  "built_at": "2026-12-22T02:04:03.685Z",
+  "prev": "fd9a93012efe62cab960dea46ae9defe1b0452172bbdd753e68fef7151d1862a",
+  "edge": "https://cipherline-demo.grahamwork.workers.dev",
+  "code": {
+    "build.mjs": "7dfefd45324203392ef182ecf019fef06f6a8d413ed348bd5717d104746c92f2",
+    "worker/edge.js": "0d0b34b96d8b2fe9d6344b1189a1f99eb8383bdea7450dd2fd68145a04571c4e",
+    "src/verify.js": "5c221b12344db76783f2054d08a7a12a21d9871a8f6239e74368154ebde67a2c",
+    "agent/content.mjs": "9f30b6ac3fc8478f8bab8cfa989590e58f4b3615516ba32582221ab81a579eb1",
+    "agent/convert.mjs": "3ef2cbd407fbaf1108f3867360e6cc929da02e0e0c6801949b724526a0eba182",
+    "agent/handler.mjs": "921bc8d3afb0a24a98d44235beee4aa98302fed6b9ca994a443433c8e5d60196",
+    "pages/claim.html": "e35d0a837bd0ad9dc0cc5d8a0d11091c29e1fbb2fa07ae96c9ad63e511c07371",
+    "pages/claim.js": "aa3520d3700ccd55094d6ddba394eb91c5883596deb818da1a0f192f55c78530",
+    "pages/demo.html": "8cbecb6a6eb609d014fcafd5907589cf3e9f301fb771eda86c0e71d8da3b371d",
+    "pages/embed.html": "082277dfc7c6e6428a4166ca5009062a5f7656667619340264a46a620ee30220",
+    "pages/verify.html": "2b4b3c1bd4e206b3fde10fe52eeecdd1650f6a032225490b223f0438675249e3"
+  },
+  "datasets": [
+    {
+      "id": "directory",
+      "path": "/d/fe93e54ec34cc7f6d0831eec4282fd5d18794e3a175a5665385e6ef428853967.json",
+      "sha256": "fe93e54ec34cc7f6d0831eec4282fd5d18794e3a175a5665385e6ef428853967",
+      "entries": 2893,
+      "built_at": "2026-12-22T02:04:03.685Z",
+      "title": "U.S. family-violence organizations (IRS L41)",
+      "publisher": "IRS Exempt Organizations Business Master File"
+    },
+    {
+      "id": "national",
+      "path": "/d/0c4ea4278993d94b8b97fbf5023c2c87a2701af445202346ba37f959315f629e.json",
+      "sha256": "0c4ea4278993d94b8b97fbf5023c2c87a2701af445202346ba37f959315f629e",
+      "entries": 82,
+      "built_at": "2026-12-22T02:04:03.685Z",
+      "title": "Cipherline national knowledge base",
+      "publisher": "Cipherline (sourced to CDC, DOJ, NNEDV and others)"
+    },
+    {
+      "id": "org:aldergrove",
+      "path": "/d/3f2d02388813100f572f41ff96e8c87b7ebc2ef129d08b3067a9cc8e1609062f.json",
+      "sha256": "3f2d02388813100f572f41ff96e8c87b7ebc2ef129d08b3067a9cc8e1609062f",
+      "entries": 37,
+      "built_at": "2026-12-22T02:04:03.685Z",
+      "title": "Alder Grove site pack",
+      "publisher": "Alder Grove"
+    }
+  ],
+  "profiles": {
+    "aldergrove": "e5b4d937620ba6a217e665b530d270c08ec8431ab882142a038319abb83a8df4"
+  },
+  "widget": {
+    "version": "0.1.0",
+    "path": "/w/caaaeea80d4a163d/widget.js",
+    "sha256": "caaaeea80d4a163d525c36c1845adde07f8124325848d3b8d2f55775105ec488",
+    "sri": "sha256-yqruqA1KFj1SXDbBhFrd4H+BJDJYSNO40vVXdRBexIg=",
+    "bytes": 111664
+  },
+  "model_pins": {
+    "e2ee-glm-5-3-flash": "0x3b753b4406613c5e70ae640508632b600424fa0c"
+  },
+  "key_id": "release-1",
+  "sig": "89d54f2f33a2ae98b6386c4af891acdc02a6a6695644e5f38a241a8b3a596bd7cd1c323e2121d8db64d6d52f2e89481d66b977ca44acb009e0869e927a6b4b05"
+}
