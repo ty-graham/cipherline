@@ -7,19 +7,18 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='6' fill='%2316202B'/%3E%3Cpath d='M12 4.6c2.5 2.7 3.8 4.8 3.8 7a3.8 3.8 0 0 1-7.6 0c0-2.2 1.3-4.3 3.8-7z' fill='%23E8963C'/%3E%3Cpath d='M9.2 19.4h5.6' stroke='%23E8963C' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="description" content="Review and approve the Answer Card for {{NAME}}.">
 <style>
-@font-face{font-family:'Lato';src:url('/fonts/lato-400-latin.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Lato';src:url('/fonts/lato-700-latin.woff2') format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:'Lato';src:url('/fonts/lato-900-latin.woff2') format('woff2');font-weight:900;font-display:swap}
-:root{--bg:#f7f5ed;--surface:#fffefc;--ink:#1c2a38;--body:#2c3e52;--muted:#4a5a6a;--line:rgba(28,42,56,.14);--ok:#2f6b4f;--bad:#8b3a3a}
+@font-face{font-family:'Figtree';src:url('/fonts/figtree-var-latin.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:'Literata';src:url('/fonts/literata-var-latin.woff2') format('woff2');font-weight:400 600;font-style:normal;font-display:swap}
+:root{--bg:#F2F6EF;--surface:#FBFDFA;--ink:#112C1D;--body:#2A4A37;--muted:#4F6E5B;--line:rgba(17,44,29,.14);--ok:#2E7D4F;--bad:#8B3A3A}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--body);font:16px/1.6 'Lato',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-a{color:#2e3f5c}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.6 'Figtree',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:#1E5C38}
 .wrap{max-width:820px;margin:0 auto;padding:28px 22px 60px}
 .top{display:flex;align-items:center;gap:12px;padding:6px 0 22px;border-bottom:1px solid var(--line)}
-.mark{width:32px;height:32px;border-radius:9px;background:#2e3f5c;color:#e8eff6;display:grid;place-items:center;font:700 12px/1 sans-serif;letter-spacing:.04em}
+.mark{width:32px;height:32px;border-radius:9px;background:#1E5C38;color:#F2F6EF;display:grid;place-items:center;font:700 12px/1 sans-serif;letter-spacing:.04em}
 .brand{font-weight:900;color:var(--ink);font-size:18px;text-decoration:none}
 .top nav{margin-left:auto;display:flex;gap:16px;font-size:13px;flex-wrap:wrap}
-h1{font-size:clamp(28px,4vw,38px);line-height:1.1;letter-spacing:-.02em;color:var(--ink);margin:26px 0 8px}
+h1{font-family:'Literata',Georgia,serif;font-weight:600;font-size:clamp(28px,4vw,38px);line-height:1.1;letter-spacing:-.02em;color:var(--ink);margin:26px 0 8px}
 .lede{max-width:64ch;margin:0 0 22px;font-size:17px}
 section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:0 0 16px}
 h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:700}
@@ -28,15 +27,15 @@ td{padding:8px 0;border-top:1px solid rgba(28,42,56,.08);vertical-align:top}
 tr:first-child td{border-top:0}
 td:first-child{width:28%;font-weight:700;color:var(--ink);padding-right:14px}
 .src{font-size:12px;color:var(--muted)}
-.badge{display:inline-block;font:700 11px/1.7 'Lato',sans-serif;letter-spacing:.06em;padding:1px 9px;border-radius:999px;background:#eef0f2;color:#4a5a6a;text-transform:uppercase}
-.badge.demo{background:#e6eef6;color:#2e3f5c}
+.badge{display:inline-block;font:700 11px/1.7 'Figtree',sans-serif;letter-spacing:.06em;padding:1px 9px;border-radius:999px;background:#eef0f2;color:#4F6E5B;text-transform:uppercase}
+.badge.demo{background:#e6eef6;color:#1E5C38}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
 input[type=email],input[type=text]{flex:1 1 220px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
-button{padding:10px 16px;border:0;border-radius:10px;background:#2e3f5c;color:#fff;font:700 14px 'Lato',sans-serif;cursor:pointer}
+button{padding:10px 16px;border:0;border-radius:10px;background:#1E5C38;color:#fff;font:700 14px 'Figtree',sans-serif;cursor:pointer}
 button[disabled]{opacity:.55;cursor:default}
 #result{font-size:14px;margin-top:10px}
 #result.ok{color:var(--ok)} #result.bad{color:var(--bad)}
-pre{background:#1c2a38;color:#e8eff6;padding:12px 14px;border-radius:10px;overflow:auto;font-size:12px;line-height:1.5}
+pre{background:#112C1D;color:#F2F6EF;padding:12px 14px;border-radius:10px;overflow:auto;font-size:12px;line-height:1.5}
 .muted{color:var(--muted);font-size:13px}
 .foot{margin-top:22px;font-size:13px;color:var(--muted)}
 </style>

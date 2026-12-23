@@ -2,7 +2,7 @@
 
 Private, verifiable chat for domestic-violence and crisis programs.
 
-A program adds one script tag to its site. Visitors get answers drawn from the program's own pages plus a sourced national knowledge base. Questions are encrypted in the browser to a Venice attested enclave, and nothing is stored: not by the program, not by the relay, not by the model host.
+A program adds one script tag to its site. Visitors get answers drawn from the program's own pages plus a sourced national knowledge base. Questions are encrypted in the browser to a Venice attested enclave, Venice stores no prompt and no response; the signed knowledge base, the national oracle and the program's own pages are kept.
 
 **Live:** landing [privatelantern.com](https://privatelantern.com) · demo [demo.privatelantern.com](https://demo.privatelantern.com) (fictional Alder Grove program, whose site at [aldergrove.privatelantern.com](https://aldergrove.privatelantern.com) loads the widget) · verifier [demo.privatelantern.com/verify](https://demo.privatelantern.com/verify)
 
@@ -23,9 +23,11 @@ The full trust model, retention ledger and what the relay can see: [`SECURITY.md
 ```
 npm install
 npm run build          # signs a release manifest; needs a seed (see below)
-export VENICE_API_KEY=your_key
+export VENICE_API_KEY=your_key   # your own Venice key with credits; inference is billed to it (~$0.17/mo at 60 chats)
 npm start              # http://localhost:3100  →  /, /verify, /claim/aldergrove
 ```
+
+**Keeping the E2EE guarantee.** The encrypted-to-an-enclave claim depends on two choices, and both are checked, not assumed. The relay has no configurable base URL: `worker/edge.js` and `server.js` call `https://api.venice.ai/api/v1` for both `/tee/attestation` and `/chat/completions`. The model is pinned: `config/pins.json` maps each E2EE model id to the enclave signer address, the build refuses a pin without `tee` and `provider`, and the widget rejects any attestation whose model or derived signer does not match, or that lacks valid TDX flags and a fresh nonce. An answer that comes back unencrypted is refused and never shown. Point the relay at another provider or a model without E2EE and you are no longer encrypted to an enclave; `/verify` shows the model pins of the release you are running.
 
 The build fails closed without a signing seed: set `PRIVATELANTERN_SIGNING_KEY` (hex seed), or keep `keys/release-1.seed` (gitignored). The releases in `manifests/` and `chain.json` are signed with the project's release key. To sign your own chain with your own key, clear `manifests/` and `chain.json`, remove `keys/release-1.pub`, and run `npm run build -- --init-key` once.
 

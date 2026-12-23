@@ -128,6 +128,14 @@ for (const slug of Object.keys(profiles).sort()) {
 
 /* ------------------------------------------------------------------- widget */
 const pinsCfg = JSON.parse(fs.readFileSync(R('config', 'pins.json'), 'utf8'));
+// E2EE is a property of the endpoint and the model, not of the widget: refuse to build a
+// release whose pins are not Venice E2EE (TEE) models with a signing address.
+for (const [m, o] of Object.entries(pinsCfg)) {
+  if (!/^e2ee-/.test(m)) throw new Error(`pins.json: ${m} is not a Venice e2ee-* model id`);
+  if (!/^0x[0-9a-fA-F]{40}$/.test(o.signing_address || '')) throw new Error(`pins.json: ${m} needs a 0x signing_address`);
+  if (!o.tee || !o.provider) throw new Error(`pins.json: ${m} needs tee and provider`);
+}
+if (!Object.keys(pinsCfg).length) throw new Error('pins.json has no pinned E2EE models');
 const PINS = Object.fromEntries(Object.entries(pinsCfg).map(([m, o]) => [m, o.signing_address]));
 const widgetDefs = {
   __CL_RELEASE_PUBKEY__: JSON.stringify(PUB_HEX),

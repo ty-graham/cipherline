@@ -15,6 +15,7 @@
     "DAILY_CAP": "12000"
   },
   "workers_dev": false,
+  "services": [{ "binding": "ORACLE", "service": "privatelantern-oracle" }],
   "routes": [
     {
       "pattern": "demo.privatelantern.com",

@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "release": 42,
+  "built_at": "2026-12-23T17:51:37.853Z",
+  "prev": "856b536d5706aa92dd25c0fb19253ae5c12c5e1817b77e2f9d1f5ec68cc71177",
+  "edge": "https://demo.privatelantern.com",
+  "code": {
+    "build.mjs": "9a809854dd2564e08e2a9c0b6028e09d61071a6fe362a9da51f2b5146a3244e3",
+    "worker/edge.js": "0465d9d202e69a383e50aca341c88db9a1521581e7a5aacdf9f7ec15800d69f0",
+    "src/verify.js": "0b6fe389af3129f909cc8e1e72ae9a8bf3720cec96c9f78abdf34b9655a2cdd9",
+    "agent/content.mjs": "bb227106867acd92bbb2f75baa4d69ecea57bb01d675d91d6d839047e71df606",
+    "agent/convert.mjs": "5f4d2ac57358622e190543ee10c91d057ee573c1fc5b97f51ec4a4b88968d621",
+    "agent/handler.mjs": "65c18fa70e41f39c2519094f7deb3d5183c9d5d39820f367797d248f14174298",
+    "pages/claim.html": "ba1a49f844799bf18183a2c6b4e8c80a698c2e89f790c97be28432bb78f490fa",
+    "pages/claim.js": "d95fafb9246c01a7f05c72e5502ffd0660bd6205f224d5fca9cd180dba342aef",
+    "pages/demo.html": "d64fb15f2729b5399213cb3d77ed2b84876e0e58ce49f6116545345fba475d24",
+    "pages/embed.html": "d2838bdca058dc8e46004e7d9147e72d5067fbfec11d3edde3e002581de79b9d",
+    "pages/verify.html": "3a8650445f230c39b957f04cf6193ac47fe5468d05b55c06c9f4da2ad18cfd9e"
+  },
+  "datasets": [
+    {
+      "id": "directory",
+      "path": "/d/fe93e54ec34cc7f6d0831eec4282fd5d18794e3a175a5665385e6ef428853967.json",
+      "sha256": "fe93e54ec34cc7f6d0831eec4282fd5d18794e3a175a5665385e6ef428853967",
+      "entries": 2893,
+      "built_at": "2026-12-23T17:51:37.853Z",
+      "title": "U.S. family-violence organizations (IRS L41)",
+      "publisher": "IRS Exempt Organizations Business Master File"
+    },
+    {
+      "id": "national",
+      "path": "/d/0c4ea4278993d94b8b97fbf5023c2c87a2701af445202346ba37f959315f629e.json",
+      "sha256": "0c4ea4278993d94b8b97fbf5023c2c87a2701af445202346ba37f959315f629e",
+      "entries": 82,
+      "built_at": "2026-12-23T17:51:37.853Z",
+      "title": "PrivateLantern national knowledge base",
+      "publisher": "PrivateLantern (sourced to CDC, DOJ, NNEDV and others)"
+    },
+    {
+      "id": "org:aldergrove",
+      "path": "/d/26c44fbf51c32527a904809fa487f5d85436d3e39e3a56c13dbc7f6af1349c1d.json",
+      "sha256": "26c44fbf51c32527a904809fa487f5d85436d3e39e3a56c13dbc7f6af1349c1d",
+      "entries": 37,
+      "built_at": "2026-12-23T17:51:37.853Z",
+      "title": "Alder Grove site pack",
+      "publisher": "Alder Grove"
+    }
+  ],
+  "profiles": {
+    "aldergrove": "764957199ecc7f8a6ae9d02b7fed30f77c0507f043e4adda071b8e03670cfb07"
+  },
+  "widget": {
+    "version": "1.0.0",
+    "path": "/w/511cccc96406dcad/widget.js",
+    "sha256": "511cccc96406dcadd67abb968aeaceba33e46dd3250e8c51caa8eef120d8afab",
+    "sri": "sha256-URzMyWQG3K3WeruWiurOujPkbdMlDoxRyqju8SDYr6s=",
+    "bytes": 114388
+  },
+  "verifier": {
+    "path": "/v/3a72ee0de6bc7e55466a00d19b8a359c6521479675ecb8f1074d177b3b5e141b/verify.js",
+    "sha256": "3a72ee0de6bc7e55466a00d19b8a359c6521479675ecb8f1074d177b3b5e141b",
+    "sri": "sha256-OnLuDea8flVGagDRm4o1nGUhR5Z17LjxB00XezteFBs=",
+    "bytes": 48507
+  },
+  "loaders": {
+    "aldergrove": "b1e9403ff40bab56d0ac15129805e0151a10fdf022734c3eadb6c1dca073f799"
+  },
+  "model_pins": {
+    "e2ee-glm-5-3-flash": "0x3b753b4406613c5e70ae640508632b600424fa0c"
+  },
+  "key_id": "release-1",
+  "sig": "32aaee9b542c7f27a3695e5ef80fcaf7f5a62d18b5223d859317c715753a33f45efa42e9d3f17c781de55955f770b61251eaf5d97084365607661e6f68a13c02"
+}

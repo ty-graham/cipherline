@@ -51,7 +51,7 @@ if (ATTRS.starters) {
 }
 
 const S = {
-  greeting: { en: 'Hi. Ask about shelter, hours, or what to bring. I answer from this site’s pages and labeled US guidance, and nothing you type is saved.', es: 'Hola. Pregunta por el refugio, el horario o qué llevar. Respondo con las páginas de este sitio y orientación general etiquetada de EE. UU., y nada de lo que escribes se guarda.' },
+  greeting: { en: 'Hi. Ask about shelter, hours, or what to bring. I answer from this site’s pages and labeled US guidance. Encrypted in this tab to a Venice enclave; Venice stores no prompt and no response.', es: 'Hola. Pregunta por el refugio, el horario o qué llevar. Respondo con las páginas de este sitio y orientación general etiquetada de EE. UU. Cifrado en esta pestaña hacia un enclave de Venice; Venice no guarda ni la pregunta ni la respuesta.' },
   trylabel: { en: 'Try asking', es: 'Prueba preguntar' },
   placeholder: { en: 'Ask a question…', es: 'Escribe tu pregunta…' },
   langnote: { en: 'Answering in English', es: 'Respondiendo en español' },
@@ -59,7 +59,7 @@ const S = {
   langAria: { en: 'Switch to Spanish', es: 'Switch to English' },
   lockTitle: { en: 'End-to-end encrypted', es: 'Cifrado de extremo a extremo' },
   lockTxt: { en: 'Encrypted', es: 'Cifrado' },
-  promise: { en: 'Nothing you type is saved: not by this site, not by us, not by the model host.', es: 'Nada de lo que escribes se guarda: ni por este sitio, ni por nosotros, ni por el proveedor del modelo.' },
+  promise: { en: 'Encrypted in this tab to a Venice enclave. Venice stores no prompt and no response. Exit wipes this chat.', es: 'Cifrado en esta pestaña hacia un enclave de Venice. Venice no guarda ni la pregunta ni la respuesta. Salir borra esta conversación.' },
   launch: { en: 'Ask a question', es: 'Haz una pregunta' },
   exit: { en: 'Exit', es: 'Salir' },
   exitAria: { en: 'Quick exit. Clears this session and leaves the site.', es: 'Salida rápida. Borra esta sesión y sale del sitio.' },
@@ -208,6 +208,7 @@ async function loadKnowledge() {
 
 /* ---------- retrieval (stays in the tab) ---------- */
 const STOP = new Set('a an and are as at be by for from has have how in is it its of on or that the to was what when where which who why with you your we our do does did can could should would will como para por con sin mis mi tu su sus los las el la un una y o si lo le se me te nos es son esta este esto tengo hay al del de necesito'.split(' '));
+const oraclePhrase = (s, max = 4) => [...new Set(tok(s))].filter((t) => t.length > 2).slice(0, max).join(' ');
 const tok = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z0-9][a-z0-9'-]{1,}/g)?.filter((t) => !STOP.has(t)) || [];
 
 const SYN = {
@@ -560,6 +561,26 @@ async function ask(q, searchQ) {
     const f = state.corpus.find((c) => c.scope === 'base' && /hotline|getting help|shelter near you/i.test(c.t));
     if (f) hits = [{ c: f, s: 0 }];
   }
+  // National oracle: a few keywords go to a separate read-only worker that holds reviewed
+  // national guidance. It never receives the question, the conversation or any key.
+  if (profile && profile.oracle) {
+    try {
+      const phrase = oraclePhrase(searchQ || q);
+      if (phrase) {
+        const r = await fetch(apiAuth('api/oracle?q=' + encodeURIComponent(phrase) + '&k=3'), { cache: 'no-store' });
+        if (r.ok) {
+          const j = await r.json();
+          const got = (j.hits || []).slice(0, 2);
+          const seen = new Set(hits.map((h) => h.c.u));
+          for (const e of got) {
+            if (e && e.u && !seen.has(e.u)) { hits.push({ c: { ...e, scope: 'base' }, s: 0 }); seen.add(e.u); }
+          }
+          if (state.epoch !== epoch) return;
+          emit('oracle', { phrase, n: got.length, version: j.version || '', built_at: j.built_at || '' });
+        }
+      }
+    } catch {}
+  }
   const srcItems = sourceItems(hits, 5);
   emit('sources', srcItems.map((h, i) => ({ n: i + 1, title: h.title, url: h.url, scope: h.scope })));
   const body = bubble('bot');
@@ -768,8 +789,8 @@ function freshThread() {
   const g = el('div', 'cl-msg bot');
   biling(g, S.greeting);
   if (ORG && ORG !== 'Ask this site') {
-    g.dataset.en = `Hi. Ask about shelter, hours, or what to bring. I answer from ${ORG}’s pages and labeled US guidance, and nothing you type is saved.`;
-    g.dataset.es = `Hola. Pregunta por el refugio, el horario o qué llevar. Respondo con las páginas de ${ORG} y orientación general etiquetada de EE. UU., y nada de lo que escribes se guarda.`;
+    g.dataset.en = `Hi. Ask about shelter, hours, or what to bring. I answer from ${ORG}’s pages and labeled US guidance. Encrypted in this tab to a Venice enclave; Venice stores no prompt and no response.`;
+    g.dataset.es = `Hola. Pregunta por el refugio, el horario o qué llevar. Respondo con las páginas de ${ORG} y orientación general etiquetada de EE. UU. Cifrado en esta pestaña hacia un enclave de Venice; Venice no guarda ni la pregunta ni la respuesta.`;
   }
   R.thread.append(g, buildStarters());
   applyLang();
@@ -780,19 +801,21 @@ const composerBlock = `<form class="cl-composer" novalidate>
   <input class="cl-input" type="text" placeholder="Ask a question…" autocomplete="off" enterkeyhint="send" maxlength="500" aria-label="Ask a question" data-en-ph="Ask a question…" data-es-ph="Escribe tu pregunta…">
   <button class="cl-send" type="submit" aria-label="Send question" data-en-aria="Send question" data-es-aria="Enviar pregunta">${SEND_SVG}</button>
 </form>`;
-const promiseBlock = `<p class="cl-promise">${LOCK_SVG(11)}<span><span data-en="Nothing you type is saved: not by this site, not by us, not by the model host." data-es="Nada de lo que escribes se guarda: ni por este sitio, ni por nosotros, ni por el proveedor del modelo."></span><br><a href="tel:911" data-en="In danger now? Call 911." data-es="¿En peligro ahora? Llama al 911."></a></span></p>`;
+const promiseBlock = `<p class="cl-promise">${LOCK_SVG(11)}<span><span data-en="Encrypted in this tab to a Venice enclave. Venice stores no prompt and no response. Exit wipes this chat." data-es="Cifrado en esta pestaña hacia un enclave de Venice. Venice no guarda ni la pregunta ni la respuesta. Salir borra esta conversación."></span><br><a href="tel:911" data-en="In danger now? Call 911." data-es="¿En peligro ahora? Llama al 911."></a></span></p>`;
 const lockBlock = `<button class="cl-lock" type="button" aria-expanded="false" aria-label="Encrypted. Show the enclave check." data-en-aria="End-to-end encrypted. Show the enclave check." data-es-aria="Cifrado de extremo a extremo. Ver la comprobación del enclave." title="End-to-end encrypted" data-en-title="End-to-end encrypted" data-es-title="Cifrado de extremo a extremo">${LOCK_SVG(10)}<span class="cl-lock-t" data-en="Encrypted" data-es="Cifrado"></span></button>`;
 const proofBlock = `<div class="cl-proof" hidden><b data-en="Enclave report relay-attested" data-es="Informe del enclave atestiguado por el relay"></b><span class="cl-proof-l"></span></div>`;
 const proofPop = `<div class="cl-proof-pop" role="dialog" aria-label="Session verification" data-en-aria="Session verification" data-es-aria="Comprobación de la sesión" hidden>
   <div class="cl-pop-head">${LOCK_SVG(11)}<b data-en="End-to-end encrypted" data-es="Cifrado de extremo a extremo">End-to-end encrypted</b></div>
   <dl class="cl-pop-kv">
-    <dt data-en="Session key" data-es="Clave de sesión">Session key</dt><dd class="cl-pop-key">—</dd>
-    <dt data-en="Enclave" data-es="Enclave">Enclave</dt><dd class="cl-pop-att">—</dd>
-    <dt data-en="Signer" data-es="Firmante">Signer</dt><dd class="cl-pop-signer">—</dd>
-    <dt data-en="Model" data-es="Modelo">Model</dt><dd class="cl-pop-model">—</dd>
-    <dt data-en="Knowledge base" data-es="Base de conocimiento">Knowledge base</dt><dd class="cl-pop-kb">—</dd>
+    <dt data-en="Session key" data-es="Clave de sesión">Session key</dt><dd class="cl-pop-key">…</dd>
+    <dt data-en="Enclave" data-es="Enclave">Enclave</dt><dd class="cl-pop-att">…</dd>
+    <dt data-en="Signer" data-es="Firmante">Signer</dt><dd class="cl-pop-signer">…</dd>
+    <dt data-en="Model" data-es="Modelo">Model</dt><dd class="cl-pop-model">…</dd>
+    <dt data-en="Knowledge base" data-es="Base de conocimiento">Knowledge base</dt><dd class="cl-pop-kb">…</dd>
   </dl>
   <p class="cl-pop-note" data-en="Key generated in this tab, held in memory, never sent to a server. The signed release and every dataset hash are checked before indexing. secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM." data-es="Clave generada en esta pestaña, en memoria, nunca enviada a un servidor. La versión firmada y cada hash se comprueban antes de indexar. secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM.">Key generated in this tab, held in memory, never sent to a server. The signed release and every dataset hash are checked before indexing. secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM.</p>
+  <p class="cl-pop-note cl-pop-venice" data-en="Venice stores no prompt and no response; the signed knowledge base, the national oracle and this site’s pages are kept." data-es="Venice no guarda ni la pregunta ni la respuesta; sí se conservan la base de conocimiento firmada, el oráculo nacional y las páginas de este sitio.">Venice stores no prompt and no response; the signed knowledge base, the national oracle and this site’s pages are kept.</p>
+  <p class="cl-pop-note cl-pop-by"><span data-en="Powered by " data-es="Con tecnología de ">Powered by </span><a href="https://venice.ai/" target="_blank" rel="noopener">Venice</a></p>
 </div>`;
 function setPair(node, en, es) {
   if (!node) return;
@@ -827,13 +850,13 @@ function updateProof() {
     const key = q('.cl-pop-key');
     if (key) {
       if (pub) { key.textContent = pub.length > 26 ? pub.slice(0, 10) + '…' + pub.slice(-8) : pub; key.title = pub; }
-      else { key.textContent = '—'; key.removeAttribute('title'); }
+      else { key.textContent = '…'; key.removeAttribute('title'); }
     }
     const attRow = q('.cl-pop-att');
-    const attMap = { idle: ['not checked yet', 'sin comprobar aún'], verifying: ['verifying…', 'comprobando…'], verified: ['relay-attested', 'atestiguado por el relay'], error: ['check failed — tap to retry', 'falló · toca para reintentar'] };
+    const attMap = { idle: ['not checked yet', 'sin comprobar aún'], verifying: ['verifying…', 'comprobando…'], verified: ['relay-attested', 'atestiguado por el relay'], error: ['check failed. Tap to retry', 'falló · toca para reintentar'] };
     if (attRow) { const p = attMap[state.session] || attMap.idle; setPair(attRow, p[0], p[1]); attRow.style.cursor = state.session === 'error' ? 'pointer' : ''; }
     const a = state.attest;
-    const signer = q('.cl-pop-signer'); if (signer) signer.textContent = (a && a.signing_address) ? a.signing_address : '—';
+    const signer = q('.cl-pop-signer'); if (signer) signer.textContent = (a && a.signing_address) ? a.signing_address : '…';
     const model = q('.cl-pop-model'); if (model) model.textContent = (a && (a.model || a.model_name)) || MODEL;
     const kb = q('.cl-pop-kb');
     if (kb) {

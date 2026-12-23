@@ -14,6 +14,7 @@
     { "en": "Do I need to bring ID to shelter?", "es": "¿Necesito llevar identificación al refugio?" },
     { "en": "How do I check if my car is tracked?", "es": "¿Cómo sé si mi carro está rastreado?" }
   ],
+  "oracle": true,
   "datasets": ["org:aldergrove"],
   "source": { "raw": "data/raw.json", "docs": "org", "pages": "data/pages.json" },
   "facts": [

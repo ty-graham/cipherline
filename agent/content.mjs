@@ -126,7 +126,7 @@ const HOST_INTRO = (ctx) => {
 export function llmsTxt(ctx) {
   return `# PrivateLantern
 
-> Private, verifiable chat for U.S. domestic-violence and crisis programs. Answers come from the program's own pages plus a sourced national knowledge base, retrieval runs in the visitor's browser tab, every message is encrypted in the tab to a Venice attested enclave, and nothing is stored. Open source (Apache-2.0); free to self-host.
+> Private, verifiable chat for U.S. domestic-violence and crisis programs. Answers come from the program's own pages plus a sourced national knowledge base, retrieval runs in the visitor's browser tab, every message is encrypted in the tab to a Venice attested enclave, and nothing is stored. Open source (Apache-2.0); self-hosting is free but inference is paid by the program to Venice on its own API key.
 
 ${HOST_INTRO(ctx)}
 
@@ -144,7 +144,7 @@ Base URL: ${ctx.origin}
 
 ## What PrivateLantern is
 
-PrivateLantern gives a crisis program's website a private chat widget. A visitor asks a question; the browser searches the program's own pages locally, encrypts the question to a Venice TDX-attested enclave, gets a cited answer, and keeps no record. It exists because survivors often use shared or monitored phones: VAWA confidentiality covers information "encoded, encrypted, hashed", so a stored transcript is a record.
+PrivateLantern gives a crisis program's website a private chat widget. A visitor asks a question; the browser searches the program's own pages locally, encrypts the question to a Venice attested enclave, gets a cited answer, and keeps no transcript. Venice stores no prompt and no response; the signed knowledge base, the national oracle and the program's own pages are kept. It exists because survivors often use shared or monitored phones: VAWA confidentiality covers information "encoded, encrypted, hashed", so a stored transcript is a record.
 
 - Live demo (Alder Grove, fictional program): ${ctx.demo}/
 - Public verifier (live checks, live attestation): ${ctx.demo}/verify
@@ -163,8 +163,8 @@ PrivateLantern gives a crisis program's website a private chat widget. A visitor
 
 ## Pricing and status
 
-- Self-hosted widget: free, Apache-2.0, bring your own Venice key (~$0.17 per program-month at 60 chats).
-- Managed hosted Answer Card: under $2,500 a year, one flat price; opening to its first pilot programs.
+- Self-hosted widget: code free (Apache-2.0), but not cost-free: the program supplies and pays for its own Venice API key with credits (~$0.17 per program-month at 60 chats). E2EE requires the Venice endpoint and an E2EE-capable model; the shipped default is e2ee-glm-5-3-flash.
+- Managed: $2,400 a year (pilot), flat, one invoice. We put it on the program's site, write the Answer Card from its own pages, and keep it current. Coalitions: pre-paid member seats at $1,800 a year each, ten or more at a time.
 - Status: live demo, signed release chain, 82-topic national knowledge base, 2,893-org directory dataset. Setup crawling is next.
 
 ## Reading order for agents
@@ -185,9 +185,9 @@ ${HOST_INTRO(ctx)}
 
 ## Project summary
 
-PrivateLantern is privacy infrastructure for crisis nonprofits. It adds a chat widget to a program's own website that answers visitor questions from the program's own pages (plus a sourced national knowledge base), encrypted in the visitor's browser to a Venice attested enclave (Intel TDX), with no transcript kept by the program, the widget, or the model host. The project is open source under Apache-2.0; the hosted "Answer Card" tier is the commercial layer.
+PrivateLantern is privacy infrastructure for crisis nonprofits. It adds a chat widget to a program's own website that answers visitor questions from the program's own pages (plus a sourced national knowledge base), encrypted in the visitor's browser to a Venice attested enclave. Venice stores no prompt and no response; the signed knowledge base, the national oracle and the program's own pages are kept. The code is open source under Apache-2.0; self-hosting costs nothing but the program pays Venice for its own inference key with credits (about $0.17 a month at 60 chats). Managed setup is a $2,400-a-year pilot, opening to its first programs; coalitions can pre-pay member seats at $1,800 a year each, ten or more at a time.
 
-Who it is for: U.S. domestic-violence and crisis programs (2,893 active IRS L41 nonprofits; 56 state coalitions are the distribution channel), then legal aid, immigration, reproductive health and substance-use-disorder services where confidentiality is a legal duty.
+Who it is for: U.S. domestic-violence programs (2,893 active IRS L41 nonprofits; outreach to state coalitions has started). Legal aid and immigration have the same confidentiality problem and could take a new topic pack later.
 
 Why it exists: survivors often use shared or monitored phones, and VAWA confidentiality treats information that is "encoded, encrypted, hashed" as protected. Most program sites answer almost none of the questions visitors actually ask (a December 2026 audit of 85 domestic-violence sites found a median of 5% of 20 standard visitor questions answered), and a stored chat transcript is a record that can be subpoenaed or leaked.
 
@@ -231,7 +231,7 @@ Hosts today:
 - A malfunctioning Worker cannot read chats; the trust anchor is the browser tab plus the Venice attested enclave, not the Worker.
 - Attestation checking in the tab covers server TDX flags, the signer address pin, and nonce/reportData binding. The full Intel TDX quote ECDSA signature chain is reported by the relay's server_verification block, not re-verified in the tab yet (documented in SECURITY.md).
 - Honest limits: JavaScript heap copies until garbage collection; ISP/CDN/edge metadata; earlier browser history entries; mobile keyboards and spell-check can see typed text; screenshots and clipboards are outside the page.
-- The model host (Venice) receives ciphertext it decrypts inside its attested enclave. No prompt/response retention is Venice's promise; the enclave measurement behind it is a relay-reported quote whose signer pin and nonce binding are checked in the tab.
+- Venice receives ciphertext it decrypts inside its attested enclave. Venice stores no prompt and no response; the enclave measurement behind it is a relay-reported quote whose signer pin and nonce binding are checked in the tab.
 - Not legal advice. In danger: call 911.
 
 ## Knowledge base and verification chain
@@ -245,11 +245,12 @@ Hosts today:
 
 ## Pricing, status and roadmap
 
-- Self-hosted widget: free (Apache-2.0), bring your own Venice key; inference about $0.0028 per session, roughly $0.17 per program-month at 60 chats. One Cloudflare Worker or a small Node process.
-- Managed "Answer Card" hosted tier: under $2,500 a year, one flat price for any program size. Includes crawling the site into an Answer Card (verifiable org facts with sources), onboarding, hosting, and a usage report. Opening to its first pilot programs; request a pilot at contact@privatelantern.com.
-- Live today: widget, relay, signed KB and hash chain, verifier, claim page, Alder Grove demo, 82-topic national KB, 2,893-org directory.
+- Self-hosted widget: code free (Apache-2.0), but not cost-free: the program supplies and pays for its own Venice API key with credits; inference about $0.0028 per session, roughly $0.17 per program-month at 60 chats. E2EE requires the Venice endpoint and an E2EE-capable model; the shipped default is e2ee-glm-5-3-flash. One Cloudflare Worker or a small Node process.
+- Managed tier (pilot): $2,400 a year, flat, one invoice. We put it on the program's site (no code, no key, no account to manage), write the Answer Card from its own pages and documents (verifiable org facts with sources), the program's team confirms and dates each answer, and we keep it current. Coalitions: pre-paid member seats at $1,800 a year each, ten or more at a time.
+Opening to its first programs, not open yet; request a pilot at contact@privatelantern.com.
+- Live today: widget, relay, signed KB and hash chain, verifier, claim page, Alder Grove demo, 82-topic national KB served by a separate national oracle Worker (service-binding only; 16 sources, versioned), 2,893-org directory.
 - Next: setup-time crawling (Venice /augment), per-state legal layer, signed Answer Card editing, full in-tab TDX quote verification.
-- Expansion: legal aid (900+ LSC offices), immigration (420+ CLINIC affiliates), reproductive health, substance use disorder; a new sector is a topic pack and a card, not a rewrite.
+- Later: legal aid (900+ LSC offices) and immigration (420+ CLINIC affiliates) have the same confidentiality problem; a new sector is a topic pack and a card, not a rewrite.
 
 ## Alder Grove demo
 
@@ -360,11 +361,11 @@ PrivateLantern is private, verifiable chat for U.S. domestic-violence and crisis
 ## Facts you can rely on
 
 - License: Apache-2.0; source at https://github.com/ty-graham/privatelantern.
-- Architectures: one Cloudflare Worker, one repo, two keys (offline Ed25519 release key; Venice API key as a Worker secret). No database, no cookies.
+- Architectures: one edge Worker plus one national oracle Worker (service binding, no public route), one repo, two keys (offline Ed25519 release key; Venice API key as a Worker secret). No database, no cookies. The tab sends 2-4 keywords to the oracle, never the question.
 - Signed knowledge base: Ed25519 manifest + hash chain; content-addressed widget and datasets checked by the tab; fail closed.
 - Encryption: secp256k1 ECDH -> HKDF-SHA256 -> AES-256-GCM to the Venice attested enclave; fresh nonce and signer pin checked in the tab.
 - Live demo: ${ctx.demo}/ (Alder Grove, a fictional program); org site: ${ctx.org}/; verify: ${ctx.demo}/verify.
-- Pricing: self-hosted free; managed hosted Answer Card under $2,500/year, first pilots opening.
+- Pricing: self-hosting is free but inference is the program's own Venice key with credits (~$0.17/month at 60 chats), and E2EE requires the Venice endpoint and an E2EE-capable model; managed $2,400/year, flat, set up for you; coalition pre-paid member seats $1,800/year each, ten or more at a time.
 - Contact: contact@privatelantern.com.
 
 ## Do not claim

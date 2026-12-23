@@ -10,7 +10,7 @@ const SEC = {
   'permissions-policy': 'geolocation=(), camera=(), microphone=()',
   'strict-transport-security': 'max-age=31536000',
   'content-security-policy':
-    "default-src 'self'; script-src 'self' https://demo.privatelantern.com 'sha256-XIwyshAXGNhtXyR7j5IgsiDlTi6PEA5M2Md0D1Wv3iU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://demo.privatelantern.com; object-src 'none'; base-uri 'self'; form-action 'self'",
+    "default-src 'self'; script-src 'self' https://demo.privatelantern.com 'sha256-CfQNsSP79x2+sLLVpPAnGDu8RNnnUbGYUiIrZx+cl4g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://demo.privatelantern.com; object-src 'none'; base-uri 'self'; form-action 'self'",
 };
 
 const CONTACT_FROM = 'contact@privatelantern.com';

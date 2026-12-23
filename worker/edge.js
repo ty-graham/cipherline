@@ -238,6 +238,23 @@ async function handle(request, env, token = null) {
     });
   }
 
+  if (url.pathname === '/api/oracle') {
+    const rl = await rateLimit(await rateKey(ip, env, 'oracle'), Number(env.ORACLE_LIMIT || 120));
+    if (!rl.ok) return json({ error: 'rate limited' }, 429, { 'retry-after': String(rl.retry_s) });
+    const q = (url.searchParams.get('q') || '').trim().slice(0, 160);
+    if (!q) return json({ error: 'q required' }, 400);
+    if (!env.ORACLE) return json({ error: 'oracle not configured' }, 503);
+    const k = Math.min(Math.max(1, Number(url.searchParams.get('k') || 5)), 8);
+    const r = await env.ORACLE.fetch('https://oracle.internal/q?q=' + encodeURIComponent(q) + '&k=' + k);
+    return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  }
+
+  if (url.pathname === '/api/oracle/status') {
+    if (!env.ORACLE) return json({ error: 'oracle not configured' }, 503);
+    const r = await env.ORACLE.fetch('https://oracle.internal/status');
+    return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  }
+
   if (url.pathname === '/api/stats') {
     if (!started) started = new Date().toISOString();
     return json({ sessions, questions, started, model, uptime_s: (Date.now() - Date.parse(started)) / 1000 });

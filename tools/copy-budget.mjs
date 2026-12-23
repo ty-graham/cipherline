@@ -6,14 +6,11 @@
 import { readFileSync } from 'node:fs'
 
 const BUDGETS = {
-  HERO: 680,     // label + h1 + lede + 3 trust bullets + 4 stat tiles (demo mock excluded)
-  PROBLEM: 1130, // 2 paragraphs + comparison table + one record line
-  HOW: 1080,     // headline + inspect line + why Venice + snapshot + 3 steps
-  'WHY VENICE': 1250, // three cards + closing line
-  OFFER: 960,    // two plans + one contrast line
-  MARKET: 700,   // three tiles + closing line
+  HERO: 671,       // label + h1 + lede + actions + Venice link + one promise + builder line
+  PROOF: 855,      // h2 + mechanism + build note + scope + demo pointer (diagram labels excluded)
+  CONTACT: 260,    // h2 + blurb + one message line
 }
-const EXEMPT = new Set(['SOURCES'])
+const EXEMPT = new Set(['METHOD AND SOURCES'])
 const VISUAL = ['showcase'] // demo mock inside hero: picture, not copy
 
 const args = process.argv.slice(2)
