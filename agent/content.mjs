@@ -157,8 +157,8 @@ PrivateLantern gives a crisis program's website a private chat widget. A visitor
 1. One script tag loads the edge loader, which mounts a sandboxed cross-origin iframe (opaque origin, no storage, no host cookies) with an SRI-pinned, content-addressed widget.
 2. The widget verifies the Ed25519-signed manifest, the hash chain and every dataset SHA-256 before indexing; it fails closed.
 3. Retrieval (BM25, org pages outrank national) runs in the tab.
-4. The tab fetches a fresh enclave attestation nonce, pins the model signer, derives secp256k1 ECDH -> HKDF -> AES-256-GCM keys, and posts ciphertext only.
-5. The Worker relays ciphertext to Venice's attested model and streams the encrypted reply. No database, no cookies, no transcript.
+4. The tab fetches a fresh enclave attestation nonce, pins the model signer, and seals the whole request (messages, system prompt, parameters) into one near-v4 envelope with secp256k1 ECDH -> HKDF -> AES-256-GCM.
+5. The Worker relays only that sealed envelope to Venice's attested model and streams the sealed reply; the tab decrypts, fails closed if the stream lacks the authenticated end frame, and checks the enclave's signed receipt over the exact bytes sent and received. Legacy per-field v1 encryption is the fallback when a model does not offer near-v4. No database, no cookies, no transcript.
 6. Exit wipes the transcript and keys; Escape is the quick exit to google.com.
 
 ## Pricing and status
@@ -221,8 +221,8 @@ Hosts today:
 1. The host page loads one script: <script src="${ctx.demo}/c/aldergrove.js" async></script>. The loader injects a cross-origin iframe sandboxed without allow-same-origin (opaque origin, no storage, no access to the host page), with the widget bundle pinned by SRI at a content-addressed URL.
 2. The widget fetches /manifest.json, verifies the Ed25519 signature against the release public key baked into its build, checks pinned model signer addresses and the profile hash, loads each dataset by content-addressed path and checks its SHA-256 and entry count, and walks the hash chain back to release 1. Any failure fails closed: the composer is disabled.
 3. Retrieval runs in the tab: BM25 with synonyms and tier weights (program's own pages > state > national). The question never leaves the browser in clear.
-4. The tab requests a fresh attestation nonce, checks that the enclave report binds the signing address and nonce, confirms the signer address against the pinned address for the model (keccak-256 of the ECDSA key), then derives secp256k1 ECDH -> HKDF-SHA256 -> AES-256-GCM and encrypts the message.
-5. The Worker relays the ciphertext to Venice's attested model (default e2ee-glm-5-3-flash) and streams the encrypted reply. The session panel shows key fingerprint, enclave state, signer, model, signed KB release and ciphertext size.
+4. The tab requests a fresh attestation nonce (near-v4 protocol), checks that the enclave reports bind the signing address and nonce, confirms the signer address against the pinned address for the model (keccak-256 of the ECDSA key), then seals the whole request into one near-v4 envelope (secp256k1 ECDH -> HKDF-SHA256 -> AES-256-GCM) with a fresh ephemeral key per attempt.
+5. The Worker relays the sealed envelope to Venice's attested model (default e2ee-glm-5-3-flash) and streams the sealed reply. The tab decrypts it, fails closed if the authenticated end frame is missing, and verifies the provider receipt signature against the pinned enclave signer over the exact request and response bytes. Where a model does not offer near-v4, the legacy per-field v1 protocol is used and the receipt row says so. The session panel shows key fingerprint, enclave state, signer, model, signed KB release and ciphertext size.
 6. Closing ends the chat and wipes keys and transcript; Escape or "Leave this site quickly" navigates the top window to google.com.
 
 ## Trust model and honest limits
@@ -270,7 +270,7 @@ Alder Grove is a fictional example program in Alder Valley, CT (phone 860-555-01
 - ${ctx.origin}/auth.md plus PRM and AS metadata: optional agent registration for a bearer token (public docs need no auth).
 - ${ctx.origin}/robots.txt, ${ctx.origin}/sitemap.xml: crawl rules (AI crawlers welcome) and canonical URLs.
 - Any HTML page negotiated with "Accept: text/markdown" returns a Markdown mirror with front-matter describing this search endpoint.
-- Phone API (on ${ctx.demo}): POST /api/ask {messages, clientPub, modelPub} -> streamed encrypted reply; GET /api/attest?nonce=; GET /api/stats; POST /api/claim. Rate limits: 60 asks / IP / 10 min, 12,000 asks / day.
+- Phone API (on ${ctx.demo}): POST /api/ask with a sealed near-v4 envelope {model, stream, encrypted_request} (or legacy v1 {messages, clientPub, modelPub}) -> streamed encrypted reply; GET /api/attest?nonce=&proto=near-v4|v1; GET /api/receipt?request_id=; GET /api/stats; POST /api/claim. Rate limits: 60 asks / IP / 10 min, 12,000 asks / day.
 
 ## Verify it yourself
 

@@ -20,6 +20,33 @@ import { htmlToMarkdown } from '../agent/convert.mjs';
 import { linkHeader } from '../agent/content.mjs';
 
 const DEFAULT_MODEL = 'e2ee-glm-5-3-flash';
+// If the near-v4 route answers 429/5xx for the model, the relay tells clients to start on v1
+// for a few minutes instead of paying for the larger near-v4 attestation first. The flag is
+// kept in the colo cache so every isolate in the colo sees it.
+let v4DownUntil = 0;
+const protoKey = (m) => `https://rate-limit.privatelantern.internal/proto/${encodeURIComponent(m)}`;
+async function v4Down(env, m) {
+  if (Date.now() < v4DownUntil) return true;
+  try {
+    if (typeof caches !== 'undefined' && caches.default) {
+      const r = await caches.default.match(protoKey(m));
+      if (r) {
+        const until = Number(await r.text()) || 0;
+        if (until > Date.now()) { v4DownUntil = until; return true; }
+      }
+    }
+  } catch {}
+  return false;
+}
+async function markV4(env, m, down) {
+  v4DownUntil = down ? Date.now() + 10 * 60 * 1000 : 0;
+  try {
+    if (typeof caches !== 'undefined' && caches.default) {
+      if (down) await caches.default.put(protoKey(m), new Response(String(v4DownUntil), { headers: { 'cache-control': 'max-age=600' } }));
+      else await caches.default.delete(protoKey(m));
+    }
+  } catch {}
+}
 const WINDOW_MS = 10 * 60 * 1000;
 let started = null;
 let sessions = 0;
@@ -92,7 +119,7 @@ function corsFor(request, env, tokenOk = false) {
   }
   const h = {
     'access-control-allow-methods': 'GET, POST, OPTIONS',
-    'access-control-allow-headers': 'content-type',
+    'access-control-allow-headers': 'content-type, x-pl-e2ee-version, x-pl-signing-algo, x-pl-client-pub-key, x-pl-model-pub-key',
     'access-control-max-age': '86400',
   };
   if (allow) h['access-control-allow-origin'] = allow;
@@ -224,13 +251,37 @@ async function handle(request, env, token = null) {
   const agentRes = await handleAgent(request, url, { kind: 'demo', env, loadHomeMarkdown });
   if (agentRes) return agentRes;
 
+  if (url.pathname === '/api/proto') {
+    const nearV4 = !(await v4Down(env, model));
+    return json({ model, nearV4, prefer: nearV4 ? 'near-v4' : 'v1' });
+  }
+
   if (url.pathname === '/api/attest') {
     const rl = await rateLimit(await rateKey(ip, env, 'attest'), Number(env.ATTEST_LIMIT || 60));
     if (!rl.ok) return json({ error: 'rate limited' }, 429, { 'retry-after': String(rl.retry_s) });
     const nonce = url.searchParams.get('nonce') || '';
+    const proto = url.searchParams.get('proto') === 'near-v4' ? 'near-v4' : 'v1';
+    if (!/^[0-9a-fA-F]{0,128}$/.test(nonce)) return json({ error: 'bad nonce' }, 400);
+    // near-v4: versioned attestation path, ecdsa suite (the suite the pinned Venice signer uses).
+    const target = proto === 'near-v4'
+      ? `https://api.venice.ai/api/v1/tee/attestation/near/4?model=${encodeURIComponent(model)}&nonce=${encodeURIComponent(nonce)}&signing_algo=ecdsa`
+      : `https://api.venice.ai/api/v1/tee/attestation?model=${encodeURIComponent(model)}&nonce=${encodeURIComponent(nonce)}`;
+    const r = await fetch(target, { headers: { authorization: `Bearer ${env.VENICE_API_KEY}` } });
+    return new Response(await r.text(), {
+      status: r.status,
+      headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+    });
+  }
+
+  // near-v4 response receipt (byte-bound signature over the exact request and response bytes).
+  if (url.pathname === '/api/receipt') {
+    const rl = await rateLimit(await rateKey(ip, env, 'receipt'), Number(env.RECEIPT_LIMIT || 120));
+    if (!rl.ok) return json({ error: 'rate limited' }, 429, { 'retry-after': String(rl.retry_s) });
+    const requestId = url.searchParams.get('request_id') || '';
+    if (!/^[A-Za-z0-9._:-]{6,160}$/.test(requestId)) return json({ error: 'bad request_id' }, 400);
     const r = await fetch(
-      `https://api.venice.ai/api/v1/tee/attestation?model=${encodeURIComponent(model)}&nonce=${encodeURIComponent(nonce)}`,
-      { headers: { authorization: `Bearer ${env.VENICE_API_KEY}` } }
+      `https://api.venice.ai/api/v1/tee/signature?model=${encodeURIComponent(model)}&request_id=${encodeURIComponent(requestId)}&signing_algo=ecdsa`,
+      { headers: { 'x-venice-tee-e2ee-version': 'near-v4' } }
     );
     return new Response(await r.text(), {
       status: r.status,
@@ -270,8 +321,50 @@ async function handle(request, env, token = null) {
     if (!rl.ok) return json({ error: 'rate limited' }, 429, { 'retry-after': String(rl.retry_s), 'x-ratelimit-remaining': '0' });
     if (!(await underDailyCap(env))) return json({ error: 'daily cap reached' }, 429, { 'retry-after': '3600' });
 
+    let rawBody = '';
+    try { rawBody = await request.text(); } catch { return json({ error: 'unreadable body' }, 400); }
+    if (rawBody.length > 600000) return json({ error: 'payload too large' }, 413);
     let body;
-    try { body = await request.json(); } catch { return json({ error: 'invalid json' }, 400); }
+    try { body = JSON.parse(rawBody); } catch { return json({ error: 'invalid json' }, 400); }
+
+    // near-v4 sealed envelope: the whole inner request is inside encrypted_request; the relay
+    // never sees the messages and forwards the exact bytes the client sealed.
+    if (body && typeof body === 'object' && typeof body.encrypted_request === 'string') {
+      const outerKeys = Object.keys(body);
+      if (outerKeys.some((k) => !['model', 'encrypted_request', 'stream'].includes(k))) return json({ error: 'disallowed outer field' }, 400);
+      const er = body.encrypted_request;
+      const outerModel = body.model;
+      if (typeof outerModel !== 'string' || !outerModel.trim() || outerModel.length > 200) return json({ error: 'bad model' }, 400);
+      if (body.stream !== true) return json({ error: 'stream must be true' }, 400);
+      if (!/^[0-9a-fA-F]+$/.test(er) || er.length % 2 || er.length < 656 || er.length > 500000) return json({ error: 'bad encrypted_request' }, 400);
+      const clientPub = request.headers.get('x-pl-client-pub-key') || '';
+      const modelPub = request.headers.get('x-pl-model-pub-key') || '';
+      if (!/^[0-9a-fA-F]{64,130}$/.test(clientPub) || !/^[0-9a-fA-F]{64,130}$/.test(modelPub)) return json({ error: 'bad keys' }, 400);
+      questions++;
+      const upstream = await fetch('https://api.venice.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${env.VENICE_API_KEY}`,
+          'content-type': 'application/json',
+          'x-venice-model-id': model,
+          'x-venice-tee-e2ee-version': 'near-v4',
+          'x-venice-tee-signing-algo': 'ecdsa',
+          'x-venice-tee-client-pub-key': clientPub,
+          'x-venice-tee-model-pub-key': modelPub,
+        },
+        body: rawBody,
+      });
+      if (upstream.status === 429 || upstream.status >= 500) await markV4(env, model, true);
+      else if (upstream.status === 200) await markV4(env, model, false);
+      return new Response(upstream.body, {
+        status: upstream.status,
+        headers: {
+          'content-type': upstream.headers.get('content-type') || 'text/event-stream',
+          'cache-control': 'no-store',
+        },
+      });
+    }
+
     const { messages, clientPub, modelPub } = body || {};
     if (!Array.isArray(messages) || messages.length < 1 || messages.length > 6) return json({ error: 'bad messages' }, 400);
     let total = 0;

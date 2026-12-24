@@ -5,5 +5,12 @@
     "tee": "intel-tdx",
     "provider": "near-ai",
     "pinned_at": "2026-12-20"
+  },
+  "e2ee-deepseek-v4-1-flash-1017": {
+    "signing_address": "0xfe0071895500a9755c18044948ab4f4e1a7f337e",
+    "model_name": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "tee": "intel-tdx",
+    "provider": "near-ai",
+    "pinned_at": "2026-12-24"
   }
 }

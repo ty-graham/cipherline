@@ -28,6 +28,7 @@ if (!KEY) {
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/markdown; charset=utf-8' };
 
 const stats = { sessions: 0, questions: 0, started: new Date().toISOString(), model: MODEL };
+let v4DownUntil = 0;
 
 function json(res, code, obj) {
   res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -37,11 +38,29 @@ function json(res, code, obj) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
 
+  if (url.pathname === '/api/proto') {
+    const nearV4 = Date.now() >= v4DownUntil;
+    return json(res, 200, { model: MODEL, nearV4, prefer: nearV4 ? 'near-v4' : 'v1' });
+  }
+
   if (url.pathname === '/api/attest') {
     const nonce = url.searchParams.get('nonce') || '';
+    const proto = url.searchParams.get('proto') === 'near-v4' ? 'near-v4' : 'v1';
+    const target = proto === 'near-v4'
+      ? `https://api.venice.ai/api/v1/tee/attestation/near/4?model=${encodeURIComponent(MODEL)}&nonce=${encodeURIComponent(nonce)}&signing_algo=ecdsa`
+      : `https://api.venice.ai/api/v1/tee/attestation?model=${encodeURIComponent(MODEL)}&nonce=${encodeURIComponent(nonce)}`;
+    const r = await fetch(target, { headers: { authorization: `Bearer ${KEY}` } });
+    const body = await r.text();
+    res.writeHead(r.status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    return res.end(body);
+  }
+
+  if (url.pathname === '/api/receipt') {
+    const requestId = url.searchParams.get('request_id') || '';
+    if (!/^[A-Za-z0-9._:-]{6,160}$/.test(requestId)) return json(res, 400, { error: 'bad request_id' });
     const r = await fetch(
-      `https://api.venice.ai/api/v1/tee/attestation?model=${encodeURIComponent(MODEL)}&nonce=${nonce}`,
-      { headers: { authorization: `Bearer ${KEY}` } }
+      `https://api.venice.ai/api/v1/tee/signature?model=${encodeURIComponent(MODEL)}&request_id=${encodeURIComponent(requestId)}&signing_algo=ecdsa`,
+      { headers: { 'x-venice-tee-e2ee-version': 'near-v4' } }
     );
     const body = await r.text();
     res.writeHead(r.status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -78,8 +97,38 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/api/ask' && req.method === 'POST') {
     let raw = '';
     for await (const c of req) raw += c;
-    const { messages, clientPub, modelPub } = JSON.parse(raw);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json(res, 400, { error: 'invalid json' }); }
     stats.questions++;
+    if (body && typeof body.encrypted_request === 'string') {
+      // near-v4 sealed envelope: forward the exact bytes the client sealed.
+      const clientPub = String(req.headers['x-pl-client-pub-key'] || '');
+      const modelPub = String(req.headers['x-pl-model-pub-key'] || '');
+      if (!/^[0-9a-fA-F]{64,130}$/.test(clientPub) || !/^[0-9a-fA-F]{64,130}$/.test(modelPub)) return json(res, 400, { error: 'bad keys' });
+      const upstream = await fetch('https://api.venice.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${KEY}`,
+          'content-type': 'application/json',
+          'x-venice-model-id': MODEL,
+          'x-venice-tee-e2ee-version': 'near-v4',
+          'x-venice-tee-signing-algo': 'ecdsa',
+          'x-venice-tee-client-pub-key': clientPub,
+          'x-venice-tee-model-pub-key': modelPub,
+        },
+        body: raw,
+      });
+      if (upstream.status === 429 || upstream.status >= 500) v4DownUntil = Date.now() + 10 * 60 * 1000;
+      else if (upstream.status === 200) v4DownUntil = 0;
+      res.writeHead(upstream.status, {
+        'content-type': upstream.headers.get('content-type') || 'text/event-stream',
+        'cache-control': 'no-store',
+      });
+      if (!upstream.body) return res.end(await upstream.text());
+      for await (const chunk of upstream.body) res.write(chunk);
+      return res.end();
+    }
+    const { messages, clientPub, modelPub } = body || {};
     const upstream = await fetch('https://api.venice.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {

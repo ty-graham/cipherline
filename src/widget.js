@@ -1,4 +1,4 @@
-import { encrypt, decrypt, newSessionKeys, isEncrypted, addressFromPublicKey } from './e2ee.js';
+import { encrypt, decrypt, newSessionKeys, isEncrypted, addressFromPublicKey, sealV4Request, verifyV4Receipt } from './e2ee.js';
 import { ed25519 } from '@noble/curves/ed25519';
 import { sha256 } from '@noble/hashes/sha256';
 import cssText from './widget.css';
@@ -92,7 +92,7 @@ const CHAT_SVG = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path 
 const SEND_SVG = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /* ---------- state ---------- */
-const state = { corpus: [], idf: {}, avgdl: 0, lang: 'en', keys: null, modelPub: null, attest: null, busy: false, asked: 0, bytes: 0, ctl: null, kb: null, manifest: null, session: 'idle', epoch: 0 };
+const state = { corpus: [], idf: {}, avgdl: 0, lang: 'en', keys: null, modelPub: null, attest: null, v4: null, proto: 'v1', receipt: null, busy: false, asked: 0, bytes: 0, ctl: null, kb: null, manifest: null, session: 'idle', epoch: 0 };
 let R = null; /* element refs */
 
 /* ---------- events ---------- */
@@ -414,6 +414,9 @@ function addSources(body, items) {
 
 /* ---------- encryption session ---------- */
 const ATTEST_CACHE = 'cl_attest';
+const ATTEST_CACHE_V4 = 'cl_attest_v4';
+const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+const randHex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => x.toString(16).padStart(2, '0')).join('');
 function cachedAttest() {
   try {
     const v = JSON.parse(sessionStorage.getItem(ATTEST_CACHE) || 'null');
@@ -458,34 +461,162 @@ function attestBound(j, nonce) {
   const rd = String((j.server_verification && j.server_verification.tdx && j.server_verification.tdx.reportData) || '').toLowerCase();
   return rd.slice(64, 128) === n;
 }
+
+/* near-v4 attestation: envelope verified by the relay, protocol and model match, the model
+   signer re-derives to the pinned address, and both the model and gateway attestations are
+   bound to this tab's fresh nonce (gateway report_data = signer | zeros | nonce). The Intel
+   quote flags stay relay-reported, exactly as in v1. */
+function attestShapeV4(a, nonce) {
+  if (!a || a.verified !== true || a.protocol !== 'near-v4') return false;
+  if (a.model !== MODEL) return false;
+  const n = String(a.nonce || '').toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(n)) return false;
+  if (nonce && n !== String(nonce).toLowerCase()) return false;
+  if (String(a.nonce_source || 'client') !== 'client') return false;
+  const pub = String(a.signing_public_key || '').replace(/^0x/, '');
+  if (!/^[0-9a-fA-F]{128}$/.test(pub)) return false;
+  const derived = addressFromPublicKey('0x' + pub).toLowerCase();
+  const addr = '0x' + String(a.signing_address || '').toLowerCase().replace(/^0x/, '');
+  if (!derived || derived !== addr) return false;
+  const pin = String(PINS[MODEL] || '').toLowerCase();
+  if (!pin || derived !== pin) return false;
+  const gw = a.gateway_attestation || {};
+  const gws = '0x' + String(gw.signing_address || '').toLowerCase().replace(/^0x/, '');
+  const rd = String(gw.report_data || '').toLowerCase();
+  if (!/^[0-9a-f]{128}$/.test(rd)) return false;
+  if (rd.slice(0, 40) !== gws.slice(2)) return false;
+  if (!/^0{24}$/.test(rd.slice(40, 64))) return false;
+  if (rd.slice(64, 128) !== n) return false;
+  const models = Array.isArray(a.model_attestations) ? a.model_attestations : [];
+  if (!models.some((m) => m && '0x' + String(m.signing_address || '').toLowerCase().replace(/^0x/, '') === addr && String(m.signing_public_key || '').replace(/^0x/, '') === pub)) return false;
+  const sv = a.server_verification || {};
+  const svm = sv.model || {}, svg = sv.gateway || {};
+  if (sv.protocol !== 'near-v4') return false;
+  if (!(sv.tdx && sv.tdx.valid === true)) return false;
+  if (svm.verified !== true || svg.verified !== true) return false;
+  if (!(svm.hardware && svm.hardware.status === 'pass' && svm.hardware.tcb_status === 'UpToDate')) return false;
+  if (svm.gpu_evidence !== 'verified') return false;
+  if (!(svg.hardware && svg.hardware.status === 'pass')) return false;
+  if ('0x' + String(svm.signing_address || '').toLowerCase().replace(/^0x/, '') !== addr) return false;
+  if ('0x' + String(svg.signing_address || '').toLowerCase().replace(/^0x/, '') !== gws) return false;
+  return true;
+}
+function compactV4(a) {
+  return {
+    protocol: 'near-v4', model: a.model, model_name: a.model_name || '', upstream_model: a.upstream_model,
+    signing_address: a.signing_address, signing_public_key: a.signing_public_key, signing_algo: a.signing_algo || 'ecdsa',
+    nonce: String(a.nonce || '').toLowerCase(), gateway_address: a.gateway_attestation.signing_address,
+    verified_at: (a.server_verification && a.server_verification.verifiedAt) || '',
+  };
+}
+// A cached near-v4 attestation is the compact copy; re-check its bindings and the pin on every read.
+function compactOkV4(a) {
+  if (!a || a.protocol !== 'near-v4' || a.model !== MODEL) return false;
+  if (!/^[0-9a-f]{64}$/.test(String(a.nonce || ''))) return false;
+  const pub = String(a.signing_public_key || '').replace(/^0x/, '');
+  if (!/^[0-9a-fA-F]{128}$/.test(pub)) return false;
+  const derived = addressFromPublicKey('0x' + pub).toLowerCase();
+  const addrx = '0x' + String(a.signing_address || '').toLowerCase().replace(/^0x/, '');
+  const pin = String(PINS[MODEL] || '').toLowerCase();
+  if (!derived || derived !== addrx || derived !== pin) return false;
+  if (!/^0x[0-9a-f]{40}$/.test(String(a.gateway_address || '').toLowerCase())) return false;
+  if (typeof a.upstream_model !== 'string' || !a.upstream_model) return false;
+  return true;
+}
+function cachedAttestV4() {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(ATTEST_CACHE_V4) || 'null');
+    if (!v || !(v.exp > Date.now()) || !compactOkV4(v.a)) return null;
+    return v.a;
+  } catch {}
+  return null;
+}
+function saveAttestV4(a) {
+  try { sessionStorage.setItem(ATTEST_CACHE_V4, JSON.stringify({ a, exp: Date.now() + 10 * 60 * 1000 })); } catch {}
+}
+async function attestV1(epoch) {
+  let a = cachedAttest();
+  const delays = [0, 1000, 3000, 6000, 10000];
+  for (let attempt = 0; !a && attempt < delays.length; attempt++) {
+    if (state.epoch !== epoch) return null;
+    if (delays[attempt]) await sleep(delays[attempt]);
+    if (state.epoch !== epoch) return null;
+    const nonce = randHex(32);
+    try {
+      const r = await fetch(apiAuth(`api/attest?nonce=${nonce}`), { cache: 'no-store' });
+      if (state.epoch !== epoch) return null;
+      if (r.status === 429) continue; // Venice rate limit: back off and try the next slot
+      const j = await r.json();
+      if (state.epoch !== epoch) return null;
+      if (attestBound(j, nonce)) { a = j; saveAttest(a); break; }
+    } catch {}
+  }
+  return a;
+}
+async function attestV4(epoch) {
+  let a = cachedAttestV4();
+  const delays = [0, 1000, 3000, 6000, 10000];
+  for (let attempt = 0; !a && attempt < delays.length; attempt++) {
+    if (state.epoch !== epoch) return null;
+    if (delays[attempt]) await sleep(delays[attempt]);
+    if (state.epoch !== epoch) return null;
+    const nonce = randHex(32);
+    try {
+      const r = await fetch(apiAuth(`api/attest?proto=near-v4&nonce=${nonce}`), { cache: 'no-store' });
+      if (state.epoch !== epoch) return null;
+      if (r.status === 429) continue;
+      if (r.status === 400) {
+        const t = await r.text().catch(() => '');
+        if (/near-v4/i.test(t)) return { unsupported: true }; // model does not advertise near-v4: use v1
+        continue;
+      }
+      if (!r.ok) continue; // 502 fail-closed: keep retrying near-v4, never silently downgrade
+      const j = await r.json();
+      if (state.epoch !== epoch) return null;
+      if (attestShapeV4(j, nonce)) { a = compactV4(j); saveAttestV4(a); break; }
+    } catch {}
+  }
+  return a ? { attest: a } : null;
+}
+let forcedProto = null; // 'v1' once near-v4 proved unavailable in this session
+let v4DownUntil = 0; // in-memory only: skip the near-v4 attempt for a while after the route failed over
+// Ask the relay whether the near-v4 route is currently healthy for this model; if it is not,
+// start on v1 for a few minutes and retry near-v4 when the window expires.
+async function pickProto() {
+  try {
+    const r = await fetch(apiAuth('api/proto'), { cache: 'no-store' });
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j.nearV4 === false) { v4DownUntil = Date.now() + 10 * 60 * 1000; return 'v1'; }
+    }
+  } catch {}
+  return 'near-v4';
+}
 async function startSession() {
   const epoch = state.epoch;
   if (state.epoch !== epoch) return;
   state.keys = newSessionKeys();
   try { updateProof(); } catch {}
-  let a = cachedAttest();
-  const delays = [0, 1000, 3000, 6000, 10000];
-  for (let attempt = 0; !a && attempt < delays.length; attempt++) {
-    if (state.epoch !== epoch) return;
-    if (delays[attempt]) await new Promise((res) => setTimeout(res, delays[attempt]));
-    if (state.epoch !== epoch) return;
-    const nonce = [...crypto.getRandomValues(new Uint8Array(32))].map((x) => x.toString(16).padStart(2, '0')).join('');
-    try {
-      const r = await fetch(apiAuth(`api/attest?nonce=${nonce}`), { cache: 'no-store' });
-      if (state.epoch !== epoch) return;
-      if (r.status === 429) continue; // Venice rate limit: back off and try the next slot
-      const j = await r.json();
-      if (state.epoch !== epoch) return;
-      if (attestBound(j, nonce)) { a = j; saveAttest(a); break; }
-    } catch {}
+  let proto = forcedProto || (Date.now() < v4DownUntil ? 'v1' : await pickProto());
+  let a = null;
+  if (proto === 'near-v4') {
+    const r = await attestV4(epoch);
+    if (state.epoch !== epoch) return; // chat was wiped/closed while verifying
+    if (r && r.unsupported) { proto = 'v1'; forcedProto = 'v1'; }
+    else a = r && r.attest;
   }
-  if (state.epoch !== epoch) return; // chat was wiped/closed while verifying
+  if (proto === 'v1') a = await attestV1(epoch);
+  if (state.epoch !== epoch) return;
   if (!a) throw new Error('secure enclave check is busy. Try again.');
+  state.proto = proto;
   state.attest = a;
+  state.v4 = proto === 'near-v4' ? a : null;
+  state.modelPub = proto === 'near-v4' ? a.signing_public_key : (a.signing_public_key || a.signing_key);
   state.session = 'verified';
-  state.modelPub = a.signing_public_key || a.signing_key;
+  state.receipt = null;
   emit('session', {
     state: 'verified',
+    proto,
     keyfp: state.keys.publicKeyHex.slice(2, 10).toUpperCase(),
     address: a.signing_address || '',
     model: a.model || a.model_name || '',
@@ -610,64 +741,35 @@ async function ask(q, searchQ) {
     { role: 'user', content: `CONTEXT:\n${context}\n\nQUESTION: ${q}` },
   ];
   body.textContent = '';
-  let acc = '';
   try {
-    const payload = messages.map((m) => ({ role: m.role, content: encrypt(m.content, state.modelPub) }));
-    state.ctl = new AbortController();
-    let r, attempt = 0;
-    for (;;) {
-      r = await fetch(apiAuth('api/ask'), {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ messages: payload, clientPub: state.keys.publicKeyHex, modelPub: state.modelPub }),
-        signal: state.ctl.signal,
-      });
-      if (r.ok) break;
-      if (r.status === 429 && attempt === 0) {
-        const wait = Number(r.headers.get('retry-after')) || 4;
-        if (wait <= 20) {
-          body.textContent = `Busy right now. Trying again in ${Math.ceil(wait)}s.`;
-          await new Promise((res) => setTimeout(res, wait * 1000 + 200));
-          body.textContent = '';
-          attempt++;
-          continue;
-        }
-      }
-      throw new Error(r.status === 429 ? 'busy' : `upstream ${r.status}`);
+    if (state.proto === 'near-v4') {
+      const out = await turnV4({ epoch, body, messages });
+      if (out.aborted || state.epoch !== epoch) return;
+      if (out.text) { linkifyPhones(body, out.text); addSources(body, srcItems.slice(0, 3)); }
+    } else {
+      const acc = await turnV1({ epoch, body, messages, srcItems });
+      if (acc === null || state.epoch !== epoch) return;
     }
-
-    const reader = r.body.getReader();
-    const dec2 = new TextDecoder();
-    let buf = '';
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buf += dec2.decode(value, { stream: true });
-      const lines = buf.split('\n');
-      buf = lines.pop();
-      for (const line of lines) {
-        if (state.epoch !== epoch) return;
-        if (!line.startsWith('data: ') || line.includes('[DONE]')) continue;
-        let chunk;
-        try { chunk = JSON.parse(line.slice(6)); } catch { continue; }
-        const raw = chunk.choices?.[0]?.delta?.content;
-        if (!raw) continue;
-        state.bytes += raw.length / 2;
-        if (!isEncrypted(raw)) throw new Error('unencrypted answer');
-        acc += decrypt(raw, state.keys.privateKey);
-        body.textContent = acc;
-        scrollEnd();
-      }
-    }
-    if (acc) { linkifyPhones(body, acc); addSources(body, srcItems.slice(0, 3)); }
   } catch (e) {
     if (e.name !== 'AbortError') {
       console.error(e);
-      body.textContent = e.message === 'busy'
-        ? `The assistant is busy right now. Ask again in a minute, or call ${HOTLINE}.`
-        : e.message === 'unencrypted answer'
-          ? `The answer didn’t come back sealed. Ask again in a moment, or call ${HOTLINE}.`
-          : `Couldn't reach the model. Ask again in a moment, or call ${HOTLINE}.`;
+      if (e.fallback && state.epoch === epoch) {
+        // The near-v4 route is unavailable for this turn (overload or upstream error before any
+        // bytes). Retry the same question on the legacy v1 protocol for the rest of this session.
+        state.proto = 'v1'; forcedProto = 'v1'; v4DownUntil = Date.now() + 15 * 60 * 1000; state.v4 = null; state.attest = null; state.modelPub = null; state.session = 'idle';
+        try { sessionStorage.removeItem(ATTEST_CACHE_V4); sessionStorage.removeItem(ATTEST_CACHE); } catch {}
+        try { await beginSession(); } catch {}
+        if (state.epoch !== epoch) return;
+        body.textContent = '';
+        try {
+          const acc = await turnV1({ epoch, body, messages, srcItems });
+          if (acc === null || state.epoch !== epoch) return;
+        } catch (e2) {
+          if (e2.name !== 'AbortError') { console.error(e2); body.textContent = failureText(e2); }
+        }
+      } else {
+        body.textContent = failureText(e);
+      }
     }
   }
   if (state.epoch !== epoch) return; // chat was closed/wiped while the answer streamed
@@ -675,6 +777,197 @@ async function ask(q, searchQ) {
   emit('bytes', state.bytes);
   state.busy = false; syncSend();
   if (finePointer()) R.input.focus();
+}
+
+function failureText(e) {
+  if (e && e.message === 'busy') return `The assistant is busy right now. Ask again in a minute, or call ${HOTLINE}.`;
+  if (e && (e.sealed || e.message === 'unencrypted answer')) return `The answer didn’t come back sealed. Ask again in a moment, or call ${HOTLINE}.`;
+  return `Couldn't reach the model. Ask again in a moment, or call ${HOTLINE}.`;
+}
+
+/* ---------- legacy v1 turn: per-field encryption ---------- */
+async function turnV1({ epoch, body, messages, srcItems }) {
+  const payload = messages.map((m) => ({ role: m.role, content: encrypt(m.content, state.modelPub) }));
+  state.ctl = new AbortController();
+  let r, attempt = 0;
+  for (;;) {
+    r = await fetch(apiAuth('api/ask'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ messages: payload, clientPub: state.keys.publicKeyHex, modelPub: state.modelPub }),
+      signal: state.ctl.signal,
+    });
+    if (r.ok) break;
+    if (r.status === 429 && attempt === 0) {
+      const wait = Number(r.headers.get('retry-after')) || 4;
+      if (wait <= 20) {
+        body.textContent = `Busy right now. Trying again in ${Math.ceil(wait)}s.`;
+        await new Promise((res) => setTimeout(res, wait * 1000 + 200));
+        body.textContent = '';
+        attempt++;
+        continue;
+      }
+    }
+    throw new Error(r.status === 429 ? 'busy' : `upstream ${r.status}`);
+  }
+  let acc = '';
+  const reader = r.body.getReader();
+  const dec2 = new TextDecoder();
+  let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec2.decode(value, { stream: true });
+    const lines = buf.split('\n');
+    buf = lines.pop();
+    for (const line of lines) {
+      if (state.epoch !== epoch) return null;
+      if (!line.startsWith('data: ') || line.includes('[DONE]')) continue;
+      let chunk;
+      try { chunk = JSON.parse(line.slice(6)); } catch { continue; }
+      const raw = chunk.choices?.[0]?.delta?.content;
+      if (!raw) continue;
+      state.bytes += raw.length / 2;
+      if (!isEncrypted(raw)) throw new Error('unencrypted answer');
+      acc += decrypt(raw, state.keys.privateKey);
+      body.textContent = acc;
+      scrollEnd();
+    }
+  }
+  if (acc) { linkifyPhones(body, acc); addSources(body, srcItems.slice(0, 3)); }
+  return acc;
+}
+
+/* ---------- near-v4 turn: sealed envelope, authenticated stream, byte-bound receipt ---------- */
+async function turnV4({ epoch, body, messages }) {
+  const inner = {
+    model: state.v4.upstream_model,
+    messages,
+    max_tokens: 450,
+    stream: true,
+    stream_options: { include_usage: true },
+  };
+  let sealed = null;
+  let rawRequest = null;
+  let r = null;
+  let attempt = 0;
+  for (;;) {
+    if (state.epoch !== epoch) return { aborted: true };
+    state.keys = newSessionKeys(); // fresh ephemeral key for every attempt; ciphertext is never reused
+    sealed = sealV4Request(inner, state.v4.signing_public_key);
+    rawRequest = new TextEncoder().encode(JSON.stringify(sealed.envelope));
+    state.ctl = new AbortController();
+    try {
+      r = await fetch(apiAuth('api/ask'), {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-pl-e2ee-version': 'near-v4',
+          'x-pl-signing-algo': 'ecdsa',
+          'x-pl-client-pub-key': sealed.clientPubKeyHex,
+          'x-pl-model-pub-key': state.v4.signing_public_key,
+        },
+        body: rawRequest,
+        signal: state.ctl.signal,
+      });
+    } catch (e) {
+      if (e.name === 'AbortError') return { aborted: true };
+      throw Object.assign(new Error('reach'), { fallback: attempt === 0 });
+    }
+    if (r.status === 421 && attempt < 2) {
+      // The enclave rotated its key: evict the attestation, re-attest, re-seal with a fresh key, retry once.
+      try { sessionStorage.removeItem(ATTEST_CACHE_V4); } catch {}
+      state.v4 = null; state.modelPub = null; state.session = 'idle'; updateProof();
+      const fresh = await attestV4(epoch);
+      if (state.epoch !== epoch) return { aborted: true };
+      if (!fresh || !fresh.attest) throw new Error('attest');
+      state.v4 = fresh.attest; state.modelPub = fresh.attest.signing_public_key; state.session = 'verified'; updateProof();
+      attempt++;
+      continue;
+    }
+    if (r.status === 429) {
+      const wait = Number(r.headers.get('retry-after')) || 4;
+      if (attempt === 0 && wait <= 20) {
+        body.textContent = `Busy right now. Trying again in ${Math.ceil(wait)}s.`;
+        await new Promise((res) => setTimeout(res, wait * 1000 + 200));
+        body.textContent = '';
+        attempt++;
+        continue;
+      }
+      throw Object.assign(new Error('busy'), { fallback: true });
+    }
+    if (!r.ok) {
+      const err = new Error(r.status === 429 ? 'busy' : `upstream ${r.status}`);
+      if (attempt === 0 && (r.status === 429 || r.status >= 500)) err.fallback = true;
+      throw err;
+    }
+    break;
+  }
+
+  let acc = '';
+  let completionId = null;
+  const rawChunks = [];
+  const reader = r.body.getReader();
+  const dec2 = new TextDecoder();
+  let buf = '';
+  const sealedErr = (msg) => Object.assign(new Error(msg || 'sealed stream'), { sealed: true });
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    if (state.epoch !== epoch) { try { reader.cancel(); } catch {} return { aborted: true }; }
+    if (value && value.length) rawChunks.push(value);
+    buf += dec2.decode(value, { stream: true });
+    for (;;) {
+      const m = buf.match(/\r?\n\r?\n/);
+      if (!m) break;
+      const record = buf.slice(0, m.index);
+      buf = buf.slice(m.index + m[0].length);
+      let payloads;
+      try {
+        state.bytes += record.length / 2;
+        payloads = sealed.reader.pushSseRecord(record);
+      } catch (e) { throw sealedErr(); }
+      for (const p of payloads) {
+        if (typeof p.id === 'string' && p.id) completionId = p.id;
+        const d = p.choices && p.choices[0] && p.choices[0].delta;
+        if (d && typeof d.content === 'string' && d.content) {
+          acc += d.content;
+          body.textContent = acc;
+          scrollEnd();
+        }
+      }
+    }
+  }
+  if (state.epoch !== epoch) return { aborted: true };
+  try { sealed.reader.finish(); } catch (e) { throw sealedErr(); }
+  if (buf.trim()) throw sealedErr();
+
+  // Byte-bound receipt: the attested enclave signs sha256(request bytes):sha256(response bytes).
+  if (completionId) {
+    state.receipt = { state: 'verifying' };
+    try { updateProof(); } catch {}
+    try {
+      const rr = await fetch(apiAuth('api/receipt?request_id=' + encodeURIComponent(completionId)), { cache: 'no-store' });
+      if (rr.ok) {
+        const receipt = await rr.json();
+        const raw = new Uint8Array(rawChunks.reduce((n, c) => n + c.length, 0));
+        let o = 0;
+        for (const c of rawChunks) { raw.set(c, o); o += c.length; }
+        const v = verifyV4Receipt({
+          receipt, requestBytes: rawRequest, responseBytes: raw, canonicalModel: inner.model,
+          modelSigner: state.v4.signing_address, gatewaySigner: state.v4.gateway_address,
+        });
+        state.receipt = v.ok ? { state: 'verified', kind: v.kind, signer: v.signer } : { state: 'failed', reason: v.reason };
+      } else {
+        state.receipt = { state: 'failed', reason: 'receipt http ' + rr.status };
+      }
+    } catch {
+      state.receipt = { state: 'failed', reason: 'receipt unavailable' };
+    }
+    emit('receipt', state.receipt);
+    try { updateProof(); } catch {}
+  }
+  return { text: acc };
 }
 
 function linkifyPhones(node, text) {
@@ -710,6 +1003,7 @@ function applyLang() {
 function clearStorage() {
   // Widget-owned state only; host cookies, localStorage and caches are left alone.
   try { sessionStorage.removeItem(ATTEST_CACHE); } catch {}
+  try { sessionStorage.removeItem(ATTEST_CACHE_V4); } catch {}
   try { if (window.caches && caches.keys) caches.keys().then((ks) => ks.filter((k) => /^cl[-_]/.test(k)).forEach((k) => caches.delete(k))); } catch {}
   if (ATTRS.clear === 'all') {
     try { localStorage.clear(); } catch {}
@@ -729,7 +1023,7 @@ function wipeChat() {
   try { if (state.ctl) state.ctl.abort(); } catch {}
   clearStorage();
   sessionPending = null;
-  state.keys = null; state.modelPub = null; state.attest = null;
+  state.keys = null; state.modelPub = null; state.attest = null; state.v4 = null; state.receipt = null; state.proto = 'v1'; forcedProto = null;
   state.busy = false; state.asked = 0; state.bytes = 0; state.ctl = null; state.session = 'idle';
   try { if (window.caches?.keys) caches.keys().then((ks) => ks.filter((k) => /^cl[-_]/.test(k)).forEach((k) => caches.delete(k))); } catch {}
   if (R) {
@@ -812,6 +1106,7 @@ const proofPop = `<div class="cl-proof-pop" role="dialog" aria-label="Session ve
     <dt data-en="Signer" data-es="Firmante">Signer</dt><dd class="cl-pop-signer">…</dd>
     <dt data-en="Model" data-es="Modelo">Model</dt><dd class="cl-pop-model">…</dd>
     <dt data-en="Knowledge base" data-es="Base de conocimiento">Knowledge base</dt><dd class="cl-pop-kb">…</dd>
+    <dt data-en="Answer receipt" data-es="Recibo de la respuesta">Answer receipt</dt><dd class="cl-pop-receipt">…</dd>
   </dl>
   <p class="cl-pop-note" data-en="Key generated in this tab, held in memory, never sent to a server. The signed release and every dataset hash are checked before indexing. secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM." data-es="Clave generada en esta pestaña, en memoria, nunca enviada a un servidor. La versión firmada y cada hash se comprueban antes de indexar. secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM.">Key generated in this tab, held in memory, never sent to a server. The signed release and every dataset hash are checked before indexing. secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM.</p>
   <p class="cl-pop-note cl-pop-venice" data-en="Venice stores no prompt and no response; the signed knowledge base, the national oracle and this site’s pages are kept." data-es="Venice no guarda ni la pregunta ni la respuesta; sí se conservan la base de conocimiento firmada, el oráculo nacional y las páginas de este sitio.">Venice stores no prompt and no response; the signed knowledge base, the national oracle and this site’s pages are kept.</p>
@@ -865,6 +1160,17 @@ function updateProof() {
         const h = String(state.kb.hash || '').slice(0, 12);
         setPair(kb, `r${state.kb.release}${d ? ' · signed ' + d : ''}${h ? ' · ' + h + '…' : ''}`, `r${state.kb.release}${d ? ' · firmada ' + d : ''}${h ? ' · ' + h + '…' : ''}`);
       } else setPair(kb, 'not verified', 'no verificada');
+    }
+    const rc = q('.cl-pop-receipt');
+    if (rc) {
+      const r = state.receipt;
+      const rp = !r
+        ? (state.proto === 'v1' ? ['not checked (legacy protocol)', 'sin comprobar (protocolo anterior)'] : ['none yet', 'ninguno aún'])
+        : r.state === 'verifying' ? ['checking…', 'comprobando…']
+        : r.state === 'verified' ? (r.kind === 'provider_tee' ? ['signed by the enclave, checked in this tab', 'firmado por el enclave, comprobado en esta pestaña'] : ['signed by the gateway, checked in this tab', 'firmado por la pasarela, comprobado en esta pestaña'])
+        : ['not verified', 'no verificado'];
+      setPair(rc, rp[0], rp[1]);
+      rc.title = r && r.state === 'failed' && r.reason ? String(r.reason) : '';
     }
   }
   if (R.root) applyLang();

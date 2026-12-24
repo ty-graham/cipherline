@@ -170,26 +170,26 @@ async function run() {
   const pinsMatch = canon(m.model_pins || {}) === canon(PINS);
   add('c-profiles', pinsMatch, 'Model pins match the verifier build', Object.entries(m.model_pins || {}).map(([k, a]) => `${k} → ${a}`).join(', '));
 
-  // live enclave attestation
+  // live enclave attestation (near-v4 sealed protocol)
   const nonce = hex(crypto.getRandomValues(new Uint8Array(32)));
   try {
     const vt = (document.querySelector('meta[name="privatelantern-token"]') || document.querySelector('meta[name="cipherline-token"]') || {}).content || '';
-    const a = await getJson(`/api/attest?nonce=${nonce}${vt ? '&t=' + encodeURIComponent(vt) : ''}`);
-    const sv = a.server_verification && a.server_verification.tdx;
-    const pub = String(a.signing_public_key || a.signing_key || '').replace(/^0x/, '');
+    const a = await getJson(`/api/attest?proto=near-v4&nonce=${nonce}${vt ? '&t=' + encodeURIComponent(vt) : ''}`);
+    const gw = a.gateway_attestation || {};
+    const sv = a.server_verification || {};
+    const svm = sv.model || {}, svg = sv.gateway || {};
+    const pub = String(a.signing_public_key || '').replace(/^0x/, '');
     const derived = addressFromPublicKey('0x' + pub);
     const addr = '0x' + String(a.signing_address || '').toLowerCase().replace(/^0x/, '');
-    const modelOk = a.model === MODEL;
     const pin = PINS[MODEL];
-    const rd = String((sv && sv.reportData) || '').toLowerCase();
+    const rd = String(gw.report_data || '').toLowerCase();
     const n = nonce.toLowerCase();
-    add('c-attest', a.verified === true, 'Attestation verified by the relay', `model ${a.model} · ${a.tee_hardware || a.tee_provider || 'TEE'}`);
-    add('c-attest', modelOk, 'Attestation model matches this build', `model ${a.model}`);
+    add('c-attest', a.verified === true && a.protocol === 'near-v4', 'Attestation verified by the relay (near-v4)', `model ${a.model} · protocol ${a.protocol} · upstream ${a.upstream_model}`);
+    add('c-attest', a.model === MODEL, 'Attestation model matches this build', `model ${a.model}`);
     add('c-attest', derived === addr && derived === String(pin || '').toLowerCase(), 'ECDSA signer key matches the pinned address', `${derived} · pinned ${pin}`);
-    add('c-attest', rd.slice(0, 40) === derived.slice(2) && /^0{24}$/.test(rd.slice(40, 64)), 'Report data starts with the signer address', rd.slice(0, 64));
-    add('c-attest', rd.slice(64, 128) === n, 'Report data binds this tab\'s fresh nonce', `nonce ${n.slice(0, 24)}…`);
-    add('c-attest', !!sv && sv.valid === true && sv.signatureValid === true && sv.certificateChainValid === true && sv.rootCaPinned === true && sv.attestationKeyMatch === true, 'Intel TDX quote checks (relay-reported)', sv ? `valid ${sv.valid} · signature ${sv.signatureValid} · chain ${sv.certificateChainValid} · root pinned ${sv.rootCaPinned} · key match ${sv.attestationKeyMatch}` : 'no server_verification');
-    $('attest-note').textContent = 'The relay reports the Intel TDX quote checks. The checks in this tab confirm that the enclave signer matches the pinned address and that the report data binds a fresh nonce issued by this tab. The pinned signer key is the trust root; the quote itself is not re-verified here.';
+    add('c-attest', rd.slice(0, 40) === String(gw.signing_address || '').toLowerCase().replace(/^0x/, '') && /^0{24}$/.test(rd.slice(40, 64)) && rd.slice(64, 128) === n, 'Gateway report data binds its signer and this tab\'s fresh nonce', rd.slice(0, 64));
+    add('c-attest', sv.protocol === 'near-v4' && !!sv.tdx && sv.tdx.valid === true && svm.verified === true && svg.verified === true && svm.gpu_evidence === 'verified', 'Intel TDX and GPU evidence checks (relay-reported)', `tdx ${sv.tdx && sv.tdx.valid} · model ${svm.verified} (gpu ${svm.gpu_evidence}) · gateway ${svg.verified}`);
+    $('attest-note').textContent = 'The relay reports the Intel TDX and GPU evidence checks. The checks in this tab confirm that the enclave signer matches the pinned address and that the gateway report data binds a fresh nonce issued by this tab. The pinned signer key is the trust root; the quote itself is not re-verified here.';
   } catch (e) {
     add('c-attest', false, 'Live attestation failed', e.message);
   }
