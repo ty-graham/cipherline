@@ -10,7 +10,7 @@
 //   RATE_LIMIT       /api/ask requests per IP per 10 minutes (default 60)
 //   ATTEST_LIMIT     /api/attest requests per IP per 10 minutes (default 60)
 //   CLAIM_LIMIT      /api/claim requests per IP per 10 minutes (default 10)
-//   MAX_TOKENS       cap on the upstream completion (default 450)
+//   MAX_TOKENS       cap on the upstream completion, visible + reasoning tokens (default 1500)
 //   DAILY_CAP        validated /api/ask requests per day that reach Venice (default 2000)
 //   GITHUB_TOKEN     fine-grained token used to commit approvals/<slug>.json (secret)
 //   GITHUB_REPO      owner/name for claim approvals (default ty-graham/privatelantern)
@@ -391,7 +391,7 @@ async function handle(request, env, token = null) {
         'x-venice-tee-model-pub-key': modelPub,
         'x-venice-tee-signing-algo': 'ecdsa',
       },
-      body: JSON.stringify({ model, messages, stream: true, max_tokens: Number(env.MAX_TOKENS || 450) }),
+      body: JSON.stringify({ model, messages, stream: true, max_completion_tokens: Number(env.MAX_TOKENS || 1500) }),
     });
     return new Response(upstream.body, {
       status: upstream.status,

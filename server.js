@@ -138,7 +138,7 @@ const server = http.createServer(async (req, res) => {
         'x-venice-tee-model-pub-key': modelPub,
         'x-venice-tee-signing-algo': 'ecdsa',
       },
-      body: JSON.stringify({ model: MODEL, messages, stream: true, max_tokens: Number(process.env.MAX_TOKENS || 450) }),
+      body: JSON.stringify({ model: MODEL, messages, stream: true, max_completion_tokens: Number(process.env.MAX_TOKENS || 1500) }),
     });
     res.writeHead(upstream.status, {
       'content-type': upstream.headers.get('content-type') || 'text/event-stream',

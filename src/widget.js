@@ -843,7 +843,10 @@ async function turnV4({ epoch, body, messages }) {
   const inner = {
     model: state.v4.upstream_model,
     messages,
-    max_tokens: 450,
+    // Ceiling on visible answer + reasoning tokens (Venice: max_completion_tokens, same as max_tokens).
+    // Measured on the real prompts: typical questions use 105-383, the hardest regular ones 263-746;
+    // 1500 leaves about 2x headroom so a long-thinking answer is never cut off or returned blank.
+    max_completion_tokens: 1500,
     stream: true,
     stream_options: { include_usage: true },
   };

@@ -12,7 +12,8 @@
   "vars": {
     "ALLOWED_ORIGINS": "https://privatelantern.com,https://www.privatelantern.com,https://demo.privatelantern.com,https://aldergrove.privatelantern.com,https://tylergraham.com",
     "RATE_LIMIT": "60",
-    "DAILY_CAP": "2000"
+    "DAILY_CAP": "2000",
+    "MAX_TOKENS": "1500"
   },
   "workers_dev": false,
   "services": [{ "binding": "ORACLE", "service": "privatelantern-oracle" }],
