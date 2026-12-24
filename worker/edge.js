@@ -391,7 +391,7 @@ async function handle(request, env, token = null) {
         'x-venice-tee-model-pub-key': modelPub,
         'x-venice-tee-signing-algo': 'ecdsa',
       },
-      body: JSON.stringify({ model, messages, stream: true, max_completion_tokens: Number(env.MAX_TOKENS || 1500) }),
+      body: JSON.stringify({ model, messages, stream: true, max_tokens: Number(env.MAX_TOKENS || 1500) }),
     });
     return new Response(upstream.body, {
       status: upstream.status,
