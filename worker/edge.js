@@ -11,7 +11,7 @@
 //   ATTEST_LIMIT     /api/attest requests per IP per 10 minutes (default 60)
 //   CLAIM_LIMIT      /api/claim requests per IP per 10 minutes (default 10)
 //   MAX_TOKENS       cap on the upstream completion (default 450)
-//   DAILY_CAP        /api/ask requests per day across all IPs (default 12000)
+//   DAILY_CAP        validated /api/ask requests per day that reach Venice (default 2000)
 //   GITHUB_TOKEN     fine-grained token used to commit approvals/<slug>.json (secret)
 //   GITHUB_REPO      owner/name for claim approvals (default ty-graham/privatelantern)
 
@@ -157,7 +157,7 @@ async function rateLimit(key, limit) {
 }
 
 async function underDailyCap(env) {
-  const cap = Number(env.DAILY_CAP || 12000);
+  const cap = Number(env.DAILY_CAP || 2000);
   if (!(typeof caches !== 'undefined' && caches.default)) return true;
   try {
     const day = new Date().toISOString().slice(0, 10);
@@ -319,7 +319,6 @@ async function handle(request, env, token = null) {
   if (url.pathname === '/api/ask' && request.method === 'POST') {
     const rl = await rateLimit(await rateKey(ip, env, 'ask'), Number(env.RATE_LIMIT || 60));
     if (!rl.ok) return json({ error: 'rate limited' }, 429, { 'retry-after': String(rl.retry_s), 'x-ratelimit-remaining': '0' });
-    if (!(await underDailyCap(env))) return json({ error: 'daily cap reached' }, 429, { 'retry-after': '3600' });
 
     let rawBody = '';
     try { rawBody = await request.text(); } catch { return json({ error: 'unreadable body' }, 400); }
@@ -340,6 +339,8 @@ async function handle(request, env, token = null) {
       const clientPub = request.headers.get('x-pl-client-pub-key') || '';
       const modelPub = request.headers.get('x-pl-model-pub-key') || '';
       if (!/^[0-9a-fA-F]{64,130}$/.test(clientPub) || !/^[0-9a-fA-F]{64,130}$/.test(modelPub)) return json({ error: 'bad keys' }, 400);
+      // Only requests that passed validation and will reach Venice count toward the daily cap.
+      if (!(await underDailyCap(env))) return json({ error: 'daily cap reached' }, 429, { 'retry-after': '3600' });
       questions++;
       const upstream = await fetch('https://api.venice.ai/api/v1/chat/completions', {
         method: 'POST',
@@ -379,6 +380,7 @@ async function handle(request, env, token = null) {
       return json({ error: 'bad keys' }, 400);
     }
 
+    if (!(await underDailyCap(env))) return json({ error: 'daily cap reached' }, 429, { 'retry-after': '3600' });
     questions++;
     const upstream = await fetch('https://api.venice.ai/api/v1/chat/completions', {
       method: 'POST',
