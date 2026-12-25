@@ -187,8 +187,18 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const isApi = url.pathname.startsWith('/api/');
+    // GET /api/proto is public read-only health (which pinned near-v4 model is answering), so a
+    // reviewer can check it with plain curl. It carries no session data and sets no cookies.
+    const publicRead = request.method === 'GET' && url.pathname === '/api/proto';
     const token = await verifyEmbedToken(url.searchParams.get('t'), env);
 
+    if (publicRead) {
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*' } });
+      const r = await handle(request, env, token);
+      const h = new Headers(r.headers);
+      h.set('access-control-allow-origin', '*');
+      return new Response(r.body, { status: r.status, headers: h });
+    }
     if (request.method === 'OPTIONS' && request.headers.get('origin')) {
       if (isApi && !originAllowed(request, env, !!token)) return new Response(null, { status: 403, headers: corsFor(request, env, !!token) });
       return new Response(null, { status: 204, headers: corsFor(request, env, !!token) });

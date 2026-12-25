@@ -144,7 +144,7 @@ Base URL: ${ctx.origin}
 
 ## What PrivateLantern is
 
-PrivateLantern gives a crisis program's website a private chat widget. A visitor asks a question; the browser searches the program's own pages locally, encrypts the question to a Venice attested enclave, gets a cited answer, and keeps no transcript. Venice stores no prompt and no response; the signed knowledge base, the national oracle and the program's own pages are kept. It exists because survivors often use shared or monitored phones: VAWA confidentiality covers information "encoded, encrypted, hashed", so a stored transcript is a record.
+PrivateLantern gives a crisis program's website a private chat widget. A visitor asks a question; the browser searches the program's own pages locally, encrypts the question to a Venice attested enclave, gets a cited answer, and keeps no transcript. Venice's enclave stores no prompt and no response, and the relay sees only ciphertext and metadata; the signed knowledge base, the national oracle and the program's own pages are kept. It exists because survivors often use shared or monitored phones: VAWA confidentiality covers information "encoded, encrypted, hashed", so a stored transcript is a record.
 
 - Live demo (Alder Grove, fictional program): ${ctx.demo}/
 - Public verifier (live checks, live attestation): ${ctx.demo}/verify
@@ -185,7 +185,7 @@ ${HOST_INTRO(ctx)}
 
 ## Project summary
 
-PrivateLantern is privacy infrastructure for crisis nonprofits. It adds a chat widget to a program's own website that answers visitor questions from the program's own pages (plus a sourced national knowledge base), encrypted in the visitor's browser to a Venice attested enclave. Venice stores no prompt and no response; the signed knowledge base, the national oracle and the program's own pages are kept. The code is open source under Apache-2.0; self-hosting costs nothing but the program pays Venice for its own inference key with credits (about $0.17 a month at 60 chats). Managed setup is a $2,400-a-year pilot, opening to its first programs; coalitions can pre-pay member seats at $1,800 a year each, ten or more at a time.
+PrivateLantern is privacy infrastructure for crisis nonprofits. It adds a chat widget to a program's own website that answers visitor questions from the program's own pages (plus a sourced national knowledge base), encrypted in the visitor's browser to a Venice attested enclave. Venice's enclave stores no prompt and no response, and the relay sees only ciphertext and metadata; the signed knowledge base, the national oracle and the program's own pages are kept. The code is open source under Apache-2.0; self-hosting costs nothing but the program pays Venice for its own inference key with credits (about $0.17 a month at 60 chats). Managed setup is a $2,400-a-year pilot, opening to its first programs; coalitions can pre-pay member seats at $1,800 a year each, ten or more at a time.
 
 Who it is for: U.S. domestic-violence programs (2,893 active IRS L41 nonprofits; outreach to state coalitions has started). Legal aid and immigration have the same confidentiality problem and could take a new topic pack later.
 
@@ -231,7 +231,7 @@ Hosts today:
 - A malfunctioning Worker cannot read chats; the trust anchor is the browser tab plus the Venice attested enclave, not the Worker.
 - Attestation checking in the tab covers server TDX flags, the signer address pin, and nonce/reportData binding. The full Intel TDX quote ECDSA signature chain is reported by the relay's server_verification block, not re-verified in the tab yet (documented in SECURITY.md).
 - Honest limits: JavaScript heap copies until garbage collection; ISP/CDN/edge metadata; earlier browser history entries; mobile keyboards and spell-check can see typed text; screenshots and clipboards are outside the page.
-- Venice receives ciphertext it decrypts inside its attested enclave. Venice stores no prompt and no response; the enclave measurement behind it is a relay-reported quote whose signer pin and nonce binding are checked in the tab.
+- Venice receives ciphertext it decrypts inside its attested enclave. Venice's enclave stores no prompt and no response, and the relay sees only ciphertext and metadata; the enclave measurement behind it is a relay-reported quote whose signer pin and nonce binding are checked in the tab.
 - Not legal advice. In danger: call 911.
 
 ## Knowledge base and verification chain

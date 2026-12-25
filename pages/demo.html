@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PrivateLantern: live demo · Alder Grove</title>
-<meta name="description" content="Alder Grove is an example crisis program. Ask its site a question: PrivateLantern answers from the program's own pages and reviewed national guidance, encrypted in your browser to a Venice enclave. Venice stores no prompt and no response.">
+<meta name="description" content="Alder Grove is an example crisis program. Ask its site a question: PrivateLantern answers from the program's own pages and reviewed national guidance, encrypted in your browser to a Venice enclave. Venice’s enclave stores no prompt and no response.">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#EEF1F5">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PrivateLantern: live demo · Alder Grove">
-<meta property="og:description" content="Ask a crisis program’s site a question: answers from its own pages, encrypted in your browser to a Venice enclave. Venice stores no prompt and no response.">
+<meta property="og:description" content="Ask a crisis program’s site a question: answers from its own pages, encrypted in your browser to a Venice enclave. Venice’s enclave stores no prompt and no response.">
 <meta property="og:url" content="https://demo.privatelantern.com/">
 <meta property="og:image" content="https://demo.privatelantern.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -209,8 +209,9 @@ img,svg{max-width:100%}
           <dt>Model</dt><dd id="model">e2ee-glm-5-3-flash</dd>
           <dt>Knowledge base</dt><dd id="kbinfo">checking</dd>
           <dt>Ciphertext sent</dt><dd id="cipherbytes">…</dd>
+          <dt>Answer receipt</dt><dd id="receipt">opens on first question</dd>
         </dl>
-        <p class="ex-note"><b>Powered by <a href="https://venice.ai/" target="_blank" rel="noopener">Venice</a> end-to-end encrypted dialogue.</b> The enclave is relay-attested; signer and nonce are re-checked in this tab on the first question. Venice stores no prompt and no response; the signed knowledge base, the national oracle and Alder Grove’s own pages are kept.</p>
+        <p class="ex-note"><b>Powered by <a href="https://venice.ai/" target="_blank" rel="noopener">Venice</a> end-to-end encrypted dialogue.</b> The enclave is relay-attested; signer and nonce are re-checked in this tab on the first question. Venice’s enclave stores no prompt and no response; the relay sees only ciphertext and metadata. The signed knowledge base, the national oracle and Alder Grove’s own pages are kept.</p>
         <p class="ex-note">Sources stay inside the chat panel, so this host page does not learn what you asked about.</p>
         <div class="ex-oracle" id="ex-oracle" aria-live="polite">
           <b>National oracle</b> <span id="oraclestat">checking…</span><br>
@@ -295,11 +296,22 @@ img,svg{max-width:100%}
     if (n) n.textContent = d.release ? 'KB r' + d.release : '';
   });
   window.addEventListener('privatelantern:session', (e) => {
-    const d = e.detail || {}; const n = $('attstate'), k = $('keyfp'), a = $('attaddr');
-    if (d.state === 'verifying') { if (n) { n.textContent = 'verifying…'; n.className = ''; } }
-    else if (d.state === 'verified') { if (n) { n.textContent = 'verified'; n.className = 'ok'; } if (k) k.textContent = d.keyfp; if (a) a.textContent = d.address; const m = $('model'); if (m && d.model) m.textContent = d.model; }
+    const d = e.detail || {}; const n = $('attstate'), k = $('keyfp'), a = $('attaddr'), rc = $('receipt');
+    if (d.state === 'verifying') { if (n) { n.textContent = 'verifying…'; n.className = ''; } if (rc) { rc.textContent = '…'; rc.className = ''; } }
+    else if (d.state === 'verified') {
+      if (n) { n.textContent = 'verified'; n.className = 'ok'; }
+      if (k) k.textContent = d.keyfp; if (a) a.textContent = d.address;
+      const m = $('model'); if (m && d.model) m.textContent = d.model;
+      if (rc) { rc.textContent = d.proto === 'v1' ? 'not checked (legacy protocol)' : 'none yet'; rc.className = d.proto === 'v1' ? 'bad' : ''; }
+    }
     else if (d.state === 'error') { if (n) { n.textContent = d.message; n.className = 'bad'; } }
-    else if (d.state === 'idle') { if (n) { n.textContent = 'cleared'; n.className = ''; } if (k) k.textContent = '…'; if (a) a.textContent = '…'; }
+    else if (d.state === 'idle') { if (n) { n.textContent = 'cleared'; n.className = ''; } if (k) k.textContent = '…'; if (a) a.textContent = '…'; if (rc) { rc.textContent = 'opens on first question'; rc.className = ''; } }
+  });
+  window.addEventListener('privatelantern:receipt', (e) => {
+    const d = e.detail || {}; const rc = $('receipt'); if (!rc) return;
+    if (d.state === 'verified') { rc.textContent = d.kind === 'gateway' ? 'signed by the gateway, checked in this tab' : 'signed by the enclave, checked in this tab'; rc.className = 'ok'; }
+    else if (d.state === 'failed') { rc.textContent = 'not verified (' + String(d.reason || 'receipt check failed') + ')'; rc.className = 'bad'; }
+    else if (d.state === 'verifying') { rc.textContent = 'checking…'; rc.className = ''; }
   });
   window.addEventListener('privatelantern:bytes', (e) => { const n = $('cipherbytes'); if (n) n.textContent = Math.round((e.detail || 0) / 1024) + ' KB'; });
   window.addEventListener('privatelantern:oracle', (e) => {

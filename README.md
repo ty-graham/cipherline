@@ -2,7 +2,7 @@
 
 Private, verifiable chat for domestic-violence and crisis programs.
 
-A program adds one script tag to its site. Visitors get answers drawn from the program's own pages plus a sourced national knowledge base. Questions are encrypted in the browser to a Venice attested enclave, Venice stores no prompt and no response; the signed knowledge base, the national oracle and the program's own pages are kept.
+A program adds one script tag to its site. Visitors get answers drawn from the program's own pages plus a sourced national knowledge base. Questions are encrypted in the browser to a Venice attested enclave; Venice's enclave stores no prompt and no response, and the relay sees only ciphertext and metadata; the signed knowledge base, the national oracle and the program's own pages are kept.
 
 **Live:** landing [privatelantern.com](https://privatelantern.com) · demo [demo.privatelantern.com](https://demo.privatelantern.com) (fictional Alder Grove program, whose site at [aldergrove.privatelantern.com](https://aldergrove.privatelantern.com) loads the widget) · verifier [demo.privatelantern.com/verify](https://demo.privatelantern.com/verify)
 

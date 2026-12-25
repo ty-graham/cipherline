@@ -52,7 +52,7 @@ if (ATTRS.starters) {
 }
 
 const S = {
-  greeting: { en: 'Hi. Ask about shelter, hours, or what to bring. I answer from this site’s pages and labeled US guidance. Encrypted in this tab to a Venice enclave; Venice stores no prompt and no response.', es: 'Hola. Pregunta por el refugio, el horario o qué llevar. Respondo con las páginas de este sitio y orientación general etiquetada de EE. UU. Cifrado en esta pestaña hacia un enclave de Venice; Venice no guarda ni la pregunta ni la respuesta.' },
+  greeting: { en: 'Hi. Ask about shelter, hours, or what to bring. I answer from this site’s pages and labeled US guidance. Encrypted in this tab to a Venice enclave; Venice’s enclave stores no prompt and no response.', es: 'Hola. Pregunta por el refugio, el horario o qué llevar. Respondo con las páginas de este sitio y orientación general etiquetada de EE. UU. Cifrado en esta pestaña hacia un enclave de Venice; el enclave de Venice no guarda ni la pregunta ni la respuesta.' },
   trylabel: { en: 'Try asking', es: 'Prueba preguntar' },
   placeholder: { en: 'Ask a question…', es: 'Escribe tu pregunta…' },
   langnote: { en: 'Answering in English', es: 'Respondiendo en español' },
@@ -60,7 +60,7 @@ const S = {
   langAria: { en: 'Switch to Spanish', es: 'Switch to English' },
   lockTitle: { en: 'End-to-end encrypted', es: 'Cifrado de extremo a extremo' },
   lockTxt: { en: 'Encrypted', es: 'Cifrado' },
-  promise: { en: 'Encrypted in this tab to a Venice enclave. Venice stores no prompt and no response. Exit wipes this chat.', es: 'Cifrado en esta pestaña hacia un enclave de Venice. Venice no guarda ni la pregunta ni la respuesta. Salir borra esta conversación.' },
+  promise: { en: 'Encrypted in this tab to a Venice enclave. Venice’s enclave stores no prompt and no response. Exit wipes this chat.', es: 'Cifrado en esta pestaña hacia un enclave de Venice. El enclave de Venice no guarda ni la pregunta ni la respuesta. Salir borra esta conversación.' },
   launch: { en: 'Ask a question', es: 'Haz una pregunta' },
   exit: { en: 'Exit', es: 'Salir' },
   exitAria: { en: 'Quick exit. Clears this session and leaves the site.', es: 'Salida rápida. Borra esta sesión y sale del sitio.' },
@@ -1150,8 +1150,8 @@ function freshThread() {
   const g = el('div', 'cl-msg bot');
   biling(g, S.greeting);
   if (ORG && ORG !== 'Ask this site') {
-    g.dataset.en = `Hi. Ask about shelter, hours, or what to bring. I answer from ${ORG}’s pages and labeled US guidance. Encrypted in this tab to a Venice enclave; Venice stores no prompt and no response.`;
-    g.dataset.es = `Hola. Pregunta por el refugio, el horario o qué llevar. Respondo con las páginas de ${ORG} y orientación general etiquetada de EE. UU. Cifrado en esta pestaña hacia un enclave de Venice; Venice no guarda ni la pregunta ni la respuesta.`;
+    g.dataset.en = `Hi. Ask about shelter, hours, or what to bring. I answer from ${ORG}’s pages and labeled US guidance. Encrypted in this tab to a Venice enclave; Venice’s enclave stores no prompt and no response.`;
+    g.dataset.es = `Hola. Pregunta por el refugio, el horario o qué llevar. Respondo con las páginas de ${ORG} y orientación general etiquetada de EE. UU. Cifrado en esta pestaña hacia un enclave de Venice; el enclave de Venice no guarda ni la pregunta ni la respuesta.`;
   }
   R.thread.append(g, buildStarters());
   applyLang();
@@ -1162,7 +1162,7 @@ const composerBlock = `<form class="cl-composer" novalidate>
   <input class="cl-input" type="text" placeholder="Ask a question…" autocomplete="off" enterkeyhint="send" maxlength="500" aria-label="Ask a question" data-en-ph="Ask a question…" data-es-ph="Escribe tu pregunta…">
   <button class="cl-send" type="submit" aria-label="Send question" data-en-aria="Send question" data-es-aria="Enviar pregunta">${SEND_SVG}</button>
 </form>`;
-const promiseBlock = `<p class="cl-promise">${LOCK_SVG(11)}<span><span data-en="Encrypted in this tab to a Venice enclave. Venice stores no prompt and no response. Exit wipes this chat." data-es="Cifrado en esta pestaña hacia un enclave de Venice. Venice no guarda ni la pregunta ni la respuesta. Salir borra esta conversación."></span><br><a href="tel:911" data-en="In danger now? Call 911." data-es="¿En peligro ahora? Llama al 911."></a></span></p>`;
+const promiseBlock = `<p class="cl-promise">${LOCK_SVG(11)}<span><span data-en="Encrypted in this tab to a Venice enclave. Venice’s enclave stores no prompt and no response. Exit wipes this chat." data-es="Cifrado en esta pestaña hacia un enclave de Venice. El enclave de Venice no guarda ni la pregunta ni la respuesta. Salir borra esta conversación."></span><br><a href="tel:911" data-en="In danger now? Call 911." data-es="¿En peligro ahora? Llama al 911."></a></span></p>`;
 const lockBlock = `<button class="cl-lock" type="button" aria-expanded="false" aria-label="Encrypted. Show the enclave check." data-en-aria="End-to-end encrypted. Show the enclave check." data-es-aria="Cifrado de extremo a extremo. Ver la comprobación del enclave." title="End-to-end encrypted" data-en-title="End-to-end encrypted" data-es-title="Cifrado de extremo a extremo">${LOCK_SVG(10)}<span class="cl-lock-t" data-en="Encrypted" data-es="Cifrado"></span></button>`;
 const proofBlock = `<div class="cl-proof" hidden><b data-en="Enclave report relay-attested" data-es="Informe del enclave atestiguado por el relay"></b><span class="cl-proof-l"></span></div>`;
 const proofPop = `<div class="cl-proof-pop" role="dialog" aria-label="Session verification" data-en-aria="Session verification" data-es-aria="Comprobación de la sesión" hidden>
@@ -1176,7 +1176,7 @@ const proofPop = `<div class="cl-proof-pop" role="dialog" aria-label="Session ve
     <dt data-en="Answer receipt" data-es="Recibo de la respuesta">Answer receipt</dt><dd class="cl-pop-receipt">…</dd>
   </dl>
   <p class="cl-pop-note" data-en="Key generated in this tab, held in memory, never sent to a server. The signed release and every dataset hash are checked before indexing. secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM." data-es="Clave generada en esta pestaña, en memoria, nunca enviada a un servidor. La versión firmada y cada hash se comprueban antes de indexar. secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM.">Key generated in this tab, held in memory, never sent to a server. The signed release and every dataset hash are checked before indexing. secp256k1 ECDH → HKDF-SHA256 → AES-256-GCM.</p>
-  <p class="cl-pop-note cl-pop-venice" data-en="Venice stores no prompt and no response; the signed knowledge base, the national oracle and this site’s pages are kept." data-es="Venice no guarda ni la pregunta ni la respuesta; sí se conservan la base de conocimiento firmada, el oráculo nacional y las páginas de este sitio.">Venice stores no prompt and no response; the signed knowledge base, the national oracle and this site’s pages are kept.</p>
+  <p class="cl-pop-note cl-pop-venice" data-en="Venice’s enclave stores no prompt and no response; the relay sees only ciphertext and metadata. The signed knowledge base, the national oracle and this site’s pages are kept." data-es="El enclave de Venice no guarda ni la pregunta ni la respuesta; el relay solo ve el cifrado y los metadatos. Sí se conservan la base de conocimiento firmada, el oráculo nacional y las páginas de este sitio.">Venice’s enclave stores no prompt and no response; the relay sees only ciphertext and metadata. The signed knowledge base, the national oracle and this site’s pages are kept.</p>
   <p class="cl-pop-note cl-pop-by"><span data-en="Powered by " data-es="Con tecnología de ">Powered by </span><a href="https://venice.ai/" target="_blank" rel="noopener">Venice</a></p>
 </div>`;
 function setPair(node, en, es) {
