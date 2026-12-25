@@ -76,6 +76,8 @@ const S = {
 const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
 const finePointer = () => window.matchMedia('(hover:hover) and (pointer:fine)').matches;
 const biling = (n, pair) => { n.dataset.en = pair.en; n.dataset.es = pair.es; return n; };
+// Runtime message in the interface language (for lines built after the UI is rendered).
+const L = (en, es) => (state.lang === 'es' ? es : en);
 const bytesToHex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
 const hexToBytes = (h) => Uint8Array.from((String(h).replace(/^0x/, '').match(/../g) || []), (x) => parseInt(x, 16));
 const sha256Hex = (buf) => bytesToHex(sha256(new Uint8Array(buf)));
@@ -692,7 +694,7 @@ Rules:
 - If the context does not contain the answer, say you do not have that on this site and give the 24-hour crisis line ${HOTLINE}. Never guess about eligibility, hours, or procedure.
 - Be short: 1-3 sentences, plain language, no preamble, no markdown headings.
 - Never use em dashes. Use a period, comma, colon or semicolon instead.
-- ${lang === 'es' ? 'Answer in Spanish (neutral Latin American). Keep phone numbers as digits.' : 'Answer in English, 6th-grade reading level.'}
+- Language: the interface is in ${lang === 'es' ? 'Spanish' : 'English'}. Always answer in ${lang === 'es' ? 'Spanish (neutral Latin American), even when the question or the CONTEXT passages are in English. Keep phone numbers as digits.' : 'English at a 6th-grade reading level, even when the question or the CONTEXT passages are in Spanish.'}
 - Never give legal advice; say "the advocates can confirm" where it applies.`;
 
 /* ---------- thread scrolling: follow the answer, never fight the reader ---------- */
@@ -760,14 +762,14 @@ async function ask(q, searchQ) {
     try { await beginSession(); }
     catch (e) {
       if (state.epoch !== epoch) return;
-      body.textContent = `Couldn't verify the secure enclave. Ask again in a moment, or call ${HOTLINE}.`;
+      body.textContent = L(`Couldn't verify the secure enclave. Ask again in a moment, or call ${HOTLINE}.`, `No se pudo verificar el enclave seguro. Inténtalo de nuevo en un momento o llama al ${HOTLINE}.`);
       state.busy = false; syncSend(); return;
     }
   }
   if (state.epoch !== epoch) return;
 
   if (!hits.length) {
-    body.textContent = `That one isn't covered here yet. Call the 24-hour line at ${HOTLINE} and an advocate will answer.`;
+    body.textContent = L(`That one isn't covered here yet. Call the 24-hour line at ${HOTLINE} and an advocate will answer.`, `Eso todavía no está cubierto aquí. Llama a la línea de 24 horas al ${HOTLINE} y te responderá una persona defensora.`);
     state.busy = false; syncSend(); return;
   }
 
@@ -777,7 +779,7 @@ async function ask(q, searchQ) {
   }).join('\n\n');
   const messages = [
     { role: 'system', content: SYSTEM(state.lang) },
-    { role: 'user', content: `CONTEXT:\n${context}\n\nQUESTION: ${q}` },
+    { role: 'user', content: `CONTEXT:\n${context}\n\nQUESTION: ${q}\n\nAnswer in ${state.lang === 'es' ? 'Spanish (neutral Latin American)' : 'English'}.` },
   ];
   body.textContent = '';
   try {
@@ -836,9 +838,9 @@ async function ask(q, searchQ) {
 }
 
 function failureText(e) {
-  if (e && e.message === 'busy') return `The assistant is busy right now. Ask again in a minute, or call ${HOTLINE}.`;
-  if (e && (e.sealed || e.message === 'unencrypted answer')) return `The answer didn’t come back sealed. Ask again in a moment, or call ${HOTLINE}.`;
-  return `Couldn't reach the model. Ask again in a moment, or call ${HOTLINE}.`;
+  if (e && e.message === 'busy') return L(`The assistant is busy right now. Ask again in a minute, or call ${HOTLINE}.`, `El asistente está ocupado ahora. Pregunta de nuevo en un minuto o llama al ${HOTLINE}.`);
+  if (e && (e.sealed || e.message === 'unencrypted answer')) return L(`The answer didn’t come back sealed. Ask again in a moment, or call ${HOTLINE}.`, `La respuesta no llegó cifrada. Pregunta de nuevo en un momento o llama al ${HOTLINE}.`);
+  return L(`Couldn't reach the model. Ask again in a moment, or call ${HOTLINE}.`, `No se pudo conectar con el modelo. Pregunta de nuevo en un momento o llama al ${HOTLINE}.`);
 }
 
 /* ---------- legacy v1 turn: per-field encryption ---------- */
@@ -857,7 +859,7 @@ async function turnV1({ epoch, body, messages, srcItems }) {
     if (r.status === 429 && attempt === 0) {
       const wait = Number(r.headers.get('retry-after')) || 4;
       if (wait <= 20) {
-        body.textContent = `Busy right now. Trying again in ${Math.ceil(wait)}s.`;
+        body.textContent = L(`Busy right now. Trying again in ${Math.ceil(wait)}s.`, `Está ocupado ahora. Reintentando en ${Math.ceil(wait)} s.`);
         await new Promise((res) => setTimeout(res, wait * 1000 + 200));
         body.textContent = '';
         attempt++;
@@ -954,7 +956,7 @@ async function turnV4({ epoch, body, messages }) {
       // Retry the same model only when it is the last pinned option; otherwise fail over to
       // the other pinned near-v4 model at once instead of waiting out the rate limit.
       if (attempt === 0 && wait <= 20 && !v4CanFailover) {
-        body.textContent = `Busy right now. Trying again in ${Math.ceil(wait)}s.`;
+        body.textContent = L(`Busy right now. Trying again in ${Math.ceil(wait)}s.`, `Está ocupado ahora. Reintentando en ${Math.ceil(wait)} s.`);
         const until = Date.now() + wait * 1000 + 200;
         while (Date.now() < until) { if (state.epoch !== epoch) return { aborted: true }; await new Promise((res) => setTimeout(res, 250)); }
         body.textContent = '';
@@ -1355,7 +1357,7 @@ function failClosed(msg) {
   if (!R) return;
   const panel = R.panel || R.root;
   const box = el('div', 'cl-fail');
-  box.textContent = `Signed knowledge base not verified (${msg}). Answers are paused; refresh to try again.`;
+  box.textContent = L(`Signed knowledge base not verified (${msg}). Answers are paused; refresh to try again.`, `Base de conocimiento firmada no verificada (${msg}). Las respuestas están en pausa; recarga para intentarlo de nuevo.`);
   const head = panel.querySelector('.cl-head, .cl-sheet-head');
   if (head) head.after(box); else panel.prepend(box);
   if (R.input) R.input.disabled = true;
