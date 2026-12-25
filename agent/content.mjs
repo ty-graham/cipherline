@@ -191,7 +191,7 @@ Who it is for: U.S. domestic-violence programs (2,893 active IRS L41 nonprofits;
 
 Why it exists: survivors often use shared or monitored phones, and VAWA confidentiality treats information that is "encoded, encrypted, hashed" as protected. Most program sites answer almost none of the questions visitors actually ask (a December 2026 audit of 85 domestic-violence sites found a median of 5% of 20 standard visitor questions answered), and a stored chat transcript is a record that can be subpoenaed or leaked.
 
-Built by Tyler Graham (contact: contact@privatelantern.com). Source of truth: https://github.com/ty-graham/privatelantern.
+Contact: contact@privatelantern.com. Source of truth: https://github.com/ty-graham/privatelantern.
 
 ## The problem in numbers
 

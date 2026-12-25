@@ -23,7 +23,7 @@
       .then(function(res){
         if (res.ok && res.d && res.d.ok) {
           f.reset(); ts = 0;
-          say('Sent. Tyler will reply to ' + email + '.', false);
+          say('Sent. We will reply to ' + email + '.', false);
         } else {
           say((res.d && res.d.error) || 'Could not send. Email contact@privatelantern.com instead.', true);
         }

@@ -114,7 +114,7 @@
       if (d.recorded) {
         out.textContent = 'Recorded in the public repo: ' + d.path + (d.commit ? ' · commit ' + d.commit.slice(0, 10) : ' · already recorded') + ' · ' + d.approval.approved_at;
       } else {
-        out.textContent = 'Approval prepared at ' + d.approval.approved_at + '. Not persisted yet (' + (d.note || 'approval desk not configured') + '). Send this page link to Tyler to record it.';
+        out.textContent = 'Approval prepared at ' + d.approval.approved_at + '. Not persisted yet (' + (d.note || 'approval desk not configured') + '). Send this page link to the approval desk to record it.';
       }
     } catch (e) {
       out.className = 'bad';

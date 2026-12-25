@@ -47,7 +47,7 @@ async function handleContact(request, env) {
   const message = String(d.message || '').trim();
   const ts = Number(d.ts || 0);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) {
-    return jsonRes({ error: 'Add a valid email so Tyler can reply.' }, 400);
+    return jsonRes({ error: 'Add a valid email so we can reply.' }, 400);
   }
   if (message.length < 10 || message.length > 4000) {
     return jsonRes({ error: 'Message should be 10 to 4,000 characters.' }, 400);
