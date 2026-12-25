@@ -23,10 +23,13 @@ const DEFAULT_MODEL = 'e2ee-glm-5-3-flash';
 // Near-v4 failover order, default model first. Must cover every model pinned in
 // config/pins.json (build.mjs asserts it): the widget only accepts attestations for its own
 // pinned models, so this list steers between pinned near-v4 models and never outside them.
-const MODEL_ORDER = ['e2ee-glm-5-3-flash', 'e2ee-deepseek-v4-1-flash-1017'];
+// Order is the near-v4 preference: the E2EE route of e2ee-glm-5-3-flash has been returning
+// 429 "model overloaded" since 2026-12-24, so the healthy pinned model goes first and glm is
+// the failover. Both are E2EE near-v4; MODEL_ORDER is the only place to change the order.
+const MODEL_ORDER = ['e2ee-deepseek-v4-1-flash-1017', 'e2ee-glm-5-3-flash'];
 function modelOrder(env) {
-  const m = env.MODEL && MODEL_ORDER.includes(env.MODEL) ? env.MODEL : DEFAULT_MODEL;
-  return [m, ...MODEL_ORDER.filter((x) => x !== m)];
+  if (env.MODEL && MODEL_ORDER.includes(env.MODEL)) return [env.MODEL, ...MODEL_ORDER.filter((x) => x !== env.MODEL)];
+  return MODEL_ORDER;
 }
 // If the near-v4 route answers 429/5xx for a model, that model is marked down for a few
 // minutes and clients try the next pinned near-v4 model before legacy v1. The flag is kept
@@ -275,7 +278,7 @@ async function handle(request, env, token = null) {
     const candidates = [];
     for (const m of modelOrder(env)) candidates.push({ model: m, nearV4: !(await v4Down(env, m)) });
     const nearV4 = candidates[0].nearV4;
-    return json({ model, nearV4, prefer: nearV4 ? 'near-v4' : 'v1', candidates });
+    return json({ model, nearV4, prefer: nearV4 ? 'near-v4' : 'v1', nearV4Model: candidates[0].model, candidates });
   }
 
   if (url.pathname === '/api/attest') {

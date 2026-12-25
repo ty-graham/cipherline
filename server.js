@@ -6,8 +6,9 @@ const path = require('path');
 const crypto = require('crypto');
 
 const PORT = Number(process.env.PORT || 3100);
-// Near-v4 failover order (default first); must cover every model pinned in config/pins.json.
-const MODEL_ORDER = ['e2ee-glm-5-3-flash', 'e2ee-deepseek-v4-1-flash-1017'];
+// Near-v4 preference order (E2EE only): must cover every model pinned in config/pins.json.
+// glm 5.3 Flash near-v4 has been 429 overloaded since 2026-12-24, so deepseek is preferred.
+const MODEL_ORDER = ['e2ee-deepseek-v4-1-flash-1017', 'e2ee-glm-5-3-flash'];
 const MODEL = process.env.MODEL && MODEL_ORDER.includes(process.env.MODEL) ? process.env.MODEL : 'e2ee-glm-5-3-flash';
 const modelOrder = () => [MODEL, ...MODEL_ORDER.filter((x) => x !== MODEL)];
 const ROOT = path.join(__dirname, 'dist');
@@ -44,7 +45,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/api/proto') {
     const candidates = modelOrder().map((m) => ({ model: m, nearV4: !((v4DownUntil.get(m) || 0) > Date.now()) }));
     const nearV4 = candidates[0].nearV4;
-    return json(res, 200, { model: MODEL, nearV4, prefer: nearV4 ? 'near-v4' : 'v1', candidates });
+    return json(res, 200, { model: MODEL, nearV4, prefer: nearV4 ? 'near-v4' : 'v1', nearV4Model: candidates[0].model, candidates });
   }
 
   if (url.pathname === '/api/attest') {
