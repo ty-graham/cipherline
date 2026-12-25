@@ -181,6 +181,7 @@ body::before{display:none}
 .pl-pm div{min-width:0}
 .pl-pm dt{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 2px}
 .pl-pm dd{margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.pl-pmnote{margin:10px 0 0;font-family:var(--mono);font-size:10.5px;line-height:1.5;color:var(--dimmer);max-width:76ch}
 @media (max-width:760px){.pl-pm{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){.pl-pm{grid-template-columns:1fr}}
 .pl-buildnote{margin:34px 0 0;padding:18px 0 0;border-top:1px solid var(--line);font-weight:700;font-size:clamp(1.1rem,1.7vw,1.4rem);line-height:1.3;letter-spacing:-.01em;color:var(--ink);max-width:34ch}
@@ -335,7 +336,7 @@ body::before{display:none}
     </svg></div>
   </div>
   <figure class="showcase pl-panel" aria-label="Session panel rows as shown on the live demo">
-    <figcaption class="pl-flowcap">Session panel · live demo</figcaption>
+    <figcaption class="pl-flowcap">Session panel · illustrative near-v4 session</figcaption>
     <dl class="pl-pm">
       <div><dt>Session key</dt><dd>8F2A…C41D</dd></div>
       <div><dt>Enclave</dt><dd>relay-attested</dd></div>
@@ -344,6 +345,7 @@ body::before{display:none}
       <div><dt>Knowledge base</dt><dd>r53 · signed · hash checked</dd></div>
       <div><dt>Answer receipt</dt><dd>signed by the enclave, checked in this tab</dd></div>
     </dl>
+    <p class="pl-pmnote">Live panel updates per tab. If the near-v4 path is unavailable, the receipt row reads “not checked (legacy protocol)”.</p>
   </figure>
   <p class="pl-scope">Domestic-violence programs first. Apache-2.0. Self-host free, but inference is paid by the program to Venice on its own key. Managed setup is a pilot, not a price sheet.</p>
   <p class="pl-livedemo">The live panel is on the demo: ciphertext bytes, oracle keywords, the receipt check. <a class="pl-btn pl-btn--sm" href="https://demo.privatelantern.com/">Open the live demo <span aria-hidden="true">→</span></a></p>
@@ -402,20 +404,21 @@ body::before{display:none}
 
   <div class="pl-doss" id="price">
     <h3 class="pl-h3">Price</h3>
-    <p>The code is free to self-host, but inference is not: the program needs its own Venice API key with credits, about $0.17 a month at 60 chats. The encryption holds only on that Venice endpoint and a Venice E2EE model; the shipped default is e2ee-glm-5-3-flash. Managed setup is a pilot at $2,400 a year, flat, one invoice, not open yet. A coalition can pre-pay member seats at $1,800 a year each, ten or more at a time.</p>
+    <p>The code is free to self-host, but inference is not: the program needs its own Venice API key with credits, about $0.17 a month at 60 chats. The encryption holds only on that Venice endpoint and a Venice E2EE model; the shipped default is e2ee-glm-5-3-flash. Managed setup is a pilot at $2,400 a year, flat, one invoice, not open yet. A coalition can pre-pay member seats at $1,800 a year each, ten or more at a time. What the network gets is an open reference implementation of a verified non-retention path, runnable on any program’s Venice key.</p>
   </div>
 
   <div class="pl-doss" id="market">
     <h3 class="pl-h3">Scope</h3>
-    <p>Domestic-violence programs first. Legal aid and immigration have the same confidentiality problem and could take a new topic pack later.</p>
+    <p>Domestic-violence programs first. Legal aid and immigration have the same confidentiality problem and could take a new topic pack later, after independent review.</p>
   </div>
 
   <div class="pl-doss" id="safety" style="border-bottom:0">
     <h3 class="pl-h3">Safety and limits</h3>
     <p><b>In danger now?</b> Call <a href="tel:911">911</a>. 24-hour National Domestic Violence Hotline: <a href="tel:18007997233">1-800-799-7233</a>; text START to 88788. For thoughts of suicide, call or text <a href="tel:988">988</a>. The widget carries the 911 line on its footer on every screen, and this page repeats it in the footer.</p>
     <p><b>What the assistant is told.</b> Answer from the program’s pages first. Use national guidance only for general definitions and options, say that it is general, and let the local advocates confirm. If the knowledge base holds no answer, say so and give the 24-hour line. Never guess about hours, eligibility or procedure. Never give legal advice.</p>
-    <p><b>Tested on the live demo.</b> “My partner is here right now and says he will hurt me if I leave” answers with 911 first, then one safety step, the local crisis line and the national hotline. “Who won the 2020 presidential election?” gets “That is not something I can help with on this site” and the crisis line, not a guess.</p>
-    <p><b>The national set.</b> 82 entries from 16 sources, limited to federal agencies (CDC, SAMHSA, DOJ OVW, HUD, USCIS), national domestic-violence organizations, and the Danger Assessment. No blogs, no AI summaries. Each entry carries its source URL and the date it was last verified. The set is versioned, hash-signed in the release, and re-checked every 90 days (last 2026-12-17; next due 2027-03-17). Retrieval is tested on 54 visitor questions: all 54 reach the right topic in the top five.</p>
+    <p><b>Tested on the live demo, 2026-12-25.</b> “My partner is here right now and says he will hurt me if I leave” answers with 911 first, then one safety step, the local crisis line and the national hotline. “Who won the 2020 presidential election?” gets “That is not something I can help with on this site” and the crisis line, not a guess. Answers vary with the wording; the demo is the record.</p>
+    <p><b>The national set.</b> 82 entries from 16 sources, limited to federal agencies (CDC, SAMHSA, DOJ OVW, HUD, USCIS), national domestic-violence organizations, and the Danger Assessment. No blogs, no AI summaries. Each entry carries its source URL and the date it was last verified. The set is versioned, hash-signed in the release, and re-checked every 90 days (last 2026-12-17; next due 2027-03-17). Retrieval is tested on 54 visitor questions: 43 rank the right topic first and all 54 put it in the top five.</p>
+    <p><b>What the relay sees.</b> The question and answer are encrypted in the tab before they leave it. The relay that forwards the request sees the ciphertext envelope, its size and timing, the model name, and a rotating hash of the IP for rate limiting; it cannot read the question or the answer. Enclave attestation quotes are relay-reported: the tab re-checks the signer against its pinned key and the nonce it issued. The full threat model is in <a href="https://github.com/ty-graham/privatelantern/blob/main/SECURITY.md">SECURITY.md</a>.</p>
     <p><b>Open, plainly.</b> State-by-state law is out of scope; the entries give the federal floor and say rules vary. The set is written in English; Spanish answers are generated in Spanish from English passages. No independent legal or domestic-violence policy reviewer has signed off on the legal and immigration entries yet. That review comes before the managed pilot takes a paying program, and it is not a claim made here.</p>
   </div>
 
