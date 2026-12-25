@@ -136,6 +136,14 @@ for (const [m, o] of Object.entries(pinsCfg)) {
   if (!o.tee || !o.provider) throw new Error(`pins.json: ${m} needs tee and provider`);
 }
 if (!Object.keys(pinsCfg).length) throw new Error('pins.json has no pinned E2EE models');
+// The relay's near-v4 failover list must cover every pinned model: the widget only accepts
+// attestations for its own pins, so a pinned model the relay cannot route is dead weight.
+const edgeSrc = fs.readFileSync(R('worker', 'edge.js'), 'utf8');
+const nodeSrc = fs.readFileSync(R('server.js'), 'utf8');
+for (const m of Object.keys(pinsCfg)) {
+  if (!edgeSrc.includes(`'${m}'`)) throw new Error(`worker/edge.js MODEL_ORDER is missing pinned model ${m}`);
+  if (!nodeSrc.includes(`'${m}'`)) throw new Error(`server.js MODEL_ORDER is missing pinned model ${m}`);
+}
 const PINS = Object.fromEntries(Object.entries(pinsCfg).map(([m, o]) => [m, o.signing_address]));
 const widgetDefs = {
   __CL_RELEASE_PUBKEY__: JSON.stringify(PUB_HEX),

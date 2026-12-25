@@ -1,5 +1,5 @@
 {
-  "tip": "7c9dd00c0074ed82d05eea9ddb4cd2a819fecd8470100c98aaa811019b3a6fc8",
+  "tip": "c96ce8ff3a471ad5d6958325c471df6e1188b47fce3014a58545397966990a98",
   "releases": [
     {
       "release": 1,
@@ -312,6 +312,36 @@
       "hash": "7c9dd00c0074ed82d05eea9ddb4cd2a819fecd8470100c98aaa811019b3a6fc8",
       "built_at": "2026-12-24T18:02:19.027Z",
       "prev": "5ea5711e7602cdf62eb3f3af87909eb55452eb0f5e51ef9fffe6ea9029051552"
+    },
+    {
+      "release": 53,
+      "hash": "18741fc1df223077999b67b3fbe66281b873741fbd0d5c78096e3c9968072f6c",
+      "built_at": "2026-12-25T03:40:53.858Z",
+      "prev": "7c9dd00c0074ed82d05eea9ddb4cd2a819fecd8470100c98aaa811019b3a6fc8"
+    },
+    {
+      "release": 54,
+      "hash": "6ec05764541307d0ad584f642fcd0c78253e2518ed6b347a059bd080ee057617",
+      "built_at": "2026-12-25T19:01:30.642Z",
+      "prev": "18741fc1df223077999b67b3fbe66281b873741fbd0d5c78096e3c9968072f6c"
+    },
+    {
+      "release": 55,
+      "hash": "22f1d5b600cc77cb7d51d5588db442c18a2b9dfc745a4d6b20ee2b9920707419",
+      "built_at": "2026-12-25T19:03:05.077Z",
+      "prev": "6ec05764541307d0ad584f642fcd0c78253e2518ed6b347a059bd080ee057617"
+    },
+    {
+      "release": 56,
+      "hash": "76875b06aec01b00ae79d38afcf2fc204fe094a816c912fb5dbd04c1bfae8543",
+      "built_at": "2026-12-25T19:07:14.892Z",
+      "prev": "22f1d5b600cc77cb7d51d5588db442c18a2b9dfc745a4d6b20ee2b9920707419"
+    },
+    {
+      "release": 57,
+      "hash": "c96ce8ff3a471ad5d6958325c471df6e1188b47fce3014a58545397966990a98",
+      "built_at": "2026-12-25T19:19:49.390Z",
+      "prev": "76875b06aec01b00ae79d38afcf2fc204fe094a816c912fb5dbd04c1bfae8543"
     }
   ]
 }

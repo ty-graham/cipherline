@@ -170,30 +170,34 @@ async function run() {
   const pinsMatch = canon(m.model_pins || {}) === canon(PINS);
   add('c-profiles', pinsMatch, 'Model pins match the verifier build', Object.entries(m.model_pins || {}).map(([k, a]) => `${k} → ${a}`).join(', '));
 
-  // live enclave attestation (near-v4 sealed protocol)
-  const nonce = hex(crypto.getRandomValues(new Uint8Array(32)));
-  try {
-    const vt = (document.querySelector('meta[name="privatelantern-token"]') || document.querySelector('meta[name="cipherline-token"]') || {}).content || '';
-    const a = await getJson(`/api/attest?proto=near-v4&nonce=${nonce}${vt ? '&t=' + encodeURIComponent(vt) : ''}`);
-    const gw = a.gateway_attestation || {};
-    const sv = a.server_verification || {};
-    const svm = sv.model || {}, svg = sv.gateway || {};
-    const pub = String(a.signing_public_key || '').replace(/^0x/, '');
-    const derived = addressFromPublicKey('0x' + pub);
-    const addr = '0x' + String(a.signing_address || '').toLowerCase().replace(/^0x/, '');
-    const pin = PINS[MODEL];
-    const rd = String(gw.report_data || '').toLowerCase();
-    const n = nonce.toLowerCase();
-    add('c-attest', a.verified === true && a.protocol === 'near-v4', 'Attestation verified by the relay (near-v4)', `model ${a.model} · protocol ${a.protocol} · upstream ${a.upstream_model}`);
-    add('c-attest', a.model === MODEL, 'Attestation model matches this build', `model ${a.model}`);
-    add('c-attest', derived === addr && derived === String(pin || '').toLowerCase(), 'ECDSA signer key matches the pinned address', `${derived} · pinned ${pin}`);
-    add('c-attest', rd.slice(0, 40) === String(gw.signing_address || '').toLowerCase().replace(/^0x/, '') && /^0{24}$/.test(rd.slice(40, 64)) && rd.slice(64, 128) === n, 'Gateway report data binds its signer and this tab\'s fresh nonce', rd.slice(0, 64));
-    add('c-attest', sv.protocol === 'near-v4' && !!sv.tdx && sv.tdx.valid === true && svm.verified === true && svg.verified === true && svm.gpu_evidence === 'verified', 'Intel TDX and GPU evidence checks (relay-reported)', `tdx ${sv.tdx && sv.tdx.valid} · model ${svm.verified} (gpu ${svm.gpu_evidence}) · gateway ${svg.verified}`);
-    $('attest-note').textContent = 'The relay reports the Intel TDX and GPU evidence checks. The checks in this tab confirm that the enclave signer matches the pinned address and that the gateway report data binds a fresh nonce issued by this tab. The pinned signer key is the trust root; the quote itself is not re-verified here.';
-  } catch (e) {
-    add('c-attest', false, 'Live attestation failed', e.message);
+  // live enclave attestation for every pinned near-v4 model (the demo fails over between them)
+  for (const [m, pin0] of Object.entries(PINS)) {
+    const nonce = hex(crypto.getRandomValues(new Uint8Array(32)));
+    try {
+      const vt = (document.querySelector('meta[name="privatelantern-token"]') || document.querySelector('meta[name="cipherline-token"]') || {}).content || '';
+      const a = await getJson(`/api/attest?proto=near-v4&nonce=${nonce}&model=${encodeURIComponent(m)}${vt ? '&t=' + encodeURIComponent(vt) : ''}`);
+      const gw = a.gateway_attestation || {};
+      const sv = a.server_verification || {};
+      const svm = sv.model || {}, svg = sv.gateway || {};
+      const pub = String(a.signing_public_key || '').replace(/^0x/, '');
+      const derived = addressFromPublicKey('0x' + pub);
+      const addr = '0x' + String(a.signing_address || '').toLowerCase().replace(/^0x/, '');
+      const pin = PINS[m];
+      const rd = String(gw.report_data || '').toLowerCase();
+      const n = nonce.toLowerCase();
+      add('c-attest', a.verified === true && a.protocol === 'near-v4', `Attestation verified by the relay (near-v4) · ${m}`, `model ${a.model} · protocol ${a.protocol} · upstream ${a.upstream_model}`);
+      add('c-attest', a.model === m, `Attestation model matches this build · ${m}`, `model ${a.model}`);
+      add('c-attest', derived === addr && derived === String(pin || '').toLowerCase(), `ECDSA signer key matches the pinned address · ${m}`, `${derived} · pinned ${pin}`);
+      const models = Array.isArray(a.model_attestations) ? a.model_attestations : [];
+      add('c-attest', models.some((x) => x && '0x' + String(x.signing_address || '').toLowerCase().replace(/^0x/, '') === addr && String(x.signing_public_key || '').replace(/^0x/, '') === pub), `Model attestation carries the same signer · ${m}`, `${models.length} model attestation(s)`);
+      add('c-attest', '0x' + String(svm.signing_address || '').toLowerCase().replace(/^0x/, '') === addr && '0x' + String(svg.signing_address || '').toLowerCase().replace(/^0x/, '') === '0x' + String(gw.signing_address || '').toLowerCase().replace(/^0x/, ''), `Server verification names the same model and gateway signers · ${m}`, `model ${String(svm.signing_address || '').slice(0, 12)}… · gateway ${String(svg.signing_address || '').slice(0, 12)}…`);
+      add('c-attest', rd.slice(0, 40) === String(gw.signing_address || '').toLowerCase().replace(/^0x/, '') && /^0{24}$/.test(rd.slice(40, 64)) && rd.slice(64, 128) === n, `Gateway report data binds its signer and this tab's fresh nonce · ${m}`, rd.slice(0, 64));
+      add('c-attest', sv.protocol === 'near-v4' && !!sv.tdx && sv.tdx.valid === true && svm.verified === true && svg.verified === true && svm.gpu_evidence === 'verified', `Intel TDX and GPU evidence checks (relay-reported) · ${m}`, `tdx ${sv.tdx && sv.tdx.valid} · model ${svm.verified} (gpu ${svm.gpu_evidence}) · gateway ${svg.verified}`);
+    } catch (e) {
+      add('c-attest', false, `Live attestation failed · ${m}`, e.message);
+    }
   }
-
+  $('attest-note').textContent = 'The relay reports the Intel TDX and GPU evidence checks. The checks in this tab confirm that the enclave signer matches the pinned address and that the gateway report data binds a fresh nonce issued by this tab. The pinned signer key is the trust root; the quote itself is not re-verified here.';
   verdict(okAll, okAll ? `All checks passed · release ${m.release} · signed ${m.key_id}` : 'One or more checks failed');
 }
 

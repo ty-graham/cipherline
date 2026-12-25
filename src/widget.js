@@ -7,6 +7,7 @@ import cssText from './widget.css';
 const RELEASE_PUBKEY = __CL_RELEASE_PUBKEY__;
 const KEY_ID = __CL_KEY_ID__;
 const PINS = __CL_PINS__;
+const hasPin = (m) => typeof m === 'string' && Object.prototype.hasOwnProperty.call(PINS, m);
 const VERSION = __CL_VERSION__;
 const MIN_RELEASE = __CL_MIN_RELEASE__;
 const DEFAULT_MODEL = 'e2ee-glm-5-3-flash';
@@ -466,9 +467,9 @@ function attestBound(j, nonce) {
    signer re-derives to the pinned address, and both the model and gateway attestations are
    bound to this tab's fresh nonce (gateway report_data = signer | zeros | nonce). The Intel
    quote flags stay relay-reported, exactly as in v1. */
-function attestShapeV4(a, nonce) {
+function attestShapeV4(a, nonce, m = MODEL) {
   if (!a || a.verified !== true || a.protocol !== 'near-v4') return false;
-  if (a.model !== MODEL) return false;
+  if (a.model !== m || !hasPin(m)) return false;
   const n = String(a.nonce || '').toLowerCase();
   if (!/^[0-9a-f]{64}$/.test(n)) return false;
   if (nonce && n !== String(nonce).toLowerCase()) return false;
@@ -478,7 +479,8 @@ function attestShapeV4(a, nonce) {
   const derived = addressFromPublicKey('0x' + pub).toLowerCase();
   const addr = '0x' + String(a.signing_address || '').toLowerCase().replace(/^0x/, '');
   if (!derived || derived !== addr) return false;
-  const pin = String(PINS[MODEL] || '').toLowerCase();
+  if (!hasPin(m)) return false;
+  const pin = String(PINS[m] || '').toLowerCase();
   if (!pin || derived !== pin) return false;
   const gw = a.gateway_attestation || {};
   const gws = '0x' + String(gw.signing_address || '').toLowerCase().replace(/^0x/, '');
@@ -510,23 +512,23 @@ function compactV4(a) {
   };
 }
 // A cached near-v4 attestation is the compact copy; re-check its bindings and the pin on every read.
-function compactOkV4(a) {
-  if (!a || a.protocol !== 'near-v4' || a.model !== MODEL) return false;
+function compactOkV4(a, m = MODEL) {
+  if (!a || a.protocol !== 'near-v4' || a.model !== m || !hasPin(m)) return false;
   if (!/^[0-9a-f]{64}$/.test(String(a.nonce || ''))) return false;
   const pub = String(a.signing_public_key || '').replace(/^0x/, '');
   if (!/^[0-9a-fA-F]{128}$/.test(pub)) return false;
   const derived = addressFromPublicKey('0x' + pub).toLowerCase();
   const addrx = '0x' + String(a.signing_address || '').toLowerCase().replace(/^0x/, '');
-  const pin = String(PINS[MODEL] || '').toLowerCase();
+  const pin = String(PINS[m] || '').toLowerCase();
   if (!derived || derived !== addrx || derived !== pin) return false;
   if (!/^0x[0-9a-f]{40}$/.test(String(a.gateway_address || '').toLowerCase())) return false;
   if (typeof a.upstream_model !== 'string' || !a.upstream_model) return false;
   return true;
 }
-function cachedAttestV4() {
+function cachedAttestV4(m = MODEL) {
   try {
     const v = JSON.parse(sessionStorage.getItem(ATTEST_CACHE_V4) || 'null');
-    if (!v || !(v.exp > Date.now()) || !compactOkV4(v.a)) return null;
+    if (!v || !(v.exp > Date.now()) || !compactOkV4(v.a, m)) return null;
     return v.a;
   } catch {}
   return null;
@@ -553,8 +555,8 @@ async function attestV1(epoch) {
   }
   return a;
 }
-async function attestV4(epoch) {
-  let a = cachedAttestV4();
+async function attestV4(epoch, m = MODEL) {
+  let a = cachedAttestV4(m);
   const delays = [0, 1000, 3000, 6000, 10000];
   for (let attempt = 0; !a && attempt < delays.length; attempt++) {
     if (state.epoch !== epoch) return null;
@@ -562,7 +564,7 @@ async function attestV4(epoch) {
     if (state.epoch !== epoch) return null;
     const nonce = randHex(32);
     try {
-      const r = await fetch(apiAuth(`api/attest?proto=near-v4&nonce=${nonce}`), { cache: 'no-store' });
+      const r = await fetch(apiAuth(`api/attest?proto=near-v4&nonce=${nonce}&model=${encodeURIComponent(m)}`), { cache: 'no-store' });
       if (state.epoch !== epoch) return null;
       if (r.status === 429) continue;
       if (r.status === 400) {
@@ -573,44 +575,58 @@ async function attestV4(epoch) {
       if (!r.ok) continue; // 502 fail-closed: keep retrying near-v4, never silently downgrade
       const j = await r.json();
       if (state.epoch !== epoch) return null;
-      if (attestShapeV4(j, nonce)) { a = compactV4(j); saveAttestV4(a); break; }
+      if (attestShapeV4(j, nonce, m)) { a = compactV4(j); saveAttestV4(a); break; }
     } catch {}
   }
   return a ? { attest: a } : null;
 }
-let forcedProto = null; // 'v1' once near-v4 proved unavailable in this session
-let v4DownUntil = 0; // in-memory only: skip the near-v4 attempt for a while after the route failed over
-// Ask the relay whether the near-v4 route is currently healthy for this model; if it is not,
-// start on v1 for a few minutes and retry near-v4 when the window expires.
-async function pickProto() {
+let v4Model = MODEL; // near-v4 model for this session (pinned; may be a failover candidate)
+let v4DownUntil = 0; // in-memory: after every pinned near-v4 model failed, retry them after this
+const v4Failed = new Set(); // models whose near-v4 route failed in this session (cleared on wipe)
+let v4CanFailover = false; // another pinned near-v4 model is still eligible this session
+// Candidate order from the relay (its healthy models first), restricted to our pinned models.
+// Pinned models the relay does not list are appended, so a relay outage cannot strand the tab.
+async function v4Candidates() {
+  const list = [];
+  const push = (m, healthy) => {
+    if (hasPin(m) && !list.some((e) => e.model === m)) list.push({ model: m, nearV4: healthy !== false });
+  };
   try {
     const r = await fetch(apiAuth('api/proto'), { cache: 'no-store' });
     if (r.ok) {
       const j = await r.json();
-      if (j && j.nearV4 === false) { v4DownUntil = Date.now() + 10 * 60 * 1000; return 'v1'; }
+      const c = Array.isArray(j && j.candidates) ? j.candidates : (j && j.model ? [{ model: j.model, nearV4: j.nearV4 !== false }] : []);
+      for (const e of c) push(e && e.model, e && e.nearV4);
     }
   } catch {}
-  return 'near-v4';
+  push(MODEL, true);
+  for (const m of Object.keys(PINS)) push(m, true);
+  // Stable sort: models the relay marks healthy first, relay order otherwise.
+  list.sort((a, b) => Number(b.nearV4) - Number(a.nearV4));
+  return list;
 }
-async function startSession() {
-  const epoch = state.epoch;
-  if (state.epoch !== epoch) return;
-  state.keys = newSessionKeys();
-  try { updateProof(); } catch {}
-  let proto = forcedProto || (Date.now() < v4DownUntil ? 'v1' : await pickProto());
-  let a = null;
-  if (proto === 'near-v4') {
-    const r = await attestV4(epoch);
-    if (state.epoch !== epoch) return; // chat was wiped/closed while verifying
-    if (r && r.unsupported) { proto = 'v1'; forcedProto = 'v1'; }
-    else a = r && r.attest;
+// Attest the first pinned candidate that answers near-v4. Returns { model, attest } or null.
+async function beginV4(epoch, skip) {
+  const list = await v4Candidates();
+  const elig = (m) => !v4Failed.has(m) && !(skip && skip.has(m));
+  for (const c of list) {
+    if (!elig(c.model)) continue;
+    const pick = (a) => { v4CanFailover = list.some((o) => o.model !== c.model && elig(o.model)); return { model: c.model, attest: a }; };
+    const cached = cachedAttestV4(c.model);
+    if (cached) return pick(cached);
+    const r = await attestV4(epoch, c.model);
+    if (state.epoch !== epoch) return null; // chat was wiped/closed while verifying
+    if (r && r.attest) return pick(r.attest);
+    if (r && r.unsupported) v4Failed.add(c.model);
   }
-  if (proto === 'v1') a = await attestV1(epoch);
-  if (state.epoch !== epoch) return;
-  if (!a) throw new Error('secure enclave check is busy. Try again.');
+  v4CanFailover = false;
+  return null;
+}
+function sessionVerified(proto, a, m) {
   state.proto = proto;
   state.attest = a;
   state.v4 = proto === 'near-v4' ? a : null;
+  v4Model = proto === 'near-v4' ? m : MODEL;
   state.modelPub = proto === 'near-v4' ? a.signing_public_key : (a.signing_public_key || a.signing_key);
   state.session = 'verified';
   state.receipt = null;
@@ -623,6 +639,29 @@ async function startSession() {
     kb: state.kb ? { release: state.kb.release, hash: state.kb.hash } : null,
   });
   updateProof();
+}
+async function startSession() {
+  const epoch = state.epoch;
+  if (state.epoch !== epoch) return;
+  state.keys = newSessionKeys();
+  try { updateProof(); } catch {}
+  let proto = null, a = null, m = null;
+  if (!(Date.now() < v4DownUntil)) {
+    const r = await beginV4(epoch);
+    if (state.epoch !== epoch) return; // chat was wiped/closed while verifying
+    if (r) { proto = 'near-v4'; a = r.attest; m = r.model; }
+  }
+  if (!proto) {
+    // No pinned near-v4 model is answering: legacy v1 for now. The next question retries
+    // near-v4 after a short backoff instead of pinning the session to v1.
+    v4DownUntil = Date.now() + 60 * 1000;
+    proto = 'v1';
+    a = await attestV1(epoch);
+  }
+  if (state.epoch !== epoch) return;
+  if (!a) throw new Error('secure enclave check is busy. Try again.');
+  if (proto === 'near-v4') v4DownUntil = 0;
+  sessionVerified(proto, a, m);
   fetch(apiAuth('api/session'), { method: 'POST' }).catch(() => {});
 }
 let sessionPending = null;
@@ -742,35 +781,52 @@ async function ask(q, searchQ) {
   ];
   body.textContent = '';
   try {
-    if (state.proto === 'near-v4') {
-      const out = await turnV4({ epoch, body, messages });
-      if (out.aborted || state.epoch !== epoch) return;
-      if (out.text) { linkifyPhones(body, out.text); addSources(body, srcItems.slice(0, 3)); }
-    } else {
-      const acc = await turnV1({ epoch, body, messages, srcItems });
-      if (acc === null || state.epoch !== epoch) return;
+    // A session that fell back to legacy v1 gets another chance at near-v4 once the short
+    // backoff has passed, so the tab does not stay on the legacy path for the whole session.
+    if (state.proto !== 'near-v4' && Date.now() >= v4DownUntil && state.epoch === epoch) {
+      v4Failed.clear();
+      const up = await beginV4(epoch);
+      if (state.epoch !== epoch) return;
+      if (up) { state.keys = state.keys || newSessionKeys(); sessionVerified('near-v4', up.attest, up.model); }
+      else v4DownUntil = Date.now() + 60 * 1000;
     }
-  } catch (e) {
-    if (e.name !== 'AbortError') {
-      console.error(e);
-      if (e.fallback && state.epoch === epoch) {
-        // The near-v4 route is unavailable for this turn (overload or upstream error before any
-        // bytes). Retry the same question on the legacy v1 protocol for the rest of this session.
-        state.proto = 'v1'; forcedProto = 'v1'; v4DownUntil = Date.now() + 15 * 60 * 1000; state.v4 = null; state.attest = null; state.modelPub = null; state.session = 'idle';
-        try { sessionStorage.removeItem(ATTEST_CACHE_V4); sessionStorage.removeItem(ATTEST_CACHE); } catch {}
-        try { await beginSession(); } catch {}
+    for (;;) {
+      if (state.proto !== 'near-v4') {
+        const acc = await turnV1({ epoch, body, messages, srcItems });
+        if (acc === null || state.epoch !== epoch) return;
+        break;
+      }
+      try {
+        const out = await turnV4({ epoch, body, messages });
+        if (out.aborted || state.epoch !== epoch) return;
+        if (out.text) { linkifyPhones(body, out.text); addSources(body, srcItems.slice(0, 3)); }
+        break;
+      } catch (e) {
+        if (e.name === 'AbortError') break;
+        if (!e.fallback || state.epoch !== epoch) throw e;
+        // This model's near-v4 route failed before any bytes (overload or upstream error):
+        // try the next pinned near-v4 model before falling back to legacy v1.
+        v4Failed.add(v4Model);
+        state.v4 = null; state.attest = null; state.modelPub = null; state.session = 'idle'; state.proto = 'v1';
+        try { sessionStorage.removeItem(ATTEST_CACHE_V4); } catch {}
+        const up = await beginV4(epoch, v4Failed);
         if (state.epoch !== epoch) return;
         body.textContent = '';
-        try {
-          const acc = await turnV1({ epoch, body, messages, srcItems });
-          if (acc === null || state.epoch !== epoch) return;
-        } catch (e2) {
-          if (e2.name !== 'AbortError') { console.error(e2); body.textContent = failureText(e2); }
-        }
-      } else {
-        body.textContent = failureText(e);
+        if (up) { state.keys = state.keys || newSessionKeys(); sessionVerified('near-v4', up.attest, up.model); continue; }
+        // No pinned near-v4 model is answering: legacy v1 for this turn, retry near-v4 on a
+        // later question after the backoff instead of pinning the session to v1.
+        v4DownUntil = Date.now() + 60 * 1000;
+        try { await beginSession(); }
+        catch { if (state.epoch === epoch) body.textContent = failureText(new Error('attest')); break; }
+        if (state.epoch !== epoch) return;
+        body.textContent = '';
+        const acc = await turnV1({ epoch, body, messages, srcItems });
+        if (acc === null || state.epoch !== epoch) return;
+        break;
       }
     }
+  } catch (e) {
+    if (e.name !== 'AbortError') { console.error(e); body.textContent = failureText(e); }
   }
   if (state.epoch !== epoch) return; // chat was closed/wiped while the answer streamed
   state.ctl = null;
@@ -841,7 +897,7 @@ async function turnV1({ epoch, body, messages, srcItems }) {
 /* ---------- near-v4 turn: sealed envelope, authenticated stream, byte-bound receipt ---------- */
 async function turnV4({ epoch, body, messages }) {
   const inner = {
-    model: state.v4.upstream_model,
+    model: '',
     messages,
     // Ceiling on visible answer + reasoning tokens. Venice's E2EE guidance is to carry this field
     // inside the sealed inner body (the outer envelope is only model, stream, encrypted_request).
@@ -857,12 +913,13 @@ async function turnV4({ epoch, body, messages }) {
   let attempt = 0;
   for (;;) {
     if (state.epoch !== epoch) return { aborted: true };
+    inner.model = state.v4.upstream_model;
     state.keys = newSessionKeys(); // fresh ephemeral key for every attempt; ciphertext is never reused
     sealed = sealV4Request(inner, state.v4.signing_public_key);
     rawRequest = new TextEncoder().encode(JSON.stringify(sealed.envelope));
     state.ctl = new AbortController();
     try {
-      r = await fetch(apiAuth('api/ask'), {
+      r = await fetch(apiAuth('api/ask?model=' + encodeURIComponent(state.v4.model)), {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
@@ -879,21 +936,27 @@ async function turnV4({ epoch, body, messages }) {
       throw Object.assign(new Error('reach'), { fallback: attempt === 0 });
     }
     if (r.status === 421 && attempt < 2) {
-      // The enclave rotated its key: evict the attestation, re-attest, re-seal with a fresh key, retry once.
+      // The enclave rotated its key: evict the attestation for THIS model, re-attest it, re-seal
+      // with a fresh key, retry. If it cannot be re-attested, fail over like any other outage.
+      const curModel = state.v4 ? state.v4.model : v4Model;
       try { sessionStorage.removeItem(ATTEST_CACHE_V4); } catch {}
       state.v4 = null; state.modelPub = null; state.session = 'idle'; updateProof();
-      const fresh = await attestV4(epoch);
+      const fresh = await attestV4(epoch, curModel);
       if (state.epoch !== epoch) return { aborted: true };
-      if (!fresh || !fresh.attest) throw new Error('attest');
-      state.v4 = fresh.attest; state.modelPub = fresh.attest.signing_public_key; state.session = 'verified'; updateProof();
+      if (!fresh || !fresh.attest) throw Object.assign(new Error('attest'), { fallback: true });
+      state.v4 = fresh.attest; state.attest = fresh.attest; v4Model = curModel;
+      state.modelPub = fresh.attest.signing_public_key; state.session = 'verified'; updateProof();
       attempt++;
       continue;
     }
     if (r.status === 429) {
       const wait = Number(r.headers.get('retry-after')) || 4;
-      if (attempt === 0 && wait <= 20) {
+      // Retry the same model only when it is the last pinned option; otherwise fail over to
+      // the other pinned near-v4 model at once instead of waiting out the rate limit.
+      if (attempt === 0 && wait <= 20 && !v4CanFailover) {
         body.textContent = `Busy right now. Trying again in ${Math.ceil(wait)}s.`;
-        await new Promise((res) => setTimeout(res, wait * 1000 + 200));
+        const until = Date.now() + wait * 1000 + 200;
+        while (Date.now() < until) { if (state.epoch !== epoch) return { aborted: true }; await new Promise((res) => setTimeout(res, 250)); }
         body.textContent = '';
         attempt++;
         continue;
@@ -951,7 +1014,7 @@ async function turnV4({ epoch, body, messages }) {
     state.receipt = { state: 'verifying' };
     try { updateProof(); } catch {}
     try {
-      const rr = await fetch(apiAuth('api/receipt?request_id=' + encodeURIComponent(completionId)), { cache: 'no-store' });
+      const rr = await fetch(apiAuth('api/receipt?request_id=' + encodeURIComponent(completionId) + '&model=' + encodeURIComponent(state.v4.model)), { cache: 'no-store' });
       if (rr.ok) {
         const receipt = await rr.json();
         const raw = new Uint8Array(rawChunks.reduce((n, c) => n + c.length, 0));
@@ -1027,7 +1090,7 @@ function wipeChat() {
   try { if (state.ctl) state.ctl.abort(); } catch {}
   clearStorage();
   sessionPending = null;
-  state.keys = null; state.modelPub = null; state.attest = null; state.v4 = null; state.receipt = null; state.proto = 'v1'; forcedProto = null;
+  state.keys = null; state.modelPub = null; state.attest = null; state.v4 = null; state.receipt = null; state.proto = 'v1'; v4Model = MODEL; v4Failed.clear(); v4DownUntil = 0; v4CanFailover = false;
   state.busy = false; state.asked = 0; state.bytes = 0; state.ctl = null; state.session = 'idle';
   try { if (window.caches?.keys) caches.keys().then((ks) => ks.filter((k) => /^cl[-_]/.test(k)).forEach((k) => caches.delete(k))); } catch {}
   if (R) {

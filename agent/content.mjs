@@ -163,7 +163,7 @@ PrivateLantern gives a crisis program's website a private chat widget. A visitor
 
 ## Pricing and status
 
-- Self-hosted widget: code free (Apache-2.0), but not cost-free: the program supplies and pays for its own Venice API key with credits (~$0.17 per program-month at 60 chats). E2EE requires the Venice endpoint and an E2EE-capable model; the shipped default is e2ee-glm-5-3-flash.
+- Self-hosted widget: code free (Apache-2.0), but not cost-free: the program supplies and pays for its own Venice API key with credits (~$0.17 per program-month at 60 chats). E2EE requires the Venice endpoint and an E2EE-capable model; the two shipped models, both pinned in the release, are e2ee-glm-5-3-flash and e2ee-deepseek-v4-1-flash-1017, and the tab uses the second when the first is overloaded.
 - Managed: $2,400 a year (pilot), flat, one invoice. We put it on the program's site, write the Answer Card from its own pages, and keep it current. Coalitions: pre-paid member seats at $1,800 a year each, ten or more at a time.
 - Status: live demo, signed release chain, 82-topic national knowledge base, 2,893-org directory dataset. Setup crawling is next.
 
@@ -222,7 +222,7 @@ Hosts today:
 2. The widget fetches /manifest.json, verifies the Ed25519 signature against the release public key baked into its build, checks pinned model signer addresses and the profile hash, loads each dataset by content-addressed path and checks its SHA-256 and entry count, and walks the hash chain back to release 1. Any failure fails closed: the composer is disabled.
 3. Retrieval runs in the tab: BM25 with synonyms and tier weights (program's own pages > state > national). The question never leaves the browser in clear.
 4. The tab requests a fresh attestation nonce (near-v4 protocol), checks that the enclave reports bind the signing address and nonce, confirms the signer address against the pinned address for the model (keccak-256 of the ECDSA key), then seals the whole request into one near-v4 envelope (secp256k1 ECDH -> HKDF-SHA256 -> AES-256-GCM) with a fresh ephemeral key per attempt.
-5. The Worker relays the sealed envelope to Venice's attested model (default e2ee-glm-5-3-flash) and streams the sealed reply. The tab decrypts it, fails closed if the authenticated end frame is missing, and verifies the provider receipt signature against the pinned enclave signer over the exact request and response bytes. Where a model does not offer near-v4, the legacy per-field v1 protocol is used and the receipt row says so. The session panel shows key fingerprint, enclave state, signer, model, signed KB release and ciphertext size.
+5. The Worker relays the sealed envelope to Venice's attested model (default e2ee-glm-5-3-flash, with the pinned e2ee-deepseek-v4-1-flash-1017 as failover) and streams the sealed reply. The tab decrypts it, fails closed if the authenticated end frame is missing, and verifies the provider receipt signature against the pinned enclave signer over the exact request and response bytes. Where a model does not offer near-v4, the legacy per-field v1 protocol is used and the receipt row says so. The session panel shows key fingerprint, enclave state, signer, model, signed KB release and ciphertext size.
 6. Closing ends the chat and wipes keys and transcript; Escape or "Leave this site quickly" navigates the top window to google.com.
 
 ## Trust model and honest limits
@@ -245,7 +245,7 @@ Hosts today:
 
 ## Pricing, status and roadmap
 
-- Self-hosted widget: code free (Apache-2.0), but not cost-free: the program supplies and pays for its own Venice API key with credits; inference about $0.0028 per session, roughly $0.17 per program-month at 60 chats. E2EE requires the Venice endpoint and an E2EE-capable model; the shipped default is e2ee-glm-5-3-flash. One Cloudflare Worker or a small Node process.
+- Self-hosted widget: code free (Apache-2.0), but not cost-free: the program supplies and pays for its own Venice API key with credits; inference about $0.0028 per session, roughly $0.17 per program-month at 60 chats. E2EE requires the Venice endpoint and an E2EE-capable model; the two shipped models, both pinned in the release, are e2ee-glm-5-3-flash and e2ee-deepseek-v4-1-flash-1017, and the tab uses the second when the first is overloaded. One Cloudflare Worker or a small Node process.
 - Managed tier (pilot): $2,400 a year, flat, one invoice. We put it on the program's site (no code, no key, no account to manage), write the Answer Card from its own pages and documents (verifiable org facts with sources), the program's team confirms and dates each answer, and we keep it current. Coalitions: pre-paid member seats at $1,800 a year each, ten or more at a time.
 Opening to its first programs, not open yet; request a pilot at contact@privatelantern.com.
 - Live today: widget, relay, signed KB and hash chain, verifier, claim page, Alder Grove demo, 82-topic national KB served by a separate national oracle Worker (service-binding only; 16 sources, versioned), 2,893-org directory.
@@ -270,7 +270,7 @@ Alder Grove is a fictional example program in Alder Valley, CT (phone 860-555-01
 - ${ctx.origin}/auth.md plus PRM and AS metadata: optional agent registration for a bearer token (public docs need no auth).
 - ${ctx.origin}/robots.txt, ${ctx.origin}/sitemap.xml: crawl rules (AI crawlers welcome) and canonical URLs.
 - Any HTML page negotiated with "Accept: text/markdown" returns a Markdown mirror with front-matter describing this search endpoint.
-- Phone API (on ${ctx.demo}): POST /api/ask with a sealed near-v4 envelope {model, stream, encrypted_request} (or legacy v1 {messages, clientPub, modelPub}) -> streamed encrypted reply; GET /api/attest?nonce=&proto=near-v4|v1; GET /api/receipt?request_id=; GET /api/stats; POST /api/claim. Rate limits: 60 asks / IP / 10 min, 12,000 asks / day.
+- Phone API (on ${ctx.demo}): POST /api/ask?model=<e2ee id> with a sealed near-v4 envelope {model, stream, encrypted_request} (or legacy v1 {messages, clientPub, modelPub}) -> streamed encrypted reply; GET /api/proto (near-v4 health and candidate order for the pinned models); GET /api/attest?nonce=&proto=near-v4|v1&model=<e2ee id>; GET /api/receipt?request_id=&model=<e2ee id>; GET /api/stats; POST /api/claim. Rate limits: 60 asks / IP / 10 min, 2,000 asks / day.
 
 ## Verify it yourself
 

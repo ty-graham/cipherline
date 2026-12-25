@@ -6,7 +6,10 @@ const path = require('path');
 const crypto = require('crypto');
 
 const PORT = Number(process.env.PORT || 3100);
-const MODEL = process.env.MODEL || 'e2ee-glm-5-3-flash';
+// Near-v4 failover order (default first); must cover every model pinned in config/pins.json.
+const MODEL_ORDER = ['e2ee-glm-5-3-flash', 'e2ee-deepseek-v4-1-flash-1017'];
+const MODEL = process.env.MODEL && MODEL_ORDER.includes(process.env.MODEL) ? process.env.MODEL : 'e2ee-glm-5-3-flash';
+const modelOrder = () => [MODEL, ...MODEL_ORDER.filter((x) => x !== MODEL)];
 const ROOT = path.join(__dirname, 'dist');
 
 const KEY = (() => {
@@ -28,7 +31,7 @@ if (!KEY) {
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/markdown; charset=utf-8' };
 
 const stats = { sessions: 0, questions: 0, started: new Date().toISOString(), model: MODEL };
-let v4DownUntil = 0;
+const v4DownUntil = new Map(); // per-model near-v4 downtime, in memory
 
 function json(res, code, obj) {
   res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -39,16 +42,19 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
 
   if (url.pathname === '/api/proto') {
-    const nearV4 = Date.now() >= v4DownUntil;
-    return json(res, 200, { model: MODEL, nearV4, prefer: nearV4 ? 'near-v4' : 'v1' });
+    const candidates = modelOrder().map((m) => ({ model: m, nearV4: !((v4DownUntil.get(m) || 0) > Date.now()) }));
+    const nearV4 = candidates[0].nearV4;
+    return json(res, 200, { model: MODEL, nearV4, prefer: nearV4 ? 'near-v4' : 'v1', candidates });
   }
 
   if (url.pathname === '/api/attest') {
     const nonce = url.searchParams.get('nonce') || '';
     const proto = url.searchParams.get('proto') === 'near-v4' ? 'near-v4' : 'v1';
+    const reqModel = url.searchParams.get('model') || MODEL;
+    if (!modelOrder().includes(reqModel)) return json(res, 400, { error: 'unknown model' });
     const target = proto === 'near-v4'
-      ? `https://api.venice.ai/api/v1/tee/attestation/near/4?model=${encodeURIComponent(MODEL)}&nonce=${encodeURIComponent(nonce)}&signing_algo=ecdsa`
-      : `https://api.venice.ai/api/v1/tee/attestation?model=${encodeURIComponent(MODEL)}&nonce=${encodeURIComponent(nonce)}`;
+      ? `https://api.venice.ai/api/v1/tee/attestation/near/4?model=${encodeURIComponent(reqModel)}&nonce=${encodeURIComponent(nonce)}&signing_algo=ecdsa`
+      : `https://api.venice.ai/api/v1/tee/attestation?model=${encodeURIComponent(reqModel)}&nonce=${encodeURIComponent(nonce)}`;
     const r = await fetch(target, { headers: { authorization: `Bearer ${KEY}` } });
     const body = await r.text();
     res.writeHead(r.status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -58,8 +64,10 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/api/receipt') {
     const requestId = url.searchParams.get('request_id') || '';
     if (!/^[A-Za-z0-9._:-]{6,160}$/.test(requestId)) return json(res, 400, { error: 'bad request_id' });
+    const reqModel = url.searchParams.get('model') || MODEL;
+    if (!modelOrder().includes(reqModel)) return json(res, 400, { error: 'unknown model' });
     const r = await fetch(
-      `https://api.venice.ai/api/v1/tee/signature?model=${encodeURIComponent(MODEL)}&request_id=${encodeURIComponent(requestId)}&signing_algo=ecdsa`,
+      `https://api.venice.ai/api/v1/tee/signature?model=${encodeURIComponent(reqModel)}&request_id=${encodeURIComponent(requestId)}&signing_algo=ecdsa`,
       { headers: { 'x-venice-tee-e2ee-version': 'near-v4' } }
     );
     const body = await r.text();
@@ -105,12 +113,14 @@ const server = http.createServer(async (req, res) => {
       const clientPub = String(req.headers['x-pl-client-pub-key'] || '');
       const modelPub = String(req.headers['x-pl-model-pub-key'] || '');
       if (!/^[0-9a-fA-F]{64,130}$/.test(clientPub) || !/^[0-9a-fA-F]{64,130}$/.test(modelPub)) return json(res, 400, { error: 'bad keys' });
+      const reqModel = url.searchParams.get('model') || MODEL;
+      if (!modelOrder().includes(reqModel)) return json(res, 400, { error: 'unknown model' });
       const upstream = await fetch('https://api.venice.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: {
           authorization: `Bearer ${KEY}`,
           'content-type': 'application/json',
-          'x-venice-model-id': MODEL,
+          'x-venice-model-id': reqModel,
           'x-venice-tee-e2ee-version': 'near-v4',
           'x-venice-tee-signing-algo': 'ecdsa',
           'x-venice-tee-client-pub-key': clientPub,
@@ -118,8 +128,8 @@ const server = http.createServer(async (req, res) => {
         },
         body: raw,
       });
-      if (upstream.status === 429 || upstream.status >= 500) v4DownUntil = Date.now() + 10 * 60 * 1000;
-      else if (upstream.status === 200) v4DownUntil = 0;
+      if (upstream.status === 429 || upstream.status >= 500) v4DownUntil.set(reqModel, Date.now() + 10 * 60 * 1000);
+      else if (upstream.status === 200) v4DownUntil.delete(reqModel);
       res.writeHead(upstream.status, {
         'content-type': upstream.headers.get('content-type') || 'text/event-stream',
         'cache-control': 'no-store',

@@ -20,29 +20,39 @@ import { htmlToMarkdown } from '../agent/convert.mjs';
 import { linkHeader } from '../agent/content.mjs';
 
 const DEFAULT_MODEL = 'e2ee-glm-5-3-flash';
-// If the near-v4 route answers 429/5xx for the model, the relay tells clients to start on v1
-// for a few minutes instead of paying for the larger near-v4 attestation first. The flag is
-// kept in the colo cache so every isolate in the colo sees it.
-let v4DownUntil = 0;
+// Near-v4 failover order, default model first. Must cover every model pinned in
+// config/pins.json (build.mjs asserts it): the widget only accepts attestations for its own
+// pinned models, so this list steers between pinned near-v4 models and never outside them.
+const MODEL_ORDER = ['e2ee-glm-5-3-flash', 'e2ee-deepseek-v4-1-flash-1017'];
+function modelOrder(env) {
+  const m = env.MODEL && MODEL_ORDER.includes(env.MODEL) ? env.MODEL : DEFAULT_MODEL;
+  return [m, ...MODEL_ORDER.filter((x) => x !== m)];
+}
+// If the near-v4 route answers 429/5xx for a model, that model is marked down for a few
+// minutes and clients try the next pinned near-v4 model before legacy v1. The flag is kept
+// per model in the colo cache so every isolate in the colo sees it.
+const V4_DOWN_MS = 10 * 60 * 1000;
+const v4DownMem = new Map();
 const protoKey = (m) => `https://rate-limit.privatelantern.internal/proto/${encodeURIComponent(m)}`;
 async function v4Down(env, m) {
-  if (Date.now() < v4DownUntil) return true;
+  if ((v4DownMem.get(m) || 0) > Date.now()) return true;
   try {
     if (typeof caches !== 'undefined' && caches.default) {
       const r = await caches.default.match(protoKey(m));
       if (r) {
         const until = Number(await r.text()) || 0;
-        if (until > Date.now()) { v4DownUntil = until; return true; }
+        if (until > Date.now()) { v4DownMem.set(m, until); return true; }
       }
     }
   } catch {}
   return false;
 }
 async function markV4(env, m, down) {
-  v4DownUntil = down ? Date.now() + 10 * 60 * 1000 : 0;
+  const until = down ? Date.now() + V4_DOWN_MS : 0;
+  if (down) v4DownMem.set(m, until); else v4DownMem.delete(m);
   try {
     if (typeof caches !== 'undefined' && caches.default) {
-      if (down) await caches.default.put(protoKey(m), new Response(String(v4DownUntil), { headers: { 'cache-control': 'max-age=600' } }));
+      if (down) await caches.default.put(protoKey(m), new Response(String(until), { headers: { 'cache-control': 'max-age=600' } }));
       else await caches.default.delete(protoKey(m));
     }
   } catch {}
@@ -252,8 +262,10 @@ async function handle(request, env, token = null) {
   if (agentRes) return agentRes;
 
   if (url.pathname === '/api/proto') {
-    const nearV4 = !(await v4Down(env, model));
-    return json({ model, nearV4, prefer: nearV4 ? 'near-v4' : 'v1' });
+    const candidates = [];
+    for (const m of modelOrder(env)) candidates.push({ model: m, nearV4: !(await v4Down(env, m)) });
+    const nearV4 = candidates[0].nearV4;
+    return json({ model, nearV4, prefer: nearV4 ? 'near-v4' : 'v1', candidates });
   }
 
   if (url.pathname === '/api/attest') {
@@ -261,11 +273,13 @@ async function handle(request, env, token = null) {
     if (!rl.ok) return json({ error: 'rate limited' }, 429, { 'retry-after': String(rl.retry_s) });
     const nonce = url.searchParams.get('nonce') || '';
     const proto = url.searchParams.get('proto') === 'near-v4' ? 'near-v4' : 'v1';
+    const reqModel = url.searchParams.get('model') || model;
+    if (!modelOrder(env).includes(reqModel)) return json({ error: 'unknown model' }, 400);
     if (!/^[0-9a-fA-F]{0,128}$/.test(nonce)) return json({ error: 'bad nonce' }, 400);
     // near-v4: versioned attestation path, ecdsa suite (the suite the pinned Venice signer uses).
     const target = proto === 'near-v4'
-      ? `https://api.venice.ai/api/v1/tee/attestation/near/4?model=${encodeURIComponent(model)}&nonce=${encodeURIComponent(nonce)}&signing_algo=ecdsa`
-      : `https://api.venice.ai/api/v1/tee/attestation?model=${encodeURIComponent(model)}&nonce=${encodeURIComponent(nonce)}`;
+      ? `https://api.venice.ai/api/v1/tee/attestation/near/4?model=${encodeURIComponent(reqModel)}&nonce=${encodeURIComponent(nonce)}&signing_algo=ecdsa`
+      : `https://api.venice.ai/api/v1/tee/attestation?model=${encodeURIComponent(reqModel)}&nonce=${encodeURIComponent(nonce)}`;
     const r = await fetch(target, { headers: { authorization: `Bearer ${env.VENICE_API_KEY}` } });
     return new Response(await r.text(), {
       status: r.status,
@@ -278,9 +292,11 @@ async function handle(request, env, token = null) {
     const rl = await rateLimit(await rateKey(ip, env, 'receipt'), Number(env.RECEIPT_LIMIT || 120));
     if (!rl.ok) return json({ error: 'rate limited' }, 429, { 'retry-after': String(rl.retry_s) });
     const requestId = url.searchParams.get('request_id') || '';
+    const reqModel = url.searchParams.get('model') || model;
+    if (!modelOrder(env).includes(reqModel)) return json({ error: 'unknown model' }, 400);
     if (!/^[A-Za-z0-9._:-]{6,160}$/.test(requestId)) return json({ error: 'bad request_id' }, 400);
     const r = await fetch(
-      `https://api.venice.ai/api/v1/tee/signature?model=${encodeURIComponent(model)}&request_id=${encodeURIComponent(requestId)}&signing_algo=ecdsa`,
+      `https://api.venice.ai/api/v1/tee/signature?model=${encodeURIComponent(reqModel)}&request_id=${encodeURIComponent(requestId)}&signing_algo=ecdsa`,
       { headers: { 'x-venice-tee-e2ee-version': 'near-v4' } }
     );
     return new Response(await r.text(), {
@@ -334,6 +350,10 @@ async function handle(request, env, token = null) {
       const er = body.encrypted_request;
       const outerModel = body.model;
       if (typeof outerModel !== 'string' || !outerModel.trim() || outerModel.length > 200) return json({ error: 'bad model' }, 400);
+      // The client names the pinned near-v4 model it attested and sealed to (query param, so
+      // the forwarded envelope bytes stay exactly what the client sealed).
+      const reqModel = url.searchParams.get('model') || model;
+      if (!modelOrder(env).includes(reqModel)) return json({ error: 'unknown model' }, 400);
       if (body.stream !== true) return json({ error: 'stream must be true' }, 400);
       if (!/^[0-9a-fA-F]+$/.test(er) || er.length % 2 || er.length < 656 || er.length > 500000) return json({ error: 'bad encrypted_request' }, 400);
       const clientPub = request.headers.get('x-pl-client-pub-key') || '';
@@ -347,7 +367,7 @@ async function handle(request, env, token = null) {
         headers: {
           authorization: `Bearer ${env.VENICE_API_KEY}`,
           'content-type': 'application/json',
-          'x-venice-model-id': model,
+          'x-venice-model-id': reqModel,
           'x-venice-tee-e2ee-version': 'near-v4',
           'x-venice-tee-signing-algo': 'ecdsa',
           'x-venice-tee-client-pub-key': clientPub,
@@ -355,8 +375,8 @@ async function handle(request, env, token = null) {
         },
         body: rawBody,
       });
-      if (upstream.status === 429 || upstream.status >= 500) await markV4(env, model, true);
-      else if (upstream.status === 200) await markV4(env, model, false);
+      if (upstream.status === 429 || upstream.status >= 500) await markV4(env, reqModel, true);
+      else if (upstream.status === 200) await markV4(env, reqModel, false);
       return new Response(upstream.body, {
         status: upstream.status,
         headers: {
