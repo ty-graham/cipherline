@@ -187,7 +187,7 @@ ${HOST_INTRO(ctx)}
 
 PrivateLantern is privacy infrastructure for crisis nonprofits. It adds a chat widget to a program's own website that answers visitor questions from the program's own pages (plus a sourced national knowledge base), encrypted in the visitor's browser to a Venice attested enclave. Venice's enclave stores no prompt and no response, and the relay sees only ciphertext and metadata; the signed knowledge base, the national oracle and the program's own pages are kept. The code is open source under Apache-2.0; self-hosting costs nothing but the program pays Venice for its own inference key with credits (about $0.17 a month at 60 chats). Managed setup is a $2,400-a-year pilot, opening to its first programs; coalitions can pre-pay member seats at $1,800 a year each, ten or more at a time.
 
-Who it is for: U.S. domestic-violence programs (2,893 active IRS L41 nonprofits; outreach to state coalitions has started). Legal aid and immigration have the same confidentiality problem and could take a new topic pack later.
+Who it is for: U.S. domestic-violence and crisis programs only (2,893 active IRS L41 nonprofits; outreach to state coalitions has started).
 
 Why it exists: survivors often use shared or monitored phones, and VAWA confidentiality treats information that is "encoded, encrypted, hashed" as protected. Most program sites answer almost none of the questions visitors actually ask (a December 2026 audit of 85 domestic-violence sites found a median of 5% of 20 standard visitor questions answered), and a stored chat transcript is a record that can be subpoenaed or leaked.
 
@@ -250,7 +250,6 @@ Hosts today:
 Opening to its first programs, not open yet; request a pilot at contact@privatelantern.com.
 - Live today: widget, relay, signed KB and hash chain, verifier, claim page, Alder Grove demo, 82-topic national KB served by a separate national oracle Worker (service-binding only; 16 sources, versioned), 2,893-org directory.
 - Next: setup-time crawling (Venice /augment), per-state legal layer, signed Answer Card editing, full in-tab TDX quote verification.
-- Later: legal aid (900+ LSC offices) and immigration (420+ CLINIC affiliates) have the same confidentiality problem; a new sector is a topic pack and a card, not a rewrite.
 
 ## Alder Grove demo
 
@@ -291,7 +290,7 @@ Alder Grove is a fictional example program in Alder Valley, CT (phone 860-555-01
 
 ## Sources cited on the landing page
 
-NNEDV Domestic Violence Counts 20th Annual Report (2026); NNEDV coalition history; National Domestic Violence Hotline 2024 Impact Report; PrivateLantern national site audit (Dec 2026, 85 sites); IRS Exempt Organizations Business Master File (Dec 2026, L41); Hope Chat / DomesticShelters.org pricing and privacy policy (Dec 2026); DOJ OVW VAWA Confidentiality FAQ (34 U.S.C. 12291(b)(2)); SiliconANGLE (2020) and FedScoop (Dec 2026) breach reports; Legal Services Corporation 2025 By the Numbers and CLINIC affiliate directory; Venice attested enclaves; Poveda et al., ACM FAccT 2026 chatbot audit; Parasol Cooperative privacy policy and Ruth FAQ. Full URLs are on ${ctx.landing}/#sources.
+NNEDV Domestic Violence Counts 20th Annual Report (2026); NNEDV coalition history; National Domestic Violence Hotline 2024 Impact Report; PrivateLantern national site audit (Dec 2026, 85 sites); IRS Exempt Organizations Business Master File (Dec 2026, L41); Hope Chat / DomesticShelters.org pricing and privacy policy (Dec 2026); DOJ OVW VAWA Confidentiality FAQ (34 U.S.C. 12291(b)(2)); SiliconANGLE (2020) and FedScoop (Dec 2026) breach reports; Venice attested enclaves; Poveda et al., ACM FAccT 2026 chatbot audit; Parasol Cooperative privacy policy and Ruth FAQ. Full URLs are on ${ctx.landing}/#sources.
 `;
 }
 

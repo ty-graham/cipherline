@@ -1,5 +1,5 @@
 {
-  "tip": "a58be3d2a19f0c726788d3404f98517b20436b29b1c79ef2d0096c6af9ce84db",
+  "tip": "cdf3bf8dfa4b02fa8a1e2d2272d2929472c524e9bdfad51451c1d5f2b825d4a3",
   "releases": [
     {
       "release": 1,
@@ -378,6 +378,12 @@
       "hash": "a58be3d2a19f0c726788d3404f98517b20436b29b1c79ef2d0096c6af9ce84db",
       "built_at": "2026-12-25T23:47:37.567Z",
       "prev": "251b673be711be92f9de93e8258f7cbe7bc99edccda5033d1374d7456ca5fd44"
+    },
+    {
+      "release": 64,
+      "hash": "cdf3bf8dfa4b02fa8a1e2d2272d2929472c524e9bdfad51451c1d5f2b825d4a3",
+      "built_at": "2026-12-26T00:59:02.579Z",
+      "prev": "a58be3d2a19f0c726788d3404f98517b20436b29b1c79ef2d0096c6af9ce84db"
     }
   ]
 }
